@@ -1,0 +1,5 @@
+version = project.end_opening_version
+
+addCoreDependencies()
+addProjectDependency(":mods:metacraft-zones")
+addProjectDependency(":mods:portal-blocker")

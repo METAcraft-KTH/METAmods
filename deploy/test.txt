@@ -33,6 +33,7 @@ metacraft-config-gui
 metacraft-mob-modifiers
 metacraft-player-trading
 portal-opening
+end-opening
 nether-rifts
 ovvar
 metacraft-booklet
