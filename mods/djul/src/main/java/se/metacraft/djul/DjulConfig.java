@@ -1,11 +1,6 @@
 package se.metacraft.djul;
 
-import com.google.gson.JsonArray;
-import com.google.gson.JsonElement;
-import com.google.gson.JsonNull;
-import com.google.gson.JsonObject;
-import com.google.gson.JsonPrimitive;
-import com.mojang.serialization.JsonOps;
+import com.mojang.serialization.JavaOps;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.component.DataComponentPatch;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -219,49 +214,16 @@ public record DjulConfig(Map<Integer, DayEntry> days) {
 			}
 		}
 
-		JsonElement componentsJson = null;
+		Map<?, ?> components = null;
 		Object componentsObj = map.get("components");
 		if (componentsObj != null) {
-			if (!(componentsObj instanceof Map<?, ?>)) {
+			if (!(componentsObj instanceof Map<?, ?> componentsMap)) {
 				throw new ConfigException(prefix + " 'components' must be a mapping");
 			}
-			componentsJson = toJsonElement(componentsObj, prefix + " components");
+			components = componentsMap;
 		}
 
-		return new RewardEntry(itemId, count, componentsJson);
-	}
-
-	private static JsonElement toJsonElement(Object value, String context) throws ConfigException {
-		if (value == null) {
-			return JsonNull.INSTANCE;
-		}
-		if (value instanceof Boolean b) {
-			return new JsonPrimitive(b);
-		}
-		if (value instanceof Number n) {
-			return new JsonPrimitive(n);
-		}
-		if (value instanceof String s) {
-			return new JsonPrimitive(s);
-		}
-		if (value instanceof List<?> list) {
-			JsonArray array = new JsonArray();
-			for (Object item : list) {
-				array.add(toJsonElement(item, context));
-			}
-			return array;
-		}
-		if (value instanceof Map<?, ?> map) {
-			JsonObject obj = new JsonObject();
-			for (var entry : map.entrySet()) {
-				if (entry.getKey() == null) {
-					throw new ConfigException(context + " contains a null key");
-				}
-				obj.add(String.valueOf(entry.getKey()), toJsonElement(entry.getValue(), context));
-			}
-			return obj;
-		}
-		throw new ConfigException(context + " contains unsupported value type: " + value.getClass().getSimpleName());
+		return new RewardEntry(itemId, count, components);
 	}
 
 	/** A single day's hash and item reward list. */
@@ -277,7 +239,7 @@ public record DjulConfig(Map<Integer, DayEntry> days) {
 	}
 
 	/** A single reward entry: item identifier, count, and optional Minecraft data components. */
-	public record RewardEntry(Identifier itemId, int count, @Nullable JsonElement components) {
+	public record RewardEntry(Identifier itemId, int count, @Nullable Map<?, ?> components) {
 
 		public void validate(HolderLookup.Provider registries) throws ConfigException {
 			if (!BuiltInRegistries.ITEM.containsKey(itemId)) {
@@ -311,7 +273,7 @@ public record DjulConfig(Map<Integer, DayEntry> days) {
 		}
 
 		private DataComponentPatch parseComponents(HolderLookup.Provider registries) throws ConfigException {
-			var ops = registries.createSerializationContext(JsonOps.INSTANCE);
+			var ops = registries.createSerializationContext(JavaOps.INSTANCE);
 			var parsed = DataComponentPatch.CODEC.parse(ops, components);
 			return parsed.getOrThrow(err -> new ConfigException("invalid components for '" + itemId + "': " + err));
 		}
