@@ -82,7 +82,7 @@ public enum Autoplay implements StringRepresentable {
 				return OptionalInt.of(filledSlots.getInt(random.nextInt(filledSlots.size())));
 			}
 			default -> {
-				if (storage.isEmpty()) return OptionalInt.empty();
+				if (storage.stream().allMatch(ItemStack::isEmpty)) return OptionalInt.empty();
 				if (currentSlot.isEmpty()) return OptionalInt.of(0);
 				for (int i = 0; i < storage.size(); i++) {
 					int chosen = (currentSlot.orElse(0) + i + 1) % storage.size();
