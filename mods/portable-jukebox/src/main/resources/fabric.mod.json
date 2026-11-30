@@ -24,7 +24,8 @@
 			"se.metacraft.portable_jukebox.BoomboxDatagen"
 		],
 		"fabric-gametest": [
-			"se.metacraft.portable_jukebox.gametest.DataFixTest"
+			"se.metacraft.portable_jukebox.gametest.DataFixTest",
+			"se.metacraft.portable_jukebox.gametest.PlaylistTest"
 		]
 	},
 	"mixins": [

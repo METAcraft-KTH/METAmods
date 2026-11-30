@@ -83,9 +83,8 @@ public enum Autoplay implements StringRepresentable {
 			}
 			default -> {
 				if (storage.stream().allMatch(ItemStack::isEmpty)) return OptionalInt.empty();
-				if (currentSlot.isEmpty()) return OptionalInt.of(0);
 				for (int i = 0; i < storage.size(); i++) {
-					int chosen = (currentSlot.orElse(0) + i + 1) % storage.size();
+					int chosen = (currentSlot.orElse(-1) + i + 1) % storage.size();
 					if (!storage.get(chosen).isEmpty()) {
 						return OptionalInt.of(chosen);
 					}
@@ -103,7 +102,29 @@ public enum Autoplay implements StringRepresentable {
 
 		if (slot.isPresent()) {
 			var next = storage.get(slot.getAsInt()).copy();
-			storage.set(slot.getAsInt(), current.copy());
+
+			int currentSlotIndex = currentSlot != null ? currentSlot : 0;
+			var inCurrentSlot = storage.get(currentSlotIndex);
+
+			storage.set(currentSlotIndex, current.copy());
+
+			if (
+				slot.getAsInt() < currentSlotIndex && currentSlotIndex == storage.size()-1 &&
+				!inCurrentSlot.isEmpty() && !next.isEmpty() && !current.isEmpty()
+			) {
+				BoomboxItem.setStorage(boombox, ItemContainerContents.fromItems(storage));
+				boombox.update(BoomboxComponents.BOOMBOX, BoomboxInvData.EMPTY, inv -> inv.withItem(inCurrentSlot.copy()));
+				boombox.remove(BoomboxComponents.CURRENT_SLOT);
+				return true;
+			}
+
+			int nextSlot = (currentSlotIndex+1) % storage.size();
+			if (storage.get(nextSlot).isEmpty()) {
+				storage.set(nextSlot, inCurrentSlot);
+				storage.set(slot.getAsInt(), ItemStack.EMPTY);
+			} else if (currentSlotIndex != slot.getAsInt()) {
+				storage.set(slot.getAsInt(), inCurrentSlot);
+			}
 
 			BoomboxItem.setStorage(boombox, ItemContainerContents.fromItems(storage));
 			boombox.update(BoomboxComponents.BOOMBOX, BoomboxInvData.EMPTY, inv -> inv.withItem(next));
