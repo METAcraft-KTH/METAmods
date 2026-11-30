@@ -20,7 +20,7 @@ final class Nebula {
 	 */
 	private static final float PUPIL = 0.183f;
 	/** Ticks each layer takes to grow in, and between one starting and the next, back to front. */
-	private static final int GROW_TICKS = 100, GROW_STAGGER = 20;
+	private static final int GROW_TICKS = 40, GROW_STAGGER = 8;
 	/** How far the lens sits above the middle layer: between it and the back one. */
 	private static final float LENS_HEIGHT = 0.5f;
 
@@ -71,21 +71,20 @@ final class Nebula {
 		float progress = sky.progress, collapse = sky.collapse;
 		float flare = sky.lit < 0 ? 0 : (float) Math.exp(-sky.lit / 40.0);
 		spin += (0.2f + 0.8f * progress * progress + 3 * flare + 12 * collapse) * Spectacle.STEP;
-		// Collapsing, it sinks towards the shaft as it shrinks.
-		float sink = (float) Spectacle.NEBULA_HEIGHT * collapse * 0.8f;
+		// The pupil is in the front layer, the last to grow in, so the disc grows in with it rather than with the back layer.
+		float pupilGrow = Easing.smooth((sky.age - (layers.size() - 1) * GROW_STAGGER) / (float) GROW_TICKS);
+		float back = layers.getFirst().size * (0.55f + 0.45f * progress) * pupilGrow * (1 - collapse);
+		lens.update(back / 2 * PUPIL, 0);
 		for (int i = 0; i < layers.size(); i++) {
 			var layer = layers.get(i);
 			// Each layer grows out of nothing where it hangs, back to front, as if condensing out of the sky.
 			float grow = Easing.smooth((sky.age - i * GROW_STAGGER) / (float) GROW_TICKS);
 			float size = layer.size * (0.55f + 0.45f * progress) * grow * (1 - collapse);
-			if (i == 0) lens.update(size / 2 * PUPIL, sink + LENS_HEIGHT * collapse);
 			var turn = new Quaternionf().rotateY((float) Math.toRadians(spin * layer.spin));
 			for (var display : new ItemDisplayElement[]{layer.top, layer.bottom}) {
 				if (size < 0.05f) {
 					display.setScale(new Vector3f(0.001f));
 				} else {
-					// Relative to the layer's own entity, which sits at its full height.
-					display.setTranslation(new Vector3f(0, -sink - layer.height * collapse, 0));
 					display.setLeftRotation(display == layer.top ? turn : new Quaternionf(turn).rotateX((float) Math.PI));
 					display.setScale(new Vector3f(size, 1, size));
 				}

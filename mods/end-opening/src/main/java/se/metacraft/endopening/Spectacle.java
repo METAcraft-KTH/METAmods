@@ -28,7 +28,6 @@ public class Spectacle extends ElementHolder {
 
 	private final Nebula nebula;
 	private final Eyes eyes;
-	private final Crystal crystal;
 	private final Wisps wisps;
 	private final PortalLight light;
 
@@ -50,7 +49,6 @@ public class Spectacle extends ElementHolder {
 	public Spectacle(List<Vector3f> slots, List<Direction> facings, Vector3f frame, int[] order) {
 		nebula = new Nebula(this);
 		eyes = new Eyes(this, slots, facings, frame, order);
-		crystal = new Crystal(this, frame);
 		wisps = new Wisps(this);
 		light = new PortalLight(this, frame);
 	}
@@ -93,7 +91,6 @@ public class Spectacle extends ElementHolder {
 		collapse = collapseAge < 0 ? 0 : Easing.smooth(collapseAge / (float) COLLAPSE_TICKS);
 		nebula.update();
 		eyes.update();
-		crystal.update();
 		light.update();
 		wisps.update();
 	}

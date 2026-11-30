@@ -5,6 +5,7 @@ import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.Vec3;
+import org.jetbrains.annotations.Nullable;
 import org.joml.Vector3f;
 
 /**
@@ -24,27 +25,42 @@ final class PortalLight {
 
 	private final Spectacle sky;
 	private final Vector3f frame;
-	private final ItemDisplayElement beam;
+	private @Nullable ItemDisplayElement beam;
 
 	PortalLight(Spectacle sky, Vector3f frame) {
 		this.sky = sky;
 		this.frame = frame;
-		beam = sky.item("portal_beam");
+	}
+
+	/** The model is made only when the portal lights: even flattened to nothing its leaning planes show as slivers at the corners. */
+	private ItemDisplayElement create() {
+		var display = sky.item("portal_beam");
 		// The model's base is its middle, so standing it on the portal's surface puts the light's foot at the edges.
-		beam.setOffset(new Vec3(frame.x, frame.y + PORTAL_SURFACE, frame.z));
-		beam.setDisplayWidth(6);
-		beam.setDisplayHeight(4);
+		display.setOffset(new Vec3(frame.x, frame.y + PORTAL_SURFACE, frame.z));
+		display.setDisplayWidth(6);
+		display.setDisplayHeight(4);
 		// Always its full width round the portal, only ever as tall as the light is, so lighting it only raises it.
-		beam.setScale(new Vector3f(SCALE, 0.001f, SCALE));
+		display.setScale(new Vector3f(SCALE, 0.001f, SCALE));
+		return display;
 	}
 
 	void update() {
 		long lit = sky.lit;
+		if (lit < 0 || sky.isCollapsing()) {
+			if (beam != null) {
+				sky.removeElement(beam);
+				beam = null;
+			}
+		} else if (beam == null) {
+			beam = create();
+		}
 		float grow = lit < 0 ? 0 : 1 - (float) Math.pow(1 - Math.min(1, lit / 6f), 3);
 		float overshoot = lit < 0 ? 0 : 1 + 0.25f * (float) Math.exp(-lit / 8.0);
 		float height = grow * overshoot * (1 - sky.collapse);
-		beam.setScale(new Vector3f(SCALE, Math.max(0.001f, SCALE * height), SCALE));
-		beam.startInterpolationIfDirty();
+		if (beam != null) {
+			beam.setScale(new Vector3f(SCALE, Math.max(0.001f, SCALE * height), SCALE));
+			beam.startInterpolationIfDirty();
+		}
 		if (lit >= 0 && lit <= LIGHTNING_TICKS && lit / Spectacle.STEP % 2 == 0) strike();
 	}
 

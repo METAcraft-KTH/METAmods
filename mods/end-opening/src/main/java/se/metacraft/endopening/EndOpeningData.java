@@ -287,7 +287,7 @@ public class EndOpeningData extends SavedData {
 		}
 		if (shaft != null && shaftState.isCarved()) glide.tick(server.overworld(), shaft, now);
 		tickSky(now);
-		atmosphere.tick(server, now, portal, night(now), tint(now));
+		atmosphere.tick(server, now, portal, night(now), tint(now), flash(now));
 		tickWaypoint();
 	}
 
@@ -325,8 +325,9 @@ public class EndOpeningData extends SavedData {
 			setDirty();
 		}
 		if (now % 10 == 0) herald.lighting(revealed);
-		// The crystal strikes as the last eye goes in, and the portal lights a moment later.
-		if (revealed == PortalFrame.SLOTS && elapsed >= Eyes.ALL_IN + Crystal.STRIKE) lightPortal();
+		if (revealed == PortalFrame.SLOTS) Finale.tick(server.overworld(), portal, elapsed);
+		// The world goes dark and silent as the last eye goes in, and the portal lights in a flash.
+		if (revealed == PortalFrame.SLOTS && elapsed >= Eyes.ALL_IN + Finale.STRIKE) lightPortal();
 	}
 
 	/** The {@code nth} eye goes in, its sound the frame's own and a touch higher than the one before, building to the ignition. */
@@ -367,6 +368,8 @@ public class EndOpeningData extends SavedData {
 		phaseStart = now();
 		setDirty();
 		var level = server.overworld();
+		Finale.lift(server);
+		Finale.boom(level, portal);
 		level.playSound(null, portal, SoundEvents.END_PORTAL_SPAWN, SoundSource.MASTER, 30f, 1f);
 		level.playSound(null, portal, SoundEvents.ENDER_DRAGON_GROWL, SoundSource.MASTER, 20f, 0.5f);
 		herald.lit(this::mayJoin);
@@ -405,6 +408,11 @@ public class EndOpeningData extends SavedData {
 			case ANIMATING -> 1;
 			default -> 0;
 		};
+	}
+
+	/** How white those screens are: a flash as the portal lights, then fading. */
+	private float flash(long now) {
+		return phase == Phase.LIT ? Finale.flash(now - phaseStart) : 0;
 	}
 
 	/** How far the countdown has got, 0 to 1. */
@@ -475,7 +483,7 @@ public class EndOpeningData extends SavedData {
 		if (order == null) {
 			var frame = frame();
 			order = frame.chaseOrder();
-			LOGGER.info("The portal room's steps come up on the {} side of the frame; the last eye goes in across from them", frame.stairsSide().getSerializedName());
+			LOGGER.info("The portal room's steps come up on the {} side of the frame; the eyes go in from the far side to the near one", frame.stairsSide().getSerializedName());
 		}
 		return order;
 	}

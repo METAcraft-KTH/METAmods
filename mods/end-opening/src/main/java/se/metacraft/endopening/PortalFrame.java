@@ -41,22 +41,18 @@ public class PortalFrame {
 	}
 
 	/**
-	 * The slots in the order the eyes go in: clockwise round the frame, ending with the middle of the side across from the
-	 * room's steps, the side you face coming up them.
+	 * The slots in the order the eyes go in: furthest from the room's steps first, the one nearest them last. Slots equally
+	 * far keep their clockwise order.
 	 */
 	public int[] chaseOrder() {
-		var far = stairsSide().getOpposite();
-		int last = switch (far) {
-			case NORTH -> 1;
-			case EAST -> 4;
-			case SOUTH -> 7;
-			default -> 10;
-		};
-		var order = new int[SLOTS];
-		for (int i = 0; i < SLOTS; i++) {
-			order[i] = (last + 1 + i) % SLOTS;
-		}
-		return order;
+		var stairs = stairsSide();
+		int sx = stairs.getStepX() * 2, sz = stairs.getStepZ() * 2;
+		return java.util.stream.IntStream.range(0, SLOTS).boxed()
+				.sorted(java.util.Comparator.comparingInt((Integer i) -> {
+					int dx = OFFSETS[i][0] - sx, dz = OFFSETS[i][1] - sz;
+					return -(dx * dx + dz * dz);
+				}))
+				.mapToInt(Integer::intValue).toArray();
 	}
 
 	/**
