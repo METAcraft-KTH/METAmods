@@ -1,6 +1,6 @@
 # Djul
 
-Flag redemption mod for seasonal events. Players submit flags for numbered days and receive configured item rewards once per day.
+Flag redemption mod for seasonal events. Players submit flags for numbered days and receive the configured item rewards. Each day's flag can only be claimed once per player (with no cooldown between claiming different days).
 
 ## Commands
 
