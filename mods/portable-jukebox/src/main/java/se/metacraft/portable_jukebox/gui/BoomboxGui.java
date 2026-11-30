@@ -274,13 +274,13 @@ public class BoomboxGui extends LayeredGui {
 			}
 			list.add(Component.translatable(on ? "portable_jukebox.gui.playlist.on" : "portable_jukebox.gui.playlist.off")
 					.withStyle(on ? ChatFormatting.GREEN : ChatFormatting.DARK_GRAY));
-			controls.setSlot(PLAYLIST_COLUMN, control(!hasStored && !on ? "playlist_disabled" : "playlist",
+			controls.setSlot(PLAYLIST_COLUMN, control(!hasStored && !hasDisc && !on ? "playlist_disabled" : "playlist",
 							Component.translatable("portable_jukebox.gui.playlist"))
 							.set(DataComponents.LORE, lore(list))
 							.set(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, on)
 							.build(),
 					() -> act(() -> {
-						if (hasStored || on) Autoplay.togglePlaylist(boombox);
+						if (hasStored || hasDisc || on) Autoplay.togglePlaylist(boombox);
 					}));
 		}
 

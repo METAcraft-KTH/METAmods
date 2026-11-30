@@ -109,8 +109,8 @@ public enum Autoplay implements StringRepresentable {
 			boombox.update(BoomboxComponents.BOOMBOX, BoomboxInvData.EMPTY, inv -> inv.withItem(next));
 			boombox.set(BoomboxComponents.CURRENT_SLOT, slot.getAsInt());
 			return true;
+		} else {
+			return !current.isEmpty();
 		}
-
-		return false;
 	}
 }
