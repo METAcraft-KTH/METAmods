@@ -183,15 +183,6 @@ public class PlaylistTest implements CustomTestMethodInvoker {
 				new ItemStack(Items.MUSIC_DISC_FAR)
 			)
 		);
-		var expectedStorage = ItemContainerContents.fromItems(
-			List.of(
-				ItemStack.EMPTY,
-				new ItemStack(Items.MUSIC_DISC_STAL),
-				new ItemStack(Items.MUSIC_DISC_STRAD),
-				new ItemStack(Items.MUSIC_DISC_FAR),
-				new ItemStack(Items.MUSIC_DISC_CHIRP)
-			)
-		);
 		var mainDisc = new BoomboxInvData(Optional.of(new ItemStackTemplate(Items.MUSIC_DISC_CHIRP)));
 		var boombox = new ItemStack(
 			BoomboxItems.BOOMBOX.builtInRegistryHolder(),
@@ -212,12 +203,12 @@ public class PlaylistTest implements CustomTestMethodInvoker {
 		}
 
 		helper.assertTrue(
-			boombox.getOrDefault(BoomboxComponents.BOOMBOX, BoomboxInvData.EMPTY).getItem().is(Items.MUSIC_DISC_BOUNCE),
-			"Expected playing disc to be " + Items.MUSIC_DISC_BOUNCE + ", was " + boombox.get(BoomboxComponents.BOOMBOX)
+			boombox.getOrDefault(BoomboxComponents.BOOMBOX, BoomboxInvData.EMPTY).getItem().is(Items.MUSIC_DISC_CHIRP),
+			"Expected playing disc to be " + Items.MUSIC_DISC_CHIRP + ", was " + boombox.get(BoomboxComponents.BOOMBOX)
 		);
 		helper.assertTrue(
-			expectedStorage.equals(boombox.get(BoomboxComponents.BOOMBOX_STORAGE)),
-			"Expected storage to be " + storage(expectedStorage) + ", was " + storage(boombox.get(BoomboxComponents.BOOMBOX_STORAGE))
+			storage.equals(boombox.get(BoomboxComponents.BOOMBOX_STORAGE)),
+			"Expected storage to be " + storage(storage) + ", was " + storage(boombox.get(BoomboxComponents.BOOMBOX_STORAGE))
 		);
 		helper.succeed();
 	}
@@ -230,6 +221,7 @@ public class PlaylistTest implements CustomTestMethodInvoker {
 				new ItemStack(Items.MUSIC_DISC_BOUNCE),
 				new ItemStack(Items.MUSIC_DISC_STAL),
 				ItemStack.EMPTY,
+				ItemStack.EMPTY,
 				new ItemStack(Items.MUSIC_DISC_STRAD),
 				new ItemStack(Items.MUSIC_DISC_FAR)
 			)
@@ -239,6 +231,7 @@ public class PlaylistTest implements CustomTestMethodInvoker {
 				new ItemStack(Items.MUSIC_DISC_BOUNCE),
 				new ItemStack(Items.MUSIC_DISC_STAL),
 				new ItemStack(Items.MUSIC_DISC_CHIRP),
+				ItemStack.EMPTY,
 				new ItemStack(Items.MUSIC_DISC_STRAD)
 			)
 		);
@@ -255,7 +248,7 @@ public class PlaylistTest implements CustomTestMethodInvoker {
 		);
 		var zombie = helper.spawnEntity(EntityTypes.ZOMBIE, helper.absolutePos(BlockPos.ZERO)).spawn();
 		zombie.setItemInHand(InteractionHand.MAIN_HAND, boombox);
-		for (int i = 0; i < 4; i++) {
+		for (int i = 0; i < 4 + 5; i++) {
 			Autoplay.playFromStorage(
 				boombox, EntityRef.fromEntity(zombie), zombie.getRandom()
 			);

@@ -281,15 +281,9 @@ public class BoomboxGui extends LayeredGui {
 			List<Component> list = new ArrayList<>();
 			list.add(Component.translatable("portable_jukebox.gui.playlist.description").withStyle(ChatFormatting.GRAY));
 			if (on && !boombox.has(BoomboxComponents.SHUFFLE)) {
-				var stored = BoomboxItem.getStorageList(boombox);
-				var currentSlot = boombox.get(BoomboxComponents.CURRENT_SLOT);
-				Autoplay.FORWARDS.pickSlot(
-						stored, currentSlot != null ? OptionalInt.of(currentSlot) : OptionalInt.empty(), getPlayer().getRandom()
-				).stream().mapToObj(stored::get).findAny()
-						.map(disc -> disc.get(DataComponents.JUKEBOX_PLAYABLE))
-						.ifPresent(disc -> list.add(Component.translatable(
-								"portable_jukebox.gui.playlist.next_up", disc.song().value().description()
-						).withStyle(ChatFormatting.AQUA)));
+				Autoplay.FORWARDS.nextUp(boombox, getPlayer().getRandom()).ifPresent(
+					list::add
+				);
 			}
 			list.add(Component.translatable(on ? "portable_jukebox.gui.playlist.on" : "portable_jukebox.gui.playlist.off")
 					.withStyle(on ? ChatFormatting.GREEN : ChatFormatting.DARK_GRAY));

@@ -3,7 +3,10 @@ package se.metacraft.portable_jukebox.item.components;
 import com.mojang.serialization.Codec;
 import it.unimi.dsi.fastutil.ints.IntArrayList;
 import it.unimi.dsi.fastutil.ints.IntList;
+import net.minecraft.ChatFormatting;
 import net.minecraft.core.NonNullList;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.network.chat.Component;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.util.Unit;
@@ -13,6 +16,7 @@ import org.jspecify.annotations.NonNull;
 import se.metacraft.lib.util.EntityRef;
 import se.metacraft.portable_jukebox.item.BoomboxItem;
 
+import java.util.Optional;
 import java.util.OptionalInt;
 
 public enum Autoplay implements StringRepresentable {
@@ -94,6 +98,36 @@ public enum Autoplay implements StringRepresentable {
 		}
 	}
 
+	public Optional<Component> nextUp(ItemStack boombox, RandomSource random) {
+		var stored = BoomboxItem.getStorageList(boombox);
+		var currentSlot = boombox.get(BoomboxComponents.CURRENT_SLOT);
+		var currentSlotVar = currentSlot != null ? OptionalInt.of(currentSlot) : OptionalInt.empty();
+		var slot = pickSlot(
+			stored, currentSlotVar, random
+		);
+		var next = slot.stream().mapToObj(stored::get).findAny().orElse(ItemStack.EMPTY);
+		var inCurrentSlot = stored.get(currentSlotVar.orElse(0));
+		if (shouldPickCurrentSlot(
+			slot, currentSlotVar.orElse(0), inCurrentSlot,
+			next, boombox.getOrDefault(BoomboxComponents.BOOMBOX, BoomboxInvData.EMPTY).getItem()
+		)) {
+			next = inCurrentSlot;
+		}
+		return Optional.ofNullable(next.get(DataComponents.JUKEBOX_PLAYABLE)).map(disc ->
+			Component.translatable(
+				"portable_jukebox.gui.playlist.next_up", disc.song().value().description()
+			).withStyle(ChatFormatting.AQUA)
+		);
+	}
+
+	private static boolean shouldPickCurrentSlot(
+		OptionalInt slot, int currentSlotIndex, ItemStack inCurrentSlot,
+		ItemStack next, ItemStack current
+	) {
+		return slot.getAsInt() < currentSlotIndex &&
+			!inCurrentSlot.isEmpty() && !next.isEmpty() && !current.isEmpty();
+	}
+
 	private boolean pickNext(ItemStack boombox, RandomSource random) {
 		var storage = BoomboxItem.getStorageList(boombox);
 		var current = boombox.getOrDefault(BoomboxComponents.BOOMBOX, BoomboxInvData.EMPTY).getItem();
@@ -108,13 +142,15 @@ public enum Autoplay implements StringRepresentable {
 
 			storage.set(currentSlotIndex, current.copy());
 
-			if (
-				slot.getAsInt() < currentSlotIndex && currentSlotIndex == storage.size()-1 &&
-				!inCurrentSlot.isEmpty() && !next.isEmpty() && !current.isEmpty()
-			) {
+			if (shouldPickCurrentSlot(slot, currentSlotIndex, inCurrentSlot, next, current)) {
 				BoomboxItem.setStorage(boombox, ItemContainerContents.fromItems(storage));
 				boombox.update(BoomboxComponents.BOOMBOX, BoomboxInvData.EMPTY, inv -> inv.withItem(inCurrentSlot.copy()));
-				boombox.remove(BoomboxComponents.CURRENT_SLOT);
+				int nextSlot = (currentSlotIndex+1) % storage.size();
+				if (storage.get(nextSlot).isEmpty()) {
+					boombox.set(BoomboxComponents.CURRENT_SLOT, nextSlot);
+				} else {
+					boombox.remove(BoomboxComponents.CURRENT_SLOT);
+				}
 				return true;
 			}
 
