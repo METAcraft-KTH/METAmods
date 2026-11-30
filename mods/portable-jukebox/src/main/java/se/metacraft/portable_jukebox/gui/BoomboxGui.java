@@ -212,19 +212,38 @@ public class BoomboxGui extends LayeredGui {
 		boolean hasStored = hasStoredDiscs();
 
 		if (isPlaying()) {
-			controls.setSlot(WIDTH + PLAY_COLUMN, control("stop", Component.translatable("portable_jukebox.gui.stop")).build(), () -> act(() -> {
-				restartIn = -1;
-				BoomboxItem.stop(boombox, getPlayer().level());
-			}));
-		} else if (hasDisc || hasStored) {
-			controls.setSlot(WIDTH + PLAY_COLUMN, control("play", Component.translatable("portable_jukebox.gui.play")).build(), () -> act(() -> {
-				restartIn = -1;
-				if (inventory.getItem(0).isEmpty()) {
-					Autoplay.playFromStorage(boombox, toPlayFrom, getPlayer().getRandom());
-				} else {
-					BoomboxItem.play(boombox, toPlayFrom);
+			controls.setSlot(
+				WIDTH + PLAY_COLUMN,
+				control("stop", Component.translatable("portable_jukebox.gui.stop")).set(
+					DataComponents.LORE, lore(Component.translatable("portable_jukebox.gui.reset_playlist"))
+				).build(),
+				click -> act(() -> {
+					restartIn = -1;
+					if (click.isRight) {
+						boombox.remove(BoomboxComponents.CURRENT_SLOT);
+					}
+					BoomboxItem.stop(boombox, getPlayer().level());
 				}
-			}));
+			));
+		} else if (hasDisc || hasStored) {
+			controls.setSlot(
+				WIDTH + PLAY_COLUMN,
+				control("play", Component.translatable("portable_jukebox.gui.play")).set(
+					DataComponents.LORE, lore(Component.translatable("portable_jukebox.gui.reset_playlist"))
+				).build(),
+				click -> act(() -> {
+					restartIn = -1;
+					if (click.isRight) {
+						boombox.remove(BoomboxComponents.CURRENT_SLOT);
+						return;
+					}
+					if (inventory.getItem(0).isEmpty()) {
+						Autoplay.playFromStorage(boombox, toPlayFrom, getPlayer().getRandom());
+					} else {
+						BoomboxItem.play(boombox, toPlayFrom);
+					}
+				}
+			));
 		} else {
 			controls.setSlot(WIDTH + PLAY_COLUMN, control("play_disabled", Component.translatable("portable_jukebox.gui.play"))
 					.set(DataComponents.LORE, lore(Component.translatable("portable_jukebox.gui.play.empty").withStyle(ChatFormatting.DARK_GRAY)))
@@ -262,25 +281,19 @@ public class BoomboxGui extends LayeredGui {
 			List<Component> list = new ArrayList<>();
 			list.add(Component.translatable("portable_jukebox.gui.playlist.description").withStyle(ChatFormatting.GRAY));
 			if (on && !boombox.has(BoomboxComponents.SHUFFLE)) {
-				var stored = BoomboxItem.getStorageList(boombox);
-				var currentSlot = boombox.get(BoomboxComponents.CURRENT_SLOT);
-				Autoplay.FORWARDS.pickSlot(
-						stored, currentSlot != null ? OptionalInt.of(currentSlot) : OptionalInt.empty(), getPlayer().getRandom()
-				).stream().mapToObj(stored::get).findAny()
-						.map(disc -> disc.get(DataComponents.JUKEBOX_PLAYABLE))
-						.ifPresent(disc -> list.add(Component.translatable(
-								"portable_jukebox.gui.playlist.next_up", disc.song().value().description()
-						).withStyle(ChatFormatting.AQUA)));
+				Autoplay.FORWARDS.nextUp(boombox, getPlayer().getRandom()).ifPresent(
+					list::add
+				);
 			}
 			list.add(Component.translatable(on ? "portable_jukebox.gui.playlist.on" : "portable_jukebox.gui.playlist.off")
 					.withStyle(on ? ChatFormatting.GREEN : ChatFormatting.DARK_GRAY));
-			controls.setSlot(PLAYLIST_COLUMN, control(!hasStored && !on ? "playlist_disabled" : "playlist",
+			controls.setSlot(PLAYLIST_COLUMN, control(!hasStored && !hasDisc && !on ? "playlist_disabled" : "playlist",
 							Component.translatable("portable_jukebox.gui.playlist"))
 							.set(DataComponents.LORE, lore(list))
 							.set(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, on)
 							.build(),
 					() -> act(() -> {
-						if (hasStored || on) Autoplay.togglePlaylist(boombox);
+						if (hasStored || hasDisc || on) Autoplay.togglePlaylist(boombox);
 					}));
 		}
 

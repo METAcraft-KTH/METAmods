@@ -64,7 +64,7 @@ public class BoomboxComponents {
 	);
 
 	public static final DataComponentType<Integer> CURRENT_SLOT = register(
-		"current_slot", component -> component.networkSynchronized(ByteBufCodecs.INT)
+		"current_slot", component -> component.persistent(Codec.INT)
 	);
 
 	public static void init() {
