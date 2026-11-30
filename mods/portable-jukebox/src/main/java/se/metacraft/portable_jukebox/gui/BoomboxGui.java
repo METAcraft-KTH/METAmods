@@ -212,19 +212,38 @@ public class BoomboxGui extends LayeredGui {
 		boolean hasStored = hasStoredDiscs();
 
 		if (isPlaying()) {
-			controls.setSlot(WIDTH + PLAY_COLUMN, control("stop", Component.translatable("portable_jukebox.gui.stop")).build(), () -> act(() -> {
-				restartIn = -1;
-				BoomboxItem.stop(boombox, getPlayer().level());
-			}));
-		} else if (hasDisc || hasStored) {
-			controls.setSlot(WIDTH + PLAY_COLUMN, control("play", Component.translatable("portable_jukebox.gui.play")).build(), () -> act(() -> {
-				restartIn = -1;
-				if (inventory.getItem(0).isEmpty()) {
-					Autoplay.playFromStorage(boombox, toPlayFrom, getPlayer().getRandom());
-				} else {
-					BoomboxItem.play(boombox, toPlayFrom);
+			controls.setSlot(
+				WIDTH + PLAY_COLUMN,
+				control("stop", Component.translatable("portable_jukebox.gui.stop")).set(
+					DataComponents.LORE, lore(Component.translatable("portable_jukebox.gui.reset_playlist"))
+				).build(),
+				click -> act(() -> {
+					restartIn = -1;
+					if (click.isRight) {
+						boombox.remove(BoomboxComponents.CURRENT_SLOT);
+					}
+					BoomboxItem.stop(boombox, getPlayer().level());
 				}
-			}));
+			));
+		} else if (hasDisc || hasStored) {
+			controls.setSlot(
+				WIDTH + PLAY_COLUMN,
+				control("play", Component.translatable("portable_jukebox.gui.play")).set(
+					DataComponents.LORE, lore(Component.translatable("portable_jukebox.gui.reset_playlist"))
+				).build(),
+				click -> act(() -> {
+					restartIn = -1;
+					if (click.isRight) {
+						boombox.remove(BoomboxComponents.CURRENT_SLOT);
+						return;
+					}
+					if (inventory.getItem(0).isEmpty()) {
+						Autoplay.playFromStorage(boombox, toPlayFrom, getPlayer().getRandom());
+					} else {
+						BoomboxItem.play(boombox, toPlayFrom);
+					}
+				}
+			));
 		} else {
 			controls.setSlot(WIDTH + PLAY_COLUMN, control("play_disabled", Component.translatable("portable_jukebox.gui.play"))
 					.set(DataComponents.LORE, lore(Component.translatable("portable_jukebox.gui.play.empty").withStyle(ChatFormatting.DARK_GRAY)))

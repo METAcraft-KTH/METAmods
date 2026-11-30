@@ -28,6 +28,7 @@
 	"portable_jukebox.gui.speed.down": "Slower",
 	"portable_jukebox.gui.speed.up": "Faster",
 	"portable_jukebox.gui.reset": "Click to reset",
+	"portable_jukebox.gui.reset_playlist": "Right click to reset the playlist position",
 	"portable_jukebox.gui.restarts_song": "Restarts the song that is playing",
 	"config.portable_jukebox.default_upgrades": "Upgrades a new boombox comes with",
 	"config.portable_jukebox.default_upgrades.storage": "Number of disc storage slots",

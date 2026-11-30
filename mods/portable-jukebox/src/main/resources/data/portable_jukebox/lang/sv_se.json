@@ -29,6 +29,7 @@
 	"portable_jukebox.gui.speed.up": "Snabbare",
 	"portable_jukebox.gui.reset": "Klicka för att återställa",
 	"portable_jukebox.gui.restarts_song": "Startar om låten som spelas",
+	"portable_jukebox.gui.reset_playlist": "Högerklicka för att återställa spellistans position",
 	"config.portable_jukebox.default_upgrades": "Uppgraderingar en ny boombox kommer med",
 	"config.portable_jukebox.default_upgrades.storage": "Antal förvaringsplatser för skivor",
 	"config.portable_jukebox.default_upgrades.speed": "Om den har hastighetsknapparna",
