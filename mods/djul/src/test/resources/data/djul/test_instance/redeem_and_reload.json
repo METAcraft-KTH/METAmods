@@ -1,0 +1,9 @@
+{
+	"type": "minecraft:function",
+	"environment": "metacraft:default",
+	"function": "djul:redeem_and_reload",
+	"max_ticks": 20,
+	"required": true,
+	"setup_ticks": 1,
+	"structure": "minecraft:empty"
+}

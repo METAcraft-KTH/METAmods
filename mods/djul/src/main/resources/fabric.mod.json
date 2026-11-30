@@ -1,0 +1,29 @@
+{
+	"schemaVersion": 1,
+	"id": "djul",
+	"version": "${version}",
+	"name": "Djul",
+	"description": "Flag redemption mod that checks SHA-256 hashes from YAML and grants item rewards per day.",
+	"authors": [
+		"ripSquid"
+	],
+	"contributors": [],
+	"contact": {
+		"sources": "${git_repo}",
+		"homepage": "${website}",
+		"issues": "${issues}"
+	},
+	"license": "MIT",
+	"environment": "*",
+	"entrypoints": {
+		"main": [
+			"se.metacraft.djul.Djul"
+		]
+	},
+	"depends": {
+		"fabricloader": ">=${loader_version}",
+		"minecraft": "~${minecraft_version}",
+		"java": ">=25",
+		"fabric-api": "*"
+	}
+}
