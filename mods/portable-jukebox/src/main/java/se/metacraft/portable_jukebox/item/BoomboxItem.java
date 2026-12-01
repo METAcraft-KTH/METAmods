@@ -129,7 +129,7 @@ public class BoomboxItem extends BlockItem implements PolymerItem {
 			tooltip.add(discName(disc).copy().withStyle(ChatFormatting.GRAY));
 		}
 		if (discs.size() > MAX_TOOLTIP_DISCS) {
-			tooltip.add(Component.translatable("container.shulkerBox.more", discs.size() - MAX_TOOLTIP_DISCS)
+			tooltip.add(Component.translatable("item.container.more_items", discs.size() - MAX_TOOLTIP_DISCS)
 					.withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC));
 		}
 	}
