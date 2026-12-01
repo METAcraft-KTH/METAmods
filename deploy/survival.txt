@@ -41,7 +41,7 @@ metacraft-skins
 pirkko
 traders
 trample-rules
-museum-collection
+djul
 
 #outside metamods
 external leukocyte-plus https://github.com/METAcraft-KTH/LeukocytePlus/releases/download/26.3-1.0.0/leukocyte-plus-1.0.0.jar sha256:05ad7649d73485e6d17e418407fce5fad3a407a94f924bd7b57e8bd589b24ed9
