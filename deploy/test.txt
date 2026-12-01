@@ -107,7 +107,7 @@ external fabric-language-kotlin https://cdn.modrinth.com/data/Ha28R6CL/versions/
 external fabrictailor https://cdn.modrinth.com/data/g8w1NapE/versions/UfZLJmX7/fabrictailor-2.11.0.jar sha256:d80d0378491df4e3a8c94198a6f1acf53c33967d8a92bd06a8c1f19dff06cf0c
 # Simple Voice Chat on the game port over UDP (config/voicechat/voicechat-server.properties port=-1), and
 # its sculk sensor addon
-external voicechat https://cdn.modrinth.com/data/9eGKb6K1/versions/cZm965sW/voicechat-fabric-2.6.26%2B26.3.jar sha256:d3644597c6d9e6c578ca239815d9c7966c7c463155d1073b05ca8d4af8cdedd0
+external voicechat https://cdn.modrinth.com/data/9eGKb6K1/versions/x9jLR94Q/voicechat-fabric-2.6.27%2B26.3.jar sha256:9e1c93144a3f7498e546102f6786aea6e4992866c4c5d21bd2e0edb702399153
 external vcinteraction https://cdn.modrinth.com/data/qsSP2ZZ0/versions/AuH4GjYn/vcinteraction-fabric-1.0.8%2B26.3.jar sha256:291595897a9a1445aa3500daeb51ccbaff296ebcc408773294622a0bea393ad7
 external worldedit https://cdn.modrinth.com/data/1u6JkXh5/versions/ByRNkO83/worldedit-mod-7.4.6.jar sha256:24f2338ac9d5e7205f15cdb4a118924c5d9cbd48ab0cabf8ba36b07b7d64c22b
 external vanish https://cdn.modrinth.com/data/UL4bJFDY/versions/KgeCcJWw/vanish-1.6.16%2B26.3.jar sha256:e518a65aa629935d4e0e4f90829835c17783f04d7e11ec7a8c2e65a0e69f5484
