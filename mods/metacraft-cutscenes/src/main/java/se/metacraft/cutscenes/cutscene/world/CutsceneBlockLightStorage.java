@@ -14,9 +14,7 @@ public class CutsceneBlockLightStorage extends BlockLightSectionStorage {
 	protected DataLayer createDataLayer(long sectionPos) {
 		if (queuedSections.containsKey(sectionPos)) return super.createDataLayer(sectionPos);
 		var provider = ((CutsceneChunkCache) chunkSource).getCutsceneWorld().getActualWorld().getLightEngine();
-		var blockProvider = LightingHelper.getBlockLightProvider(provider);
-		if (blockProvider == null) return super.createDataLayer(sectionPos);
-		var storage = LightingHelper.getLightStorage(blockProvider).getDataLayerData(sectionPos);
+		var storage = LightingHelper.getBlockLightDataLayer(provider, sectionPos);
 		return storage != null ? storage.copy() : super.createDataLayer(sectionPos);
 	}
 }

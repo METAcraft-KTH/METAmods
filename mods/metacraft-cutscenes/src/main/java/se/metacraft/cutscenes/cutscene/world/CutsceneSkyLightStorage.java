@@ -14,7 +14,7 @@ public class CutsceneSkyLightStorage extends SkyLightSectionStorage {
 	protected DataLayer createDataLayer(long sectionPos) {
 		if (queuedSections.containsKey(sectionPos)) return super.createDataLayer(sectionPos);
 		var provider = ((CutsceneChunkCache) chunkSource).getCutsceneWorld().getActualWorld().getLightEngine();
-		var storage = LightingHelper.getSkyLightStorage(provider).getDataLayerData(sectionPos);
+		var storage = LightingHelper.getSkyLightDataLayer(provider, sectionPos);
 		return storage != null ? storage.copy() : super.createDataLayer(sectionPos);
 	}
 }
