@@ -24,6 +24,7 @@ public class LightingHelper {
 	}
 
 	public static SkyLightSectionStorage getSkyLightStorage(LevelLightEngine provider) {
+		if (provider == null) return null;
 		return getLightStorage(getSkyLightProvider(provider));
 	}
 
