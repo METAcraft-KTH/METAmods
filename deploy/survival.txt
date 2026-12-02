@@ -48,7 +48,7 @@ external leukocyte-plus https://github.com/METAcraft-KTH/LeukocytePlus/releases/
 
 #edvin forks
 external danse https://github.com/Froosty11/danse/releases/download/v2.6.0-metacraft.9/danse-2.6.0-metacraft.9%2B26.3.jar sha256:919f6c1449d8cf80ea3b9b38b596baae670a2d5f58e214623efcffa4a8cfa2f2
-external polydecorations https://github.com/Froosty11/PolyDecorations/releases/download/v0.13.1%2B26.3.metacraft.2/polydecorations-0.13.1+26.3.metacraft.2.jar sha256:d05cf8c798f931ae15d1909fbb6ff719489eb376adf17ba56b038f67106ed317
+external polydecorations https://github.com/Froosty11/PolyDecorations/releases/download/v0.13.1%2B26.3.metacraft.3/polydecorations-0.13.1+26.3.metacraft.3.jar sha256:fdc9746bb0f1305df02b430fce8d0fc4c74cc69e60ad9b2cd5e803339eead1ce
 
 #METAcraft forks
 external confnportal https://github.com/METAcraft-KTH/Configurable-Nether-Portals-Mod/releases/download/1.1.1-26.3/confnportal-1.1.1.jar sha256:4faf4835523092454ee1b4f86b14eeca1e18e0c99e579b8a1b39a0f06006cb36
