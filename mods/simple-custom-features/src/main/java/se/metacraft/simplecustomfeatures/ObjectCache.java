@@ -109,7 +109,13 @@ public class ObjectCache {
 		}
 		if (!hasSecondaryReloaded) {
 			hasSecondaryReloaded = true;
+			// Reload once now to make sure items in chunkloaded chunks don't get deleted.
 			server.reloadResources(server.getPackRepository().getSelectedIds());
+
+			// Reload again soon since some mods like Spark break if reloaded right now sometimes (Spark in particular loses it's command until the game is reloaded again).
+			TaskScheduler.scheduleImmediately(server, () -> {
+				server.reloadResources(server.getPackRepository().getSelectedIds());
+			});
 		}
 		save();
 	}
