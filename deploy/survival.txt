@@ -58,45 +58,45 @@ external easyarmorstands-polymer https://github.com/ripSquid/EasyArmorStands-pol
 external headindex https://github.com/ripSquid/HeadIndex/releases/download/v0.1/headindex-0.1.jar sha256:595ac6bc6cc0c8149c83a848ad0a80b287b75a595a244ecdd6d88515f859429f
 
 # Season 6 server mods, the same pins as Edvin Private 2 (deploy/edvin2.txt on Froosty11/metamods)
-external polymer-bundled https://cdn.modrinth.com/data/xGdtZczs/versions/3fDXSiRx/polymer-bundled-0.18.5%2B26.3.jar sha256:fc78cc7e77e0f61e5c4c02e4339ada9ad88fd387d1bc85deb0fc4a76ba1849a2
-external c2me https://cdn.modrinth.com/data/VSNURh3q/versions/gKKkuSYc/c2me-fabric-mc26.3-0.4.2-alpha.0.106.jar sha256:41b49a6276d477ca45b4398457a658e72063dab2251e20fd73faa89279efc288
-external lithium https://cdn.modrinth.com/data/gvQqBUqZ/versions/xS0Q8LSi/lithium-fabric-0.26.2%2Bmc26.3.jar sha256:0be5b17ef9f6e9244cd07b24b227553a73aec0cf93158cf28099f3094c167f1b
+external polymer-bundled https://cdn.modrinth.com/data/xGdtZczs/versions/pA7tHJZE/polymer-bundled-0.18.7%2B26.3.jar sha256:b18b0bb66fc8455fbf43f8a54e226952c630ab0cfee433e6585520c0e591538b
+external c2me https://cdn.modrinth.com/data/VSNURh3q/versions/uJXIGMNg/c2me-fabric-mc26.3-0.4.2-alpha.0.126.jar sha256:1e86ebcb7faf27103d1b7dc796c0b1254c0e9fa896789a746e156ce16fa01afe
+external lithium https://cdn.modrinth.com/data/gvQqBUqZ/versions/Lal8mJGR/lithium-fabric-0.26.4%2Bmc26.3.jar sha256:d4677707fd539d778382deaaea4a466243a81062432ee85f8d62a0eedb49f114
 external ferritecore https://cdn.modrinth.com/data/uXXizFIs/versions/d5ddUdiB/ferritecore-9.0.0-fabric.jar sha256:213966c72ed967acc7392beb28a866fba301ff56b9976c2e7801c2db7de6bf22
 external krypton https://cdn.modrinth.com/data/fQEb0iXm/versions/UugdIYJw/krypton-0.3.2.jar sha256:0b4a648b9c2f048247f849712aff58b2bac5b27b60c0072bb6bf493ad8b79fef
-external scalablelux https://cdn.modrinth.com/data/Ps1zyz6x/versions/g4eqNSKd/ScalableLux-fabric-mc26.3-0.3.0-alpha.0.6-all.jar sha256:e9137a04fdefca4fd1f4740ab3dc6194b5ea7c15456c6691376b910053853a29
+external scalablelux https://cdn.modrinth.com/data/Ps1zyz6x/versions/Rk0njkTn/ScalableLux-fabric-mc26.3-0.3.0-alpha.0.7-all.jar sha256:d9f1f3d07fb6b62203e2105a33da9624776e88d50864dc6c43dcc1cac1e0f0ab
 external alternate-current https://cdn.modrinth.com/data/r0v8vy1s/versions/nSBWPz6x/alternate-current-mc26.3-1.9.0.jar sha256:5cef09f286936bbac1cbf173d11ce4b9dbe6278cee8bd8a347a87a2782c45d41
-external structure_layout_optimizer https://cdn.modrinth.com/data/ayPU0OHc/versions/crWm7jXS/structure_layout_optimizer-1.1.4%2B26.3-fabric.jar sha256:8c0386e9cdff2b049666ac8e076af87d56b4c6ce08b027783ef438a599876aee
+external structure_layout_optimizer https://cdn.modrinth.com/data/ayPU0OHc/versions/TNDMLvM0/structure_layout_optimizer-1.1.5%2B26.3-fabric.jar sha256:1fbc73b8ee693a1f0973d70bd61b0dd461221ff25831d81d92b557296267c0e2
 external resourcefulconfig https://cdn.modrinth.com/data/M1953qlQ/versions/t3odHyFJ/ResourcefulConfig-6.0.2.jar sha256:88ee9fe629e0dfe77306907634e6e8ada164a1a20ff1e2f03968421ea68777d1
 external spark https://cdn.modrinth.com/data/l6YH9Als/versions/e3hsPc1o/spark-1.10.187-fabric.jar sha256:3fc00663caa542b1e78333730609b4eb2568326628e3666a3938ad58cbc9acc6
 external distanthorizons https://cdn.modrinth.com/data/uCdwusMi/versions/TGgEbP9A/DistantHorizons-3.3.4-26.3-fabric-neoforge.jar sha256:ba3e5c85a765a109219831df99b99ef5cfcdee05b2dfa6796116993bd48d3947
 external bluemap https://cdn.modrinth.com/data/swbUV1cr/versions/SX74rxzP/bluemap-5.29-fabric.jar sha256:47aade220d75e307342176ca4abc83493a55276f2084835e7ca6880c640c0430
-external tectonic https://cdn.modrinth.com/data/lWDHr9jE/versions/j2jmkU85/tectonic-3.0.31-fabric-26.3.jar sha256:33a534a71c5d81ad4b4327570481355c1356e55febbe8c21cc92ffa15a303046
+external tectonic https://cdn.modrinth.com/data/lWDHr9jE/versions/tRBGDcCT/tectonic-3.0.32-fabric-26.3.jar sha256:c8347238ea204f2815ed401af8290c03b39d5975da8ae2c10f3fdf5461a59f74
 external lithostitched https://cdn.modrinth.com/data/XaDC71GB/versions/pZgI6b2t/lithostitched-2.0.6-fabric-26.3.jar sha256:31c5fff53420a2af5aa231a7620af089054456d9a0cfc763e571332e0253872b
 
 external amplified_nether https://cdn.modrinth.com/data/wXiGiyGX/versions/IYaFP7y8/Amplified_Nether_26.3_v1.3.0%2B26.3.jar sha256:0d35127fcd4efa5f3030ac3a5fe0b7f238c00d6b7b567f5c99e09c3c357afd37
 external adaptiveview https://cdn.modrinth.com/data/xZvyOrQr/versions/3QGoy50k/adaptiveview-2.4.4%2B26.2.jar sha256:62365e6b741a59c2dd0d58a58de05e33187ffc7ef38f6395bf6e94e1d5c460a2
-external puzzleslib https://cdn.modrinth.com/data/QAGBst4M/versions/vbwu116x/puzzleslib-v26.3.16-mc26.3.x%2Bfabric.jar sha256:ab95b755fa186c3683d86b7961f7f8b69685f83f588f36c444a47ebaea937b4b
+external puzzleslib https://cdn.modrinth.com/data/QAGBst4M/versions/DD11hxwX/puzzleslib-v26.3.19-mc26.3.x%2Bfabric.jar sha256:b62a832449faeddf8025813514c746104420cd6e7fd17ac758d190866039906b
 external forgeconfigapiport https://cdn.modrinth.com/data/ohNO6lps/versions/JpKvrr9J/ForgeConfigAPIPort-v26.3.1-mc26.3.x-Fabric.jar sha256:95cc2bd7a943f910a54baf2f65acde301dcfb3d8aeff2c989c04c416d5a4a1cd
 external debugify https://cdn.modrinth.com/data/QwxR6Gcd/versions/FMaS2nZn/debugify-26.3.0.0.jar sha256:88c86804997207a6438782fe4d42467cc797bec7de6e6a051cf8e2026a828f63
 external vmp https://cdn.modrinth.com/data/wnEe9KBa/versions/2TFDVjDf/vmp-fabric-mc26.3-0.2.0%2Bbeta.7.238-all.jar sha256:cd36d2943458042e7be1d1ac04e50c2275a01a713ca891bd45294e9225689a0a
 external discord-mc-chat https://cdn.modrinth.com/data/D0sHdnXY/versions/49RyYYsL/Discord-MC-Chat-2.7.1.jar sha256:8c91893cdf94b34a87774d7fd9d1525b7b8777fe404e08735d653ebcf924e7c9
 external disconnect-packet-fix https://cdn.modrinth.com/data/rd9rKuJT/versions/TXsGBFkk/disconnect-packet-fix-fabric-2.3.0.jar sha256:7f00b3ff9ad47e1d9db6adeb7929ac134c2aceab4fd4d2e337269a3de84e421c
 external recipecooldown https://cdn.modrinth.com/data/7LEWYKTV/versions/v7KRefAi/RecipeCooldown-1.1.0%2B26.2.jar sha256:6ac033f7bb1a6e9cb5b948a791ae752d31796c9e68e2f98296fc219e0fbafb56
-external servux https://cdn.modrinth.com/data/zQhsx8KF/versions/azA4UG3T/servux-fabric-26.3-0.12.2.jar sha256:ef7d39903ccd75550776bb58bb1ec2689fedc6a6a30205dc7f6246e63a993f97
+external servux https://cdn.modrinth.com/data/zQhsx8KF/versions/ugTgbDlF/servux-fabric-26.3-0.12.3.jar sha256:192fbd8d87376c1602260fd094e738b3dcb211c3a81796b9fbd24e1104fd47a4
 external leavesbegone https://cdn.modrinth.com/data/AVq17PqV/versions/Ttuy044k/leavesbegone-v26.3.0-mc26.3.x%2Bfabric.jar sha256:4d84b84527e0a1761bf95f449d381e60d8f0958adde3a3b56503039a27dbaace
 external appleskin https://cdn.modrinth.com/data/EsAfCjCV/versions/PHjDtQay/appleskin-fabric-mc26.3-3.0.10.jar sha256:cb05087c39f0d860611aa1fae7cf63560214d1b71378a7c903c18dc370b5c3ce
-external fabric-api https://cdn.modrinth.com/data/P7dR8mSH/versions/EQKgpeKu/fabric-api-0.165.0%2B26.3.jar sha256:18442e2ad466d6ef41c37dbb4cb68495e6ca6658b1f1ee9be76143d155ef2c88
-external plan https://cdn.modrinth.com/data/wJQfHhxh/versions/cYAfbS0u/PlanFabric-5.9-build-3705.jar sha256:1cac0e6f200359274b9ab5bfe1ecc8ed35837a6067b5fd95bb1feed1c77f45f4
+external fabric-api https://cdn.modrinth.com/data/P7dR8mSH/versions/MkVuWdxf/fabric-api-0.168.0%2B26.3.jar sha256:74a96cedd1bf0a16a7e93912dfba4efda6f53e65954fe77b3d3b922a41b7f94f
+external plan https://cdn.modrinth.com/data/wJQfHhxh/versions/ytqEgna9/PlanFabric-5.9-build-3904.jar sha256:2344ef6fd6beb5e9107cc87ee861acff2547466b45dfee2040245ec249807f84
 external unplugged_afk https://cdn.modrinth.com/data/VlR3taCz/versions/zxEWidsQ/unplugged_afk-v0.2.6-mc26.3.jar sha256:89b104ad2ce176541fc86e99918d298f8695e7224ec4bcf90ce9e0c2151d0531
 external banhammer https://cdn.modrinth.com/data/Wpqg0ciI/versions/1BJyGiA7/banhammer-0.19.0%2B26.3.jar sha256:5048f6116d9e9c7bab6d9c039c90138b2fbfe6d9f77bf6dc89c59bf03653813d
-external invsee https://cdn.modrinth.com/data/javU3y9N/versions/FU0X6jCW/invsee-fabric-26.3-1.2.2.jar sha256:3ca7e405ecda4d6e3db47862de2e633dad656e18916f3616dd82453017ba96c1
+external invsee https://cdn.modrinth.com/data/javU3y9N/versions/K4nZasc0/invsee-fabric-26.3-1.2.3.jar sha256:89629bfad1ae850058660c5ded8b1c96a433159073046455b05d079b6c56151a
 
-external async https://cdn.modrinth.com/data/vEC2jm6I/versions/gcduhoHv/async-fabric-0.2.5%2Balpha-26.3.jar sha256:684e4e80b3a077e453cee79695f65ed2222a5d14cacc3b99820c8df79734771b
-external tt20 https://cdn.modrinth.com/data/YS3ZignI/versions/4v41bQe4/tt20-0.8.5%2Bmc26.3-fabric.jar sha256:20a7baf3d125724c7dedded5210e8d38bbd3b68ac8cf7c3b61185c14b7194ddd
-external servercore https://cdn.modrinth.com/data/4WWQxlQP/versions/LCG1Bm84/servercore-fabric-1.5.20%2B26.3.jar sha256:62fba7c2c7915b73f68af9cfa3a616473dd58865dc5c213b46ddd678b1aa9065
+external async https://cdn.modrinth.com/data/vEC2jm6I/versions/5tXWKEUf/async-fabric-0.2.6-hotfix.jar sha256:29cd8f38d194c3d67bfadca0a6e00fce19faddd121f11ff1dc0c9c40199f4120
+external tt20 https://cdn.modrinth.com/data/YS3ZignI/versions/X4d1kC2P/tt20-0.9.3%2Bmc26.3-fabric.jar sha256:847dadec5df4462b4c0353cf493b51241a3a0d6341a1c1bde0910237d27530c2
+external servercore https://cdn.modrinth.com/data/4WWQxlQP/versions/YNdFPSov/servercore-fabric-1.5.21%2B26.3.jar sha256:f5dd290ff50f69a24b5ca73e9e8b444210d171c8ae0df3eff2b2f5d0c5e73d14
 
 # Season 6 community picks (the "METAcraft Season 6 mods list" doc)
-external filament https://cdn.modrinth.com/data/yANxwqSX/versions/66G6ixmY/filament-1.8.5-hotfix.1%2B26.3.jar sha256:ab85427044d9c4036988fe652de364861ec445151d3ad9e03a1750f64a1cfea0
+external filament https://cdn.modrinth.com/data/yANxwqSX/versions/xA09FGIg/filament-1.8.12%2B26.3.jar sha256:b1507b725517e5047bef5111d50d82f4cd4a570cedbdcccbe343587326edbcdb
 # Planked Chests: a chest per wood type, a Filament datapack in its "as a mod" jar
 external ledger https://cdn.modrinth.com/data/LVN9ygNV/versions/pxv5cN0d/ledger-1.3.25.jar sha256:d2433b5c314bfd2a04bc41d77007a0382e219c9173a6de541184c8da6851f260
 external ledger-databases https://cdn.modrinth.com/data/qo9qFPdi/versions/kF6IfYxY/ledger-databases-1.2.2.jar sha256:eca6a0c1ba50d0e0ae6718d7ee859f07046b7fe94d9207f076ec56f2fad2f08d
@@ -105,13 +105,13 @@ external fabric-language-kotlin https://cdn.modrinth.com/data/Ha28R6CL/versions/
 external fabrictailor https://cdn.modrinth.com/data/g8w1NapE/versions/UfZLJmX7/fabrictailor-2.11.0.jar sha256:d80d0378491df4e3a8c94198a6f1acf53c33967d8a92bd06a8c1f19dff06cf0c
 # Simple Voice Chat on the game port over UDP (config/voicechat/voicechat-server.properties port=-1), and
 # its sculk sensor addon
-external voicechat https://cdn.modrinth.com/data/9eGKb6K1/versions/cZm965sW/voicechat-fabric-2.6.26%2B26.3.jar sha256:d3644597c6d9e6c578ca239815d9c7966c7c463155d1073b05ca8d4af8cdedd0
+external voicechat https://cdn.modrinth.com/data/9eGKb6K1/versions/x9jLR94Q/voicechat-fabric-2.6.27%2B26.3.jar sha256:9e1c93144a3f7498e546102f6786aea6e4992866c4c5d21bd2e0edb702399153
 external vcinteraction https://cdn.modrinth.com/data/qsSP2ZZ0/versions/AuH4GjYn/vcinteraction-fabric-1.0.8%2B26.3.jar sha256:291595897a9a1445aa3500daeb51ccbaff296ebcc408773294622a0bea393ad7
 external worldedit https://cdn.modrinth.com/data/1u6JkXh5/versions/ByRNkO83/worldedit-mod-7.4.6.jar sha256:24f2338ac9d5e7205f15cdb4a118924c5d9cbd48ab0cabf8ba36b07b7d64c22b
 external vanish https://cdn.modrinth.com/data/UL4bJFDY/versions/KgeCcJWw/vanish-1.6.16%2B26.3.jar sha256:e518a65aa629935d4e0e4f90829835c17783f04d7e11ec7a8c2e65a0e69f5484
 external carpet https://cdn.modrinth.com/data/TQTTVgYE/versions/yt9oDFOj/fabric-carpet-26.3%2Bv260915.jar sha256:7c40b93e807ed914064176898037117097446c6cc76e6a80a856c8bf7f7659f9
-external carpet-tis-addition https://cdn.modrinth.com/data/jE0SjGuf/versions/GN7VqWFY/carpet-tis-addition-v1.82.4-mc26.3.jar sha256:9954fc8d148567b1c9f045671a69ecbb15e2627448c6dd10b048efed33c24cf4
-external nochatreports https://cdn.modrinth.com/data/qQyHxfxd/versions/6g96avt2/NoChatReports-FABRIC-26.3-v2.21.0.jar sha256:d346391bea7991ba5d5eb3c8308a414bfc6734d6d220bece84e76966c834b5bf
+external carpet-tis-addition https://cdn.modrinth.com/data/jE0SjGuf/versions/eLuQcDxh/carpet-tis-addition-v1.84.0-mc26.3.jar sha256:fe5acceff3bf3b840227221d38ad16744bcc3482c61db84654e2bde55b89755b
+external nochatreports https://cdn.modrinth.com/data/qQyHxfxd/versions/e3GIS0Ep/NoChatReports-FABRIC-MC26.3-v2.21.3.jar sha256:0f80630feb40d644b8fdef67be2fa56f3cf12ea53c0da356b5d931c8f2fe0355
 external antixray https://cdn.modrinth.com/data/sml2FMaA/versions/AU5FnTTj/antixray-fabric-1.4.17%2B26.3.jar sha256:96f1148b7b680993c566a5c9157c6d2b5a8ad031c53b28257605e3dc295751f2
 external luckperms https://cdn.modrinth.com/data/Vebnzrzj/versions/DzQPkkXY/LuckPerms-Fabric-5.5.85.jar sha256:18598fcb95a83f6723d8bc68a905500ed5ecac92e9909ce1f25409cdebe2df49
 # Patbox's Universal Graves: a grave holds your items where you died (config/universal-graves/config.json
