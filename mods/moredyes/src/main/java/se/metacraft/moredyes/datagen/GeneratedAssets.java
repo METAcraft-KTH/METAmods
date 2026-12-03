@@ -251,44 +251,6 @@ public final class GeneratedAssets implements DataProvider {
 			{"candle_cake", "Candle Cake", null, "candle_cake"},   // no item
 	};
 
-	/** Vanilla tags our blocks join: tag -> families. */
-	private static final Map<String, List<String>> BLOCK_TAGS = new LinkedHashMap<>();
-	private static final Map<String, List<String>> ITEM_TAGS = new LinkedHashMap<>();
-	static {
-		BLOCK_TAGS.put("wool", List.of("wool"));
-		BLOCK_TAGS.put("wool_carpets", List.of("carpet"));
-		BLOCK_TAGS.put("dampens_vibrations", List.of("wool", "carpet"));
-		BLOCK_TAGS.put("occludes_vibration_signals", List.of("wool", "carpet"));
-		BLOCK_TAGS.put("shears_major_breaking_speed", List.of("wool", "wool_stairs", "wool_slab"));
-		BLOCK_TAGS.put("mineable/pickaxe", List.of("concrete", "terracotta", "glazed_terracotta", "concrete_stairs", "concrete_slab"));
-		BLOCK_TAGS.put("mineable/shovel", List.of("concrete_powder"));
-		BLOCK_TAGS.put("terracotta", List.of("terracotta"));
-		BLOCK_TAGS.put("candles", List.of("candle"));			// flint & steel can light them
-		BLOCK_TAGS.put("stairs", List.of("wool_stairs", "concrete_stairs"));
-		BLOCK_TAGS.put("slabs", List.of("wool_slab", "concrete_slab"));
-		BLOCK_TAGS.put("beds", List.of("bed"));
-		BLOCK_TAGS.put("shulker_boxes", List.of("shulker_box"));
-		BLOCK_TAGS.put("impermeable", List.of("stained_glass"));
-		BLOCK_TAGS.put("candle_cakes", List.of("candle_cake"));  // flint & steel lighting
-		BLOCK_TAGS.put("blocks_motion_no_leaves", List.of("stained_glass", "stained_glass_pane"));
-		for (String family : List.of("concrete", "glazed_terracotta", "wool_stairs", "wool_slab", "concrete_stairs", "concrete_slab")) {
-			String tag = family.endsWith("slab") ? family + "s" : family;
-			BLOCK_TAGS.put(tag, List.of(family));
-			ITEM_TAGS.put(tag, List.of(family));
-		}
-		BLOCK_TAGS.put("concrete_powders", List.of("concrete_powder"));
-		ITEM_TAGS.put("concrete_powders", List.of("concrete_powder"));
-		ITEM_TAGS.put("wool", List.of("wool"));
-		ITEM_TAGS.put("wool_carpets", List.of("carpet"));
-		ITEM_TAGS.put("terracotta", List.of("terracotta"));
-		// candle onto cake: vanilla keys candle cakes by candle block, and ours registers that pairing
-		ITEM_TAGS.put("candles", List.of("candle"));
-		ITEM_TAGS.put("stairs", List.of("wool_stairs", "concrete_stairs"));
-		ITEM_TAGS.put("slabs", List.of("wool_slab", "concrete_slab"));
-		ITEM_TAGS.put("beds", List.of("bed"));
-		ITEM_TAGS.put("shulker_boxes", List.of("shulker_box"));
-	}
-
 	// ---------------------------------------------------------------- model builders
 
 	/**
@@ -635,8 +597,6 @@ public final class GeneratedAssets implements DataProvider {
 		Map<String, String> lang = new TreeMap<>();
 		Map<String, List<String>> blockTags = new LinkedHashMap<>();
 		Map<String, List<String>> itemTags = new LinkedHashMap<>();
-		BLOCK_TAGS.keySet().forEach(k -> blockTags.put(k, new ArrayList<>()));
-		ITEM_TAGS.keySet().forEach(k -> itemTags.put(k, new ArrayList<>()));
 		itemTags.put("bundles", new ArrayList<>());
 		itemTags.put("harnesses", new ArrayList<>());
 		List<String> ourDyes = new ArrayList<>();
@@ -714,8 +674,12 @@ public final class GeneratedAssets implements DataProvider {
 				if (def != null) json(assets.resolve("items/" + bid + ".json"), def);
 				lang.put("block." + MOD + "." + bid, id.equals("candle_cake") ? "Cake with " + cname + " Candle" : cname + " " + famName);
 				json(data.resolve(MOD + "/loot_table/blocks/" + bid + ".json"), lootTable(loot, full));
-				BLOCK_TAGS.forEach((tag, fams) -> { if (fams.contains(id)) blockTags.get(tag).add(full); });
-				ITEM_TAGS.forEach((tag, fams) -> { if (fams.contains(id)) itemTags.get(tag).add(full); });
+				Family family = Family.byId(id);
+				for (String tag : family.tags) {
+					blockTags.computeIfAbsent(tag, k -> new ArrayList<>()).add(full);
+					itemTags.computeIfAbsent(tag, k -> new ArrayList<>()).add(full);
+				}
+				for (String tag : family.blockTags) blockTags.computeIfAbsent(tag, k -> new ArrayList<>()).add(full);
 			}
 			lang.put(BannerPatterns.bannerNameKey(color), cname + " Banner");
 			recipes(color, dye).forEach((name, recipe) -> json(data.resolve(MOD + "/recipe/" + name + ".json"), recipe));
