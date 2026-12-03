@@ -22,7 +22,12 @@ import se.metacraft.moredyes.content.item.ModDyeItem;
 import se.metacraft.moredyes.content.item.ModHarnessItem;
 import se.metacraft.moredyes.sign.SignColors;
 import net.minecraft.core.Registry;
+import net.fabricmc.fabric.api.registry.FlammableBlockRegistry;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.dispenser.ShulkerBoxDispenseBehavior;
+import net.minecraft.world.item.component.ItemContainerContents;
+import net.minecraft.world.level.block.DispenserBlock;
+import net.minecraft.world.level.storage.loot.providers.number.ints.ContextIntProviders;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
@@ -169,8 +174,9 @@ public final class ModContent {
 				BlockBehaviour.Properties.ofFullCopy(Blocks.TORCHFLOWER).mapColor(color.mapColor())
 						.setId(ResourceKey.create(Registries.BLOCK, flowerId)), flowerId));
 		collectDonorSounds(flower);
+		copyFlammability(Blocks.TORCHFLOWER, flower);
 		FLOWERS.put(color, Registry.register(BuiltInRegistries.ITEM, flowerId, new ColoredBlockItem(flower,
-				new Item.Properties().useBlockDescriptionPrefix().setId(ResourceKey.create(Registries.ITEM, flowerId)),
+				new Item.Properties().useBlockDescriptionPrefix().compostable(ContextIntProviders.COMPOSTABLE_MEDIUM_HIGH).setId(ResourceKey.create(Registries.ITEM, flowerId)),
 				flowerId, Items.TORCHFLOWER)));
 		// and potted: an empty flower pot takes it once this is registered
 		Identifier pottedId = id("potted_" + flowerId.getPath());
@@ -182,6 +188,7 @@ public final class ModContent {
 		Identifier cushionId = id(color.id() + "_cushion");
 		requireAsset("items/" + cushionId.getPath() + ".json", cushionId);
 		CUSHIONS.put(color, Registry.register(BuiltInRegistries.ITEM, cushionId, new ModCushionItem(new Item.Properties()
+				.stacksTo(16).cookingFuel(ContextIntProviders.COOKING_TIME_WOOL_SLABS)
 				.component(DataComponents.CUSHION_COLOR, DyeColor.WHITE)
 				.component(Cushions.ITEM_COLOR, color.id())
 				.setId(ResourceKey.create(Registries.ITEM, cushionId)), cushionId)));
@@ -215,18 +222,32 @@ public final class ModContent {
 			};
 			Registry.register(BuiltInRegistries.BLOCK, blockId, block);
 			collectDonorSounds(block);
+			copyFlammability(family.template, block);
 			if (family.hasItem()) {
 				requireAsset("items/" + blockId.getPath() + ".json", blockId);
 				Item.Properties itemProps = new Item.Properties().useBlockDescriptionPrefix()
 						.setId(ResourceKey.create(Registries.ITEM, blockId));
-				if (family.kind == Family.Kind.SHULKER_BOX) itemProps.stacksTo(1);
+				if (family.kind == Family.Kind.BED) itemProps.stacksTo(1);
+				if (family.kind == Family.Kind.SHULKER_BOX) itemProps.stacksTo(1).component(DataComponents.CONTAINER, ItemContainerContents.EMPTY);
+				switch (family) {
+					case WOOL, WOOL_STAIRS -> itemProps.cookingFuel(ContextIntProviders.COOKING_TIME_WOOL);
+					case WOOL_SLAB -> itemProps.cookingFuel(ContextIntProviders.COOKING_TIME_WOOL_SLABS);
+					case CARPET -> itemProps.cookingFuel(ContextIntProviders.COOKING_TIME_WOOL_CARPETS);
+					default -> {}
+				}
 				// a llama wears a carpet as its decor, drawn from the equippable's asset
 				if (family.kind == Family.Kind.CARPET) itemProps.component(DataComponents.EQUIPPABLE, wornAs(Equippable.llamaSwag(DyeColor.WHITE), blockId));
-				Registry.register(BuiltInRegistries.ITEM, blockId, new ColoredBlockItem(block, itemProps, blockId,
+				Item item = Registry.register(BuiltInRegistries.ITEM, blockId, new ColoredBlockItem(block, itemProps, blockId,
 						shown != null ? shown.asItem() : family.clientItem));
+				if (family.kind == Family.Kind.SHULKER_BOX) DispenserBlock.registerBehavior(item, new ShulkerBoxDispenseBehavior());
 			}
 			blocks.put(family, block);
 		}
+	}
+
+	private static void copyFlammability(Block from, Block to) {
+		FlammableBlockRegistry fire = FlammableBlockRegistry.getDefaultInstance();
+		fire.add(to, fire.get(from));
 	}
 
 	private static void registerCreativeTab() {
