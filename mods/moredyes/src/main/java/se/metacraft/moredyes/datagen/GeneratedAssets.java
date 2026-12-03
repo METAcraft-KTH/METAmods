@@ -270,6 +270,14 @@ public final class GeneratedAssets implements DataProvider {
 		BLOCK_TAGS.put("shulker_boxes", List.of("shulker_box"));
 		BLOCK_TAGS.put("impermeable", List.of("stained_glass"));
 		BLOCK_TAGS.put("candle_cakes", List.of("candle_cake"));  // flint & steel lighting
+		BLOCK_TAGS.put("blocks_motion_no_leaves", List.of("stained_glass", "stained_glass_pane"));
+		for (String family : List.of("concrete", "glazed_terracotta", "wool_stairs", "wool_slab", "concrete_stairs", "concrete_slab")) {
+			String tag = family.endsWith("slab") ? family + "s" : family;
+			BLOCK_TAGS.put(tag, List.of(family));
+			ITEM_TAGS.put(tag, List.of(family));
+		}
+		BLOCK_TAGS.put("concrete_powders", List.of("concrete_powder"));
+		ITEM_TAGS.put("concrete_powders", List.of("concrete_powder"));
 		ITEM_TAGS.put("wool", List.of("wool"));
 		ITEM_TAGS.put("wool_carpets", List.of("carpet"));
 		ITEM_TAGS.put("terracotta", List.of("terracotta"));
@@ -666,8 +674,10 @@ public final class GeneratedAssets implements DataProvider {
 			json(assets.resolve("items/" + flower + ".json"), itemDef(MOD + ":item/" + flower));
 			lang.put("block." + MOD + "." + flower, color.flower());
 			json(data.resolve(MOD + "/loot_table/blocks/" + flower + ".json"), lootTable("simple", MOD + ":" + flower));
-			for (String tag : List.of("small_flowers")) {
+			for (String tag : List.of("small_flowers", "bee_attractive", "maintains_farmland", "washed_away_by_fluids")) {
 				blockTags.computeIfAbsent(tag, k -> new ArrayList<>()).add(MOD + ":" + flower);
+			}
+			for (String tag : List.of("small_flowers", "bee_food")) {
 				itemTags.computeIfAbsent(tag, k -> new ArrayList<>()).add(MOD + ":" + flower);
 			}
 			// potted: breaks into the pot and the flower, as vanilla's do
