@@ -46,7 +46,7 @@ trample-rules
 djul
 
 #outside metamods
-external leukocyte-plus https://github.com/METAcraft-KTH/LeukocytePlus/releases/download/26.3-1.0.0/leukocyte-plus-1.0.0.jar sha256:05ad7649d73485e6d17e418407fce5fad3a407a94f924bd7b57e8bd589b24ed9
+external leukocyte-plus https://github.com/METAcraft-KTH/LeukocytePlus/releases/download/26.3-1.0.1/leukocyte-plus-1.0.1.jar sha256:ab9f1006c07194bd840e72329103296f08091ae5367f768776d77580ffe51875
 
 #edvin forks
 external danse https://github.com/Froosty11/danse/releases/download/v2.6.0-metacraft.9/danse-2.6.0-metacraft.9%2B26.3.jar sha256:919f6c1449d8cf80ea3b9b38b596baae670a2d5f58e214623efcffa4a8cfa2f2
