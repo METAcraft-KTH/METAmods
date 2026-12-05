@@ -22,7 +22,11 @@ import se.metacraft.moredyes.content.item.ModDyeItem;
 import se.metacraft.moredyes.content.item.ModHarnessItem;
 import se.metacraft.moredyes.sign.SignColors;
 import net.minecraft.core.Registry;
+import net.fabricmc.fabric.api.registry.FlammableBlockRegistry;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.dispenser.ShulkerBoxDispenseBehavior;
+import net.minecraft.world.level.block.DispenserBlock;
+import net.minecraft.world.level.storage.loot.providers.number.ints.ContextIntProviders;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
@@ -141,52 +145,53 @@ public final class ModContent {
 	}
 
 	private static void registerColor(ModColor color) {
-		// Dye
+		registerDye(color);
+		registerBundle(color);
+		registerHarness(color);
+		registerFlower(color);
+		registerCushion(color);
+		registerFamilies(color);
+	}
+
+	private static void registerDye(ModColor color) {
 		Identifier dyeId = id(color.id() + "_dye");
-		requireAsset("items/" + dyeId.getPath() + ".json", dyeId);
-		ModDyeItem dye = Registry.register(BuiltInRegistries.ITEM, dyeId,
-				new ModDyeItem(new Item.Properties().setId(ResourceKey.create(Registries.ITEM, dyeId)), color, dyeId));
-		DYES.put(color, dye);
+		DYES.put(color, registerItem(dyeId, new ModDyeItem(itemProperties(dyeId), color, dyeId)));
+	}
 
-		// Bundle: vanilla behaviour, our look; contents live in a component so nothing else is needed.
+	private static void registerBundle(ModColor color) {
 		Identifier bundleId = id(color.id() + "_bundle");
-		requireAsset("items/" + bundleId.getPath() + ".json", bundleId);
-		BUNDLES.put(color, Registry.register(BuiltInRegistries.ITEM, bundleId, new ModBundleItem(new Item.Properties()
-				.stacksTo(1).component(DataComponents.BUNDLE_CONTENTS, BundleContents.EMPTY)
-				.setId(ResourceKey.create(Registries.ITEM, bundleId)), bundleId)));
+		BUNDLES.put(color, registerItem(bundleId, new ModBundleItem(itemProperties(bundleId)
+				.stacksTo(1).component(DataComponents.BUNDLE_CONTENTS, BundleContents.EMPTY), bundleId)));
+	}
 
-		// Harness: vanilla's, on our equipment asset (the ghast wears what its equippable names).
+	private static void registerHarness(ModColor color) {
 		Identifier harnessId = id(color.id() + "_harness");
-		requireAsset("items/" + harnessId.getPath() + ".json", harnessId);
-		HARNESSES.put(color, Registry.register(BuiltInRegistries.ITEM, harnessId, new ModHarnessItem(new Item.Properties()
-				.stacksTo(1).component(DataComponents.EQUIPPABLE, wornAs(Equippable.harness(DyeColor.WHITE), harnessId))
-				.setId(ResourceKey.create(Registries.ITEM, harnessId)), harnessId)));
+		HARNESSES.put(color, registerItem(harnessId, new ModHarnessItem(itemProperties(harnessId)
+				.stacksTo(1).component(DataComponents.EQUIPPABLE, wornAs(Equippable.harness(DyeColor.WHITE), harnessId)), harnessId)));
+	}
 
-		// Flower: a sniffer's find, crafted into the dye; a torchflower but for its look.
+	private static void registerFlower(ModColor color) {
 		Identifier flowerId = id(color.id() + "_flower");
-		requireAsset("items/" + flowerId.getPath() + ".json", flowerId);
-		Block flower = Registry.register(BuiltInRegistries.BLOCK, flowerId, new ModFlower(
-				BlockBehaviour.Properties.ofFullCopy(Blocks.TORCHFLOWER).mapColor(color.mapColor())
-						.setId(ResourceKey.create(Registries.BLOCK, flowerId)), flowerId));
-		collectDonorSounds(flower);
-		FLOWERS.put(color, Registry.register(BuiltInRegistries.ITEM, flowerId, new ColoredBlockItem(flower,
-				new Item.Properties().useBlockDescriptionPrefix().setId(ResourceKey.create(Registries.ITEM, flowerId)),
+		Block flower = registerBlock(flowerId, new ModFlower(blockProperties(Blocks.TORCHFLOWER, flowerId)
+				.mapColor(color.mapColor()), flowerId), Blocks.TORCHFLOWER);
+		FLOWERS.put(color, registerItem(flowerId, new ColoredBlockItem(flower, itemProperties(flowerId)
+				.useBlockDescriptionPrefix().compostable(ContextIntProviders.COMPOSTABLE_MEDIUM_HIGH),
 				flowerId, Items.TORCHFLOWER)));
-		// and potted: an empty flower pot takes it once this is registered
 		Identifier pottedId = id("potted_" + flowerId.getPath());
 		requireAsset("items/" + pottedId.getPath() + ".json", pottedId);
-		collectDonorSounds(Registry.register(BuiltInRegistries.BLOCK, pottedId, new ModFlower.Potted(flower,
-				BlockBehaviour.Properties.ofFullCopy(Blocks.POTTED_TORCHFLOWER).setId(ResourceKey.create(Registries.BLOCK, pottedId)), pottedId)));
+		registerBlock(pottedId, new ModFlower.Potted(flower, blockProperties(Blocks.POTTED_TORCHFLOWER, pottedId), pottedId),
+				Blocks.POTTED_TORCHFLOWER);
+	}
 
-		// Cushion: vanilla's white cushion item and entity, carrying our colour (see cushion.Cushions).
+	private static void registerCushion(ModColor color) {
 		Identifier cushionId = id(color.id() + "_cushion");
-		requireAsset("items/" + cushionId.getPath() + ".json", cushionId);
-		CUSHIONS.put(color, Registry.register(BuiltInRegistries.ITEM, cushionId, new ModCushionItem(new Item.Properties()
+		CUSHIONS.put(color, registerItem(cushionId, new ModCushionItem(itemProperties(cushionId)
+				.stacksTo(16).cookingFuel(ContextIntProviders.COOKING_TIME_WOOL_SLABS)
 				.component(DataComponents.CUSHION_COLOR, DyeColor.WHITE)
-				.component(Cushions.ITEM_COLOR, color.id())
-				.setId(ResourceKey.create(Registries.ITEM, cushionId)), cushionId)));
+				.component(Cushions.ITEM_COLOR, color.id()), cushionId)));
+	}
 
-		// Blocks. Concrete must exist before its powder.
+	private static void registerFamilies(ModColor color) {
 		Map<Family, Block> blocks = new EnumMap<>(Family.class);
 		BLOCKS.put(color, blocks);
 		DyeColor nearest = SignColors.nearestDye(color);
@@ -195,38 +200,55 @@ public final class ModContent {
 			// Stairs and slabs are shown, and held, as vanilla's in the nearest colour (ShapedBlocks).
 			boolean shaped = family.kind == Family.Kind.STAIRS || family.kind == Family.Kind.SLAB;
 			Block shown = shaped ? ShapedBlocks.vanillaShape(family, nearest) : null;
-			BlockBehaviour.Properties props = BlockBehaviour.Properties.ofFullCopy(family.template)
-					.mapColor(color.mapColor())
-					.setId(ResourceKey.create(Registries.BLOCK, blockId));
-			Block block = switch (family.kind) {
-				case SIMPLE -> new ColoredBlocks.Simple(props, blockId);
-				case POWDER -> new ColoredBlocks.Powder(blocks.get(Family.CONCRETE), props, blockId);
-				case GLAZED -> new ColoredBlocks.Glazed(props, blockId);
-				case CARPET -> new ColoredBlocks.Carpet(props, blockId);
-				case CANDLE -> new ColoredBlocks.Candle(props, blockId);
-				case STAIRS -> new ShapedBlocks.Stairs(blocks.get(family.materialFamily()), shown, props, blockId);
-				case SLAB -> new ShapedBlocks.Slab(blocks.get(family.materialFamily()), shown, props, blockId);
-				case BED -> new ContainerBlocks.Bed(props, blockId);
-				case SHULKER_BOX -> new ContainerBlocks.ShulkerBox(props, blockId);
-				case GLASS -> new GlassBlocks.Glass(props, blockId);
-				case PANE -> new GlassBlocks.Pane(blocks.get(family.materialFamily()), props, blockId);
-				case CANDLE_CAKE -> new ColoredBlocks.CandleCake((ColoredBlocks.Candle) blocks.get(family.materialFamily()),
-						props, id(color.id() + "_" + family.materialFamily().id));
-			};
-			Registry.register(BuiltInRegistries.BLOCK, blockId, block);
-			collectDonorSounds(block);
-			if (family.hasItem()) {
-				requireAsset("items/" + blockId.getPath() + ".json", blockId);
-				Item.Properties itemProps = new Item.Properties().useBlockDescriptionPrefix()
-						.setId(ResourceKey.create(Registries.ITEM, blockId));
-				if (family.kind == Family.Kind.SHULKER_BOX) itemProps.stacksTo(1);
-				// a llama wears a carpet as its decor, drawn from the equippable's asset
-				if (family.kind == Family.Kind.CARPET) itemProps.component(DataComponents.EQUIPPABLE, wornAs(Equippable.llamaSwag(DyeColor.WHITE), blockId));
-				Registry.register(BuiltInRegistries.ITEM, blockId, new ColoredBlockItem(block, itemProps, blockId,
-						shown != null ? shown.asItem() : family.clientItem));
-			}
+			BlockBehaviour.Properties props = blockProperties(family.template, blockId).mapColor(color.mapColor());
+			Block block = registerBlock(blockId, createBlock(color, family, blocks, shown, props, blockId), family.template);
 			blocks.put(family, block);
+			if (!family.hasItem()) continue;
+			Item item = registerItem(blockId, new ColoredBlockItem(block,
+					family.setUpItem(itemProperties(blockId).useBlockDescriptionPrefix(), blockId),
+					blockId, shaped ? shown.asItem() : family.clientItem));
+			if (family.kind == Family.Kind.SHULKER_BOX) DispenserBlock.registerBehavior(item, new ShulkerBoxDispenseBehavior());
 		}
+	}
+
+	private static Block createBlock(ModColor color, Family family, Map<Family, Block> made, Block shown,
+			BlockBehaviour.Properties props, Identifier blockId) {
+		return switch (family.kind) {
+			case SIMPLE -> new ColoredBlocks.Simple(props, blockId);
+			case POWDER -> new ColoredBlocks.Powder(made.get(Family.CONCRETE), props, blockId);
+			case GLAZED -> new ColoredBlocks.Glazed(props, blockId);
+			case CARPET -> new ColoredBlocks.Carpet(props, blockId);
+			case CANDLE -> new ColoredBlocks.Candle(props, blockId);
+			case STAIRS -> new ShapedBlocks.Stairs(made.get(family.materialFamily()), shown, props, blockId);
+			case SLAB -> new ShapedBlocks.Slab(made.get(family.materialFamily()), shown, props, blockId);
+			case BED -> new ContainerBlocks.Bed(props, blockId);
+			case SHULKER_BOX -> new ContainerBlocks.ShulkerBox(props, blockId);
+			case GLASS -> new GlassBlocks.Glass(props, blockId);
+			case PANE -> new GlassBlocks.Pane(made.get(family.materialFamily()), props, blockId);
+			case CANDLE_CAKE -> new ColoredBlocks.CandleCake((ColoredBlocks.Candle) made.get(family.materialFamily()),
+					props, id(color.id() + "_" + family.materialFamily().id));
+		};
+	}
+
+	private static BlockBehaviour.Properties blockProperties(Block template, Identifier id) {
+		return BlockBehaviour.Properties.ofFullCopy(template).setId(ResourceKey.create(Registries.BLOCK, id));
+	}
+
+	private static Item.Properties itemProperties(Identifier id) {
+		return new Item.Properties().setId(ResourceKey.create(Registries.ITEM, id));
+	}
+
+	private static Block registerBlock(Identifier id, Block block, Block template) {
+		Registry.register(BuiltInRegistries.BLOCK, id, block);
+		collectDonorSounds(block);
+		FlammableBlockRegistry fire = FlammableBlockRegistry.getDefaultInstance();
+		fire.add(block, fire.get(template));
+		return block;
+	}
+
+	private static <T extends Item> T registerItem(Identifier id, T item) {
+		requireAsset("items/" + id.getPath() + ".json", id);
+		return Registry.register(BuiltInRegistries.ITEM, id, item);
 	}
 
 	private static void registerCreativeTab() {

@@ -99,6 +99,10 @@ import se.metacraft.moredyes.content.block.ModFlower;
 import se.metacraft.moredyes.cushion.CushionOverlay;
 import se.metacraft.moredyes.cushion.Cushions;
 
+import net.fabricmc.fabric.api.registry.FlammableBlockRegistry;
+import net.minecraft.world.entity.ai.village.poi.PoiTypes;
+import net.minecraft.world.level.block.DispenserBlock;
+import java.util.Objects;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -1746,19 +1750,18 @@ public final class MoreDyesGameTests {
 			}
 		}
 		helper.assertTrue(moving > 0 && still > moving, "bed head side: " + still + " texels hold still, " + moving + " move; the pillow should hold still");
-		// items keep what vanilla's dyed ones keep: the dye's outline, the bundle's string
-		for (String item : List.of("item/" + animated.id() + "_dye", "item/" + animated.id() + "_bundle")) {
-			java.awt.image.BufferedImage strip = image(item);
-			int side = strip.getWidth(), held = 0, changed = 0;
-			for (int y = 0; y < side; y++) {
-				for (int x = 0; x < side; x++) {
-					int a = strip.getRGB(x, y), b = strip.getRGB(x, half * side + y);
-					if ((a >>> 24) == 0) continue;
-					if (a == b) held++; else changed++;
-				}
+		// the bundle's string holds still
+		String item = "item/" + animated.id() + "_bundle";
+		java.awt.image.BufferedImage bundle = image(item);
+		int side = bundle.getWidth(), held = 0, changed = 0;
+		for (int y = 0; y < side; y++) {
+			for (int x = 0; x < side; x++) {
+				int a = bundle.getRGB(x, y), b = bundle.getRGB(x, half * side + y);
+				if ((a >>> 24) == 0) continue;
+				if (a == b) held++; else changed++;
 			}
-			helper.assertTrue(held > 0 && changed > 0, item + ": " + held + " texels hold still, " + changed + " move");
 		}
+		helper.assertTrue(held > 0 && changed > 0, item + ": " + held + " texels hold still, " + changed + " move");
 		helper.succeed();
 	}
 
@@ -1769,7 +1772,7 @@ public final class MoreDyesGameTests {
 		int frames = rgb.animation().orElseThrow().frames().size();
 		for (String p : List.of("block/{c}_wool", "block/{c}_concrete", "block/{c}_stained_glass", "block/{c}_bed_head_up",
 				"block/sheep/{c}_wool", "block/sheep/{c}_wool_hurt", "block/sheep/{c}_body_sheared", "block/{c}_terracotta",
-				"entity/shulker/{c}", "item/{c}_dye")) {
+				"entity/shulker/{c}", "item/{c}_bundle")) {
 			java.awt.image.BufferedImage still = image(p.replace("{c}", first().id()));
 			java.awt.image.BufferedImage strip = image(p.replace("{c}", rgb.id()));
 			helper.assertValueEqual(strip.getWidth(), still.getWidth(), p + " width");
@@ -1777,9 +1780,12 @@ public final class MoreDyesGameTests {
 			helper.assertTrue(resource(p.replace("{c}", rgb.id()) + ".png.mcmeta").contains("\"frametime\":150"), p + " mcmeta");
 			helper.assertTrue(resourceOrNull(p.replace("{c}", first().id()) + ".png.mcmeta") == null, p + " static has mcmeta");
 		}
-		// a hand-drawn texture holds still, animated colour or not: the RGBouquet
-		helper.assertValueEqual(image("block/" + rgb.id() + "_flower").getHeight(), 16, "the hand-drawn RGBouquet's height");
-		helper.assertTrue(resourceOrNull("block/" + rgb.id() + "_flower.png.mcmeta") == null, "the hand-drawn RGBouquet has mcmeta");
+		// a hand-drawn texture holds still, animated colour or not
+		for (String p : List.of("block/{c}_flower", "block/{c}_glazed_terracotta", "item/{c}_dye")) {
+			String path = p.replace("{c}", rgb.id());
+			helper.assertValueEqual(image(path).getHeight(), 16, "hand-drawn " + path + " height");
+			helper.assertTrue(resourceOrNull(path + ".png.mcmeta") == null, "hand-drawn " + path + " has mcmeta");
+		}
 		// frames that aren't square have to say so, or vanilla cuts the strip into squares
 		String sheep = resource("block/sheep/" + rgb.id() + "_wool.png.mcmeta");
 		helper.assertTrue(sheep.contains("\"width\":64") && sheep.contains("\"height\":32"), "sheep mcmeta frame size: " + sheep);
@@ -1961,5 +1967,47 @@ public final class MoreDyesGameTests {
 				helper.succeed();
 			});
 		});
+	}
+
+	@GameTest
+	public void behaveLikeVanillaCounterparts(GameTestHelper helper) {
+		// worldgen tags: nothing generates ours
+		List<String> skipped = List.of("minecraft:armadillo_spawnable_on", "minecraft:badlands_terracotta");
+		FlammableBlockRegistry fire = FlammableBlockRegistry.getDefaultInstance();
+		for (ModColor color : ModColors.all()) {
+			Map<Item, Item> items = new HashMap<>(Map.of(ModContent.bundle(color), Items.DYED_BUNDLE.white(),
+					ModContent.harness(color), Items.HARNESS.white(), ModContent.flower(color), Items.TORCHFLOWER,
+					ModContent.cushion(color), Items.CUSHION.white()));
+			Map<Block, Block> blocks = new HashMap<>(Map.of(((BlockItem) ModContent.flower(color)).getBlock(), Blocks.TORCHFLOWER));
+			for (Family family : Family.values()) {
+				Block ours = ModContent.block(color, family);
+				blocks.put(ours, family.template);
+				if (family.hasItem()) items.put(ours.asItem(), family.clientItem);
+			}
+			items.forEach((ours, vanilla) -> {
+				for (var type : List.of(DataComponents.MAX_STACK_SIZE, DataComponents.COOKING_FUEL, DataComponents.COMPOSTABLE, DataComponents.CONTAINER)) {
+					helper.assertTrue(Objects.equals(ours.components().get(type), vanilla.components().get(type)), type + " of " + ours);
+				}
+				helper.assertValueEqual(DispenserBlock.DISPENSER_REGISTRY.containsKey(ours),
+						DispenserBlock.DISPENSER_REGISTRY.containsKey(vanilla), "dispenser behaviour of " + ours);
+				assertTags(helper, ours, new ItemStack(ours).typeHolder(), new ItemStack(vanilla).typeHolder(), skipped);
+			});
+			blocks.forEach((ours, vanilla) -> {
+				helper.assertTrue(Objects.equals(fire.get(ours), fire.get(vanilla)), "flammability of " + ours);
+				assertTags(helper, ours, ours.defaultBlockState().typeHolder(), vanilla.defaultBlockState().typeHolder(), skipped);
+			});
+			for (BlockState state : ModContent.block(color, Family.BED).getStateDefinition().getPossibleStates()) {
+				helper.assertValueEqual(PoiTypes.forState(state).map(p -> p.is(PoiTypes.HOME) && p.value().is(state)).orElse(false),
+						state.getValue(BedBlock.PART) == BedPart.HEAD, "home POI of " + state);
+			}
+		}
+		helper.succeed();
+	}
+
+	private static void assertTags(GameTestHelper helper, Object what, Holder<?> ours, Holder<?> vanilla, List<String> skipped) {
+		List<String> mine = ours.tags().map(k -> k.location().toString()).toList();
+		List<String> missing = vanilla.tags().map(k -> k.location().toString())
+				.filter(k -> k.startsWith("minecraft:") && !skipped.contains(k) && !mine.contains(k)).toList();
+		helper.assertTrue(missing.isEmpty(), what + " is missing tags " + missing);
 	}
 }
