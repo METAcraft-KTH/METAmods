@@ -9,21 +9,17 @@ import net.fabricmc.fabric.api.permission.v1.PermissionPredicates;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.arguments.coordinates.BlockPosArgument;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.SectionPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.permissions.PermissionLevel;
-import net.minecraft.tags.StructureTags;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.chunk.status.ChunkStatus;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
-import net.minecraft.world.level.levelgen.structure.PoolElementStructurePiece;
-import net.minecraft.world.level.levelgen.structure.StructurePiece;
-import net.minecraft.world.level.levelgen.structure.pools.SinglePoolElement;
-import net.minecraft.world.level.levelgen.structure.structures.StrongholdPieces;
 import se.metacraft.lib.METAcraftLib;
 
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
 import java.util.Set;
 import java.util.function.Predicate;
 
@@ -37,8 +33,8 @@ import static net.minecraft.commands.Commands.literal;
  */
 public class Commands {
 
-	/** How far from the given position to look for a stronghold, in chunks. */
-	private static final int SEARCH_RADIUS = 100;
+	/** How far, horizontally in blocks, the portal may be from the given position; further away, prepare fails. */
+	private static final int MAX_DISTANCE = 128;
 	private static final double DEFAULT_GATHER_MINUTES = 10;
 
 	public static void init() {
@@ -144,49 +140,58 @@ public class Commands {
 		return new SimpleCommandExceptionType(Component.literal(message)).create();
 	}
 
-	/**
-	 * Vanilla's portal room, a jigsaw piece named for the portal, or a jigsaw piece wrapped in another element type, which is
-	 * how Enderscape forces its one portal room in (through Lithostitched) without the template's name showing.
-	 */
-	private static boolean mayBePortalRoom(StructurePiece piece) {
-		if (piece instanceof StrongholdPieces.PortalRoom) return true;
-		if (!(piece instanceof PoolElementStructurePiece pool)) return false;
-		return !(pool.getElement() instanceof SinglePoolElement single) || single.toString().contains("end_portal");
-	}
-
 	private record PortalRoom(BlockPos centre, BoundingBox box) {
 	}
 
+	/** Frames of one portal ring lie within this many blocks of each other horizontally (a ring is 5 by 5). */
+	private static final int RING_REACH = 4;
+
 	/**
-	 * The portal room of the stronghold nearest a position, vanilla's or a jigsaw one such as Enderscape's, generating its
-	 * chunks if they are not yet. The frame's middle is found from the frame blocks themselves.
+	 * The portal nearest a position, found from the end portal frame blocks themselves, so it does not matter how the
+	 * stronghold got there (generated, or placed with /place) or what its pieces are. Looks within {@link #MAX_DISTANCE}
+	 * blocks of the position, loading (and so generating, if new) the chunks there. Needs a ring of at least 8 frames.
 	 */
 	private static PortalRoom findPortalRoom(CommandSourceStack source, BlockPos near) throws CommandSyntaxException {
 		var level = source.getServer().overworld();
-		BlockPos found = level.findNearestMapStructure(StructureTags.EYE_OF_ENDER_LOCATED, near, SEARCH_RADIUS, false);
-		if (found == null) throw fail("No stronghold within " + SEARCH_RADIUS * 16 + " blocks of " + near.toShortString());
-		var startChunk = level.getChunk(SectionPos.blockToSectionCoord(found.getX()), SectionPos.blockToSectionCoord(found.getZ()), ChunkStatus.STRUCTURE_STARTS, true);
-		var rooms = startChunk.getAllStarts().values().stream()
-				.flatMap(start -> start.getPieces().stream())
-				.filter(Commands::mayBePortalRoom)
-				.toList();
-		for (StructurePiece room : rooms) {
-			var box = room.getBoundingBox();
-			Chunks.around(box.getCenter(), Math.max(box.getXSpan(), box.getZSpan()) / 2 + 1, (x, z) -> level.getChunk(x, z));
-			long sumX = 0, sumZ = 0;
-			int count = 0, y = Integer.MAX_VALUE;
-			for (BlockPos pos : BlockPos.betweenClosed(box.minX(), box.minY(), box.minZ(), box.maxX(), box.maxY(), box.maxZ())) {
-				if (level.getBlockState(pos).is(Blocks.END_PORTAL_FRAME)) {
-					sumX += pos.getX();
-					sumZ += pos.getZ();
-					y = Math.min(y, pos.getY());
-					count++;
+		List<BlockPos> frames = new ArrayList<>();
+		Chunks.around(near, MAX_DISTANCE, (x, z) -> {
+			var chunk = level.getChunk(x, z);
+			var sections = chunk.getSections();
+			for (int i = 0; i < sections.length; i++) {
+				// The palette check rejects almost every section without looking at a single block.
+				if (!sections[i].maybeHas(state -> state.is(Blocks.END_PORTAL_FRAME))) continue;
+				int baseY = chunk.getSectionYFromSectionIndex(i) << 4;
+				for (int dy = 0; dy < 16; dy++) {
+					for (int dz = 0; dz < 16; dz++) {
+						for (int dx = 0; dx < 16; dx++) {
+							if (!sections[i].getBlockState(dx, dy, dz).is(Blocks.END_PORTAL_FRAME)) continue;
+							var pos = new BlockPos((x << 4) + dx, baseY + dy, (z << 4) + dz);
+							if (horizontalDistance(pos, near) <= MAX_DISTANCE) frames.add(pos);
+						}
+					}
 				}
 			}
-			if (count >= 8) {
-				return new PortalRoom(new BlockPos(Math.round((float) sumX / count), y, Math.round((float) sumZ / count)), box);
+		});
+		frames.sort(Comparator.comparingDouble(pos -> horizontalDistance(pos, near)));
+		for (BlockPos start : frames) {
+			var ring = frames.stream()
+					.filter(pos -> pos.getY() == start.getY() && Math.abs(pos.getX() - start.getX()) <= RING_REACH && Math.abs(pos.getZ() - start.getZ()) <= RING_REACH)
+					.toList();
+			if (ring.size() < 8) continue;
+			long sumX = 0, sumZ = 0;
+			for (BlockPos pos : ring) {
+				sumX += pos.getX();
+				sumZ += pos.getZ();
 			}
+			var centre = new BlockPos(Math.round((float) sumX / ring.size()), start.getY(), Math.round((float) sumZ / ring.size()));
+			// Without the stronghold's own pieces the room is not known, so take the area round the frame: enough to keep the dais, stairs and lava.
+			var box = new BoundingBox(centre.getX() - 7, centre.getY() - 4, centre.getZ() - 7, centre.getX() + 7, centre.getY() + 4, centre.getZ() + 7);
+			return new PortalRoom(centre, box);
 		}
-		throw fail("Found the stronghold at " + found.toShortString() + " but not its portal frame");
+		throw fail("No end portal frame ring within " + MAX_DISTANCE + " blocks of " + near.toShortString());
+	}
+
+	private static double horizontalDistance(BlockPos a, BlockPos b) {
+		return Math.hypot(a.getX() - b.getX(), a.getZ() - b.getZ());
 	}
 }
