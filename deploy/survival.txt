@@ -96,6 +96,13 @@ external async https://cdn.modrinth.com/data/vEC2jm6I/versions/5tXWKEUf/async-fa
 external tt20 https://cdn.modrinth.com/data/YS3ZignI/versions/X4d1kC2P/tt20-0.9.3%2Bmc26.3-fabric.jar sha256:847dadec5df4462b4c0353cf493b51241a3a0d6341a1c1bde0910237d27530c2
 external servercore https://cdn.modrinth.com/data/4WWQxlQP/versions/YNdFPSov/servercore-fabric-1.5.21%2B26.3.jar sha256:f5dd290ff50f69a24b5ca73e9e8b444210d171c8ae0df3eff2b2f5d0c5e73d14
 
+external enderscape https://cdn.modrinth.com/data/btCrWvHr/versions/hXjjI2M9/enderscape-fabric-3.0.6%2Bmc26.3.jar sha256:56c48801e10203045527d3bb6b80a38063ab9323e3c5b83c56f5d62406cfe478
+external yet_another_config_lib_v3 https://cdn.modrinth.com/data/1eAoo2KR/versions/s9SjoFu1/yet_another_config_lib_v3-3.9.7%2B26.3-fabric.jar sha256:c52d41d444522d9abba994cd4c4ee2e71a065d7c31010f92a9959b80ccb4b0f5
+external enderscape-polymer-patch https://cdn.modrinth.com/data/pR93ykIA/versions/iDuGWP5Z/enderscape-polymer-patch-3.0.3.0%2B26.3.jar sha256:b5739a3e4bebf3eaa01c6794907d70696d0f151a0577fa522089b90740b967d7
+external dragons-revamped https://cdn.modrinth.com/data/DA7j60om/versions/prmgGFLX/dragons-revamped-2.0.2%2B26.3.jar sha256:11a5659cf2371c6e9e4ea20a0a9fcce478a74c02c2a2e926693ef5a7a1d1e0d1
+external mes https://cdn.modrinth.com/data/r4PuRGfV/versions/oYzudvmq/MoogsEndStructures-universal-1.21-2.2.0.jar sha256:aa25917f15bcdc529648cf21d0c13ca2acd02702142dd60e05d42759c1400ca9
+external moogs_structures https://cdn.modrinth.com/data/1oUDhxuy/versions/f4PhAstn/MoogsStructureLib-fabric-26.3-4.1.0.jar sha256:528ffe217ac569eb2d78d85a5c698f03e84799d571bdefbef533a7b362c90566
+
 # Season 6 community picks (the "METAcraft Season 6 mods list" doc)
 external filament https://cdn.modrinth.com/data/yANxwqSX/versions/xA09FGIg/filament-1.8.12%2B26.3.jar sha256:b1507b725517e5047bef5111d50d82f4cd4a570cedbdcccbe343587326edbcdb
 # Planked Chests: a chest per wood type, a Filament datapack in its "as a mod" jar
