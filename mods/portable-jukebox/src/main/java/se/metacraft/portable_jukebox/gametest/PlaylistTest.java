@@ -59,13 +59,27 @@ public class PlaylistTest implements CustomTestMethodInvoker {
 			);
 		}
 
+		// With no free slot, the disc that was loaded takes the place of the one that replaces it, so the playlist rotates by one.
+		var expectedStorage = ItemContainerContents.fromItems(
+			List.of(
+				new ItemStack(Items.MUSIC_DISC_FAR),
+				new ItemStack(Items.MUSIC_DISC_13),
+				new ItemStack(Items.MUSIC_DISC_PIGSTEP),
+				new ItemStack(Items.MUSIC_DISC_5),
+				new ItemStack(Items.MUSIC_DISC_11),
+				new ItemStack(Items.MUSIC_DISC_BLOCKS),
+				new ItemStack(Items.MUSIC_DISC_BOUNCE),
+				new ItemStack(Items.MUSIC_DISC_STAL),
+				new ItemStack(Items.MUSIC_DISC_STRAD)
+			)
+		);
 		helper.assertTrue(
 			mainDisc.equals(boombox.get(BoomboxComponents.BOOMBOX)),
 			"Expected playing disc to be " + mainDisc + ", was " + boombox.get(BoomboxComponents.BOOMBOX)
 		);
 		helper.assertTrue(
-			storage.equals(boombox.get(BoomboxComponents.BOOMBOX_STORAGE)),
-			"Expected storage to be " + storage(storage) + ", was " + storage(boombox.get(BoomboxComponents.BOOMBOX_STORAGE))
+			expectedStorage.equals(boombox.get(BoomboxComponents.BOOMBOX_STORAGE)),
+			"Expected storage to be " + storage(expectedStorage) + ", was " + storage(boombox.get(BoomboxComponents.BOOMBOX_STORAGE))
 		);
 		helper.succeed();
 	}
@@ -232,7 +246,8 @@ public class PlaylistTest implements CustomTestMethodInvoker {
 				new ItemStack(Items.MUSIC_DISC_STAL),
 				new ItemStack(Items.MUSIC_DISC_CHIRP),
 				ItemStack.EMPTY,
-				new ItemStack(Items.MUSIC_DISC_STRAD)
+				ItemStack.EMPTY,
+				new ItemStack(Items.MUSIC_DISC_FAR)
 			)
 		);
 		var mainDisc = new BoomboxInvData(Optional.of(new ItemStackTemplate(Items.MUSIC_DISC_CHIRP)));
@@ -255,8 +270,8 @@ public class PlaylistTest implements CustomTestMethodInvoker {
 		}
 
 		helper.assertTrue(
-			boombox.getOrDefault(BoomboxComponents.BOOMBOX, BoomboxInvData.EMPTY).getItem().is(Items.MUSIC_DISC_FAR),
-			"Expected playing disc to be " + Items.MUSIC_DISC_FAR + ", was " + boombox.get(BoomboxComponents.BOOMBOX)
+			boombox.getOrDefault(BoomboxComponents.BOOMBOX, BoomboxInvData.EMPTY).getItem().is(Items.MUSIC_DISC_STRAD),
+			"Expected playing disc to be " + Items.MUSIC_DISC_STRAD + ", was " + boombox.get(BoomboxComponents.BOOMBOX)
 		);
 		helper.assertTrue(
 			expectedStorage.equals(boombox.get(BoomboxComponents.BOOMBOX_STORAGE)),

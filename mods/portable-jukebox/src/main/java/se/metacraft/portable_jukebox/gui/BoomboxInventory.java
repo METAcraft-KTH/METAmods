@@ -59,8 +59,9 @@ public class BoomboxInventory implements Container {
 
 	@Override
 	public void setItem(int slot, ItemStack stack) {
-		if (!stack.isEmpty()) {
-			boombox.update(BoomboxComponents.BOOMBOX, BoomboxInvData.EMPTY, boombox -> boombox.withItem(stack));
+		var disc = BoomboxStorageInventory.clean(stack);
+		if (!disc.isEmpty()) {
+			boombox.update(BoomboxComponents.BOOMBOX, BoomboxInvData.EMPTY, boombox -> boombox.withItem(disc));
 		} else {
 			remove();
 		}

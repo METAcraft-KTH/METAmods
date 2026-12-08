@@ -25,6 +25,7 @@
 		],
 		"fabric-gametest": [
 			"se.metacraft.portable_jukebox.gametest.DataFixTest",
+			"se.metacraft.portable_jukebox.gametest.DiscSafetyTest",
 			"se.metacraft.portable_jukebox.gametest.PlaylistTest"
 		]
 	},
