@@ -6,7 +6,9 @@ import net.minecraft.resources.Identifier;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import se.metacraft.enderscape_fixes.compat.EnderscapeCompat;
+import se.metacraft.enderscape_fixes.compat.ResourcePacks;
 import se.metacraft.lib.METAcraftLib;
+import se.metacraft.lib.compat.IsLoaded;
 
 import java.util.Optional;
 
@@ -20,9 +22,15 @@ public class EnderscapeFixes implements ModInitializer {
 		return FabricLoader.getInstance().isModLoaded("enderscape");
 	}
 
+	public static boolean enderscapePolymer() {
+		return FabricLoader.getInstance().isModLoaded("enderscape-polymer-patch");
+	}
+
 	@Override
 	public void onInitialize() {
-
+		if (enderscapePolymer() && IsLoaded.RESOURCE_PACKS.isLoaded()) {
+			ResourcePacks.addEnderscapeSource();
+		}
 	}
 
 	public static Identifier getID(String id) {

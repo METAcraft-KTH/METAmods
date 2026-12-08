@@ -1,8 +1,11 @@
 version = project.enderscape_fixes_version
 
+addProjectDependency(":mods:metacraft-resource-packs")
+
 dependencies {
 	implementation("maven.modrinth:lithostitched:$project.lithostiched_version")
 	implementation("maven.modrinth:yacl:$project.yacl_version")
 	implementation("maven.modrinth:enderscape:$project.enderscape_version")
 	implementation("maven.modrinth:enderscape-polymer:$project.enderscape_polymer_patch_version")
+	implementation("eu.pb4:polymer-resource-pack:${project.polymer_version}")
 }
