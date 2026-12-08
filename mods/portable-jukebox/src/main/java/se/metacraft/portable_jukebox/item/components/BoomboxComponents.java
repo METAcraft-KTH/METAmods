@@ -63,6 +63,11 @@ public class BoomboxComponents {
 		"autoplay", component -> component.persistent(Unit.CODEC)
 	);
 
+	/** Picks the menu art: the font "boombox_gui_<theme>". Falls back to the default art. */
+	public static final DataComponentType<String> GUI_THEME = register(
+		"gui_theme", component -> component.persistent(Codec.STRING)
+	);
+
 	public static final DataComponentType<Integer> CURRENT_SLOT = register(
 		"current_slot", component -> component.persistent(Codec.INT)
 	);

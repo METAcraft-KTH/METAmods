@@ -1,0 +1,7 @@
+{
+	"model": {
+		"type": "minecraft:model",
+		"model": "portable_jukebox:item/gui/tier_2/play_disabled"
+	},
+	"oversized_in_gui": true
+}
