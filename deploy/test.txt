@@ -104,6 +104,7 @@ external enderscape-polymer-patch https://cdn.modrinth.com/data/pR93ykIA/version
 external dragons-revamped https://cdn.modrinth.com/data/DA7j60om/versions/prmgGFLX/dragons-revamped-2.0.2%2B26.3.jar sha256:11a5659cf2371c6e9e4ea20a0a9fcce478a74c02c2a2e926693ef5a7a1d1e0d1
 external mes https://cdn.modrinth.com/data/r4PuRGfV/versions/oYzudvmq/MoogsEndStructures-universal-1.21-2.2.0.jar sha256:aa25917f15bcdc529648cf21d0c13ca2acd02702142dd60e05d42759c1400ca9
 external moogs_structures https://cdn.modrinth.com/data/1oUDhxuy/versions/f4PhAstn/MoogsStructureLib-fabric-26.3-4.1.0.jar sha256:528ffe217ac569eb2d78d85a5c698f03e84799d571bdefbef533a7b362c90566
+metacraft-enderscape-fixes
 
 # Season 6 community picks (the "METAcraft Season 6 mods list" doc)
 external filament https://cdn.modrinth.com/data/yANxwqSX/versions/xA09FGIg/filament-1.8.12%2B26.3.jar sha256:b1507b725517e5047bef5111d50d82f4cd4a570cedbdcccbe343587326edbcdb

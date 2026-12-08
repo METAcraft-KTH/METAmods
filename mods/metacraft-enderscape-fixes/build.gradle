@@ -1,0 +1,8 @@
+version = project.enderscape_fixes_version
+
+dependencies {
+	implementation("maven.modrinth:lithostitched:$project.lithostiched_version")
+	implementation("maven.modrinth:yacl:$project.yacl_version")
+	implementation("maven.modrinth:enderscape:$project.enderscape_version")
+	implementation("maven.modrinth:enderscape-polymer:$project.enderscape_polymer_patch_version")
+}
