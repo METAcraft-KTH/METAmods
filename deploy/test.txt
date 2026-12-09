@@ -71,7 +71,7 @@ external alternate-current https://cdn.modrinth.com/data/r0v8vy1s/versions/nSBWP
 external structure_layout_optimizer https://cdn.modrinth.com/data/ayPU0OHc/versions/TNDMLvM0/structure_layout_optimizer-1.1.5%2B26.3-fabric.jar sha256:1fbc73b8ee693a1f0973d70bd61b0dd461221ff25831d81d92b557296267c0e2
 external resourcefulconfig https://cdn.modrinth.com/data/M1953qlQ/versions/t3odHyFJ/ResourcefulConfig-6.0.2.jar sha256:88ee9fe629e0dfe77306907634e6e8ada164a1a20ff1e2f03968421ea68777d1
 external spark https://cdn.modrinth.com/data/l6YH9Als/versions/e3hsPc1o/spark-1.10.187-fabric.jar sha256:3fc00663caa542b1e78333730609b4eb2568326628e3666a3938ad58cbc9acc6
-external distanthorizons https://cdn.modrinth.com/data/uCdwusMi/versions/76CRwgQe/DistantHorizons-3.4.0-26.3-fabric-neoforge.jar sha256:7da6d9e7c1847bac113d9cf3fb94abbc1957fee03f8b26b74a50f6667be64462
+external distanthorizons https://cdn.modrinth.com/data/uCdwusMi/versions/IhoXrCRh/DistantHorizons-3.4.1-26.3-fabric-neoforge.jar sha256:d53d355248431f5cf41233bb3b4cd955d3dd114d0f5ee39d5f9d16d50d2d225f
 external bluemap https://cdn.modrinth.com/data/swbUV1cr/versions/SX74rxzP/bluemap-5.29-fabric.jar sha256:47aade220d75e307342176ca4abc83493a55276f2084835e7ca6880c640c0430
 external tectonic https://cdn.modrinth.com/data/lWDHr9jE/versions/tRBGDcCT/tectonic-3.0.32-fabric-26.3.jar sha256:c8347238ea204f2815ed401af8290c03b39d5975da8ae2c10f3fdf5461a59f74
 external lithostitched https://cdn.modrinth.com/data/XaDC71GB/versions/pZgI6b2t/lithostitched-2.0.6-fabric-26.3.jar sha256:31c5fff53420a2af5aa231a7620af089054456d9a0cfc763e571332e0253872b
