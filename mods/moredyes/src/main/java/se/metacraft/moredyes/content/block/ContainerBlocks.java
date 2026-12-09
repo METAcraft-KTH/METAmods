@@ -9,6 +9,14 @@ import eu.pb4.polymer.virtualentity.api.attachment.BlockAwareAttachment;
 import eu.pb4.polymer.virtualentity.api.elements.ItemDisplayElement;
 import se.metacraft.moredyes.MoreDyes;
 import se.metacraft.moredyes.mixin.BlockEntityTypeAccessor;
+import se.metacraft.moredyes.mixin.PoiTypeAccessor;
+import se.metacraft.moredyes.mixin.PoiTypesAccessor;
+import net.minecraft.core.Holder;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.world.entity.ai.village.poi.PoiType;
+import net.minecraft.world.entity.ai.village.poi.PoiTypes;
+import net.minecraft.world.level.block.state.properties.BedPart;
+import java.util.stream.Collectors;
 import net.fabricmc.fabric.api.networking.v1.context.PacketContext;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -64,6 +72,7 @@ public final class ContainerBlocks {
 				client.put(state, donor);
 				client.put(state.setValue(OCCUPIED, true), donor);
 			}
+			addHomePoi(this);
 		}
 
 		@Override
@@ -172,6 +181,18 @@ public final class ContainerBlocks {
 			lid.setLeftRotation(new Quaternionf().rotationAxis((float) Math.toRadians(270.0F * progress), axis).mul(rot));
 			lid.startInterpolationIfDirty();
 		}
+	}
+
+	// villagers only claim beds listed in the home POI
+	static void addHomePoi(Block bed) {
+		Holder<PoiType> home = BuiltInRegistries.POINT_OF_INTEREST_TYPE.getOrThrow(PoiTypes.HOME);
+		Set<BlockState> heads = bed.getStateDefinition().getPossibleStates().stream()
+				.filter(s -> s.getValue(BedBlock.PART) == BedPart.HEAD).collect(Collectors.toSet());
+		PoiTypeAccessor accessor = (PoiTypeAccessor) (Object) home.value();
+		Set<BlockState> states = new HashSet<>(home.value().matchingStates());
+		states.addAll(heads);
+		accessor.moredyes$setMatchingStates(Set.copyOf(states));
+		PoiTypesAccessor.moredyes$registerBlockStates(home, heads);
 	}
 
 	/** Teach a vanilla block-entity type about one of our blocks (its valid-block set is immutable). */
