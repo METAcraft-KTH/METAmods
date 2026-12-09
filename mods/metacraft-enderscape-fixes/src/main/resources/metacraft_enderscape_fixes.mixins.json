@@ -4,8 +4,7 @@
 	"package": "se.metacraft.enderscape_fixes.mixin",
 	"compatibilityLevel": "JAVA_25",
 	"mixins": [
-		"EnderscapePolymerPatchMixin",
-		"ResourcePackGeneratorMixin",
+		"DefaultRPBuilderMixin",
 		"SerializableChunkDataMixin"
 	],
 	"client": [

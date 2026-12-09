@@ -33,6 +33,10 @@ public class EnderscapeFixes implements ModInitializer {
 		}
 	}
 
+	public static boolean isSound(String path) {
+		return path.startsWith("assets/enderscape/sounds/");
+	}
+
 	public static Identifier getID(String id) {
 		return Identifier.fromNamespaceAndPath(NAMESPACE, id);
 	}
