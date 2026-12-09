@@ -21,7 +21,6 @@ metacraft-moderation
 metacraft-pause
 metacraft-player-bosses
 metacraft-player-specific-scoreboards
-metacraft-relay
 metacraft-repair-fix
 metacraft-resource-packs
 metacraft-saved-items
