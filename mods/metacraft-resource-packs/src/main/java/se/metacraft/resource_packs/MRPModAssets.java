@@ -22,6 +22,7 @@ import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.Predicate;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
 
@@ -45,7 +46,7 @@ public class MRPModAssets {
 		private EmptyEntry() {}
 	}
 
-	private static boolean putAssets(Path root, String subdir, ZipOutputStream zip) throws IOException {
+	private static boolean putAssets(Path root, String subdir, Predicate<String> pathAcceptor, ZipOutputStream zip) throws IOException {
 		var assets = root.resolve(subdir);
 		MutableBoolean addedSomething = new MutableBoolean(false);
 		if (Files.exists(assets)) {
@@ -54,7 +55,7 @@ public class MRPModAssets {
 					var targetPath = assets.relativize(fileToCopy).toString().replace(
 						"\\", "/"
 					);
-					if (Files.isRegularFile(fileToCopy)) {
+					if (Files.isRegularFile(fileToCopy) && pathAcceptor.test(subdir + "/" + targetPath)) {
 						try {
 							putZipEntry(
 								zip, subdir + "/" + targetPath,
@@ -82,18 +83,17 @@ public class MRPModAssets {
 	}
 
 	@Nullable
-	private static ModPackEntry getOrCreate(String modid) {
+	private static ModPackEntry getOrCreate(String modid, String name, Predicate<String> pathAcceptor) {
 		var entry = PACKS.computeIfAbsent(modid, providedModId -> {
 			var mod = FabricLoader.getInstance().getModContainer(providedModId);
 			if (mod.isPresent()) {
 				ByteArrayOutputStream bytes = new ByteArrayOutputStream();
-				var meta = mod.get().getMetadata();
 				try (ZipOutputStream zip = new ZipOutputStream(bytes)) {
 					boolean addedAnyAsset = false;
 					boolean addedIcon = false;
 					for (var root : mod.get().getRootPaths()) {
 						for (var subdir : List.of("assets")) {
-							addedAnyAsset |= putAssets(root, subdir, zip);
+							addedAnyAsset |= putAssets(root, subdir, pathAcceptor, zip);
 						}
 						var icon = mod.get().getMetadata().getIconPath(Integer.MAX_VALUE);
 						if (icon.isPresent() && !addedIcon) {
@@ -108,7 +108,7 @@ public class MRPModAssets {
 						return EmptyEntry.EMPTY;
 					}
 					putZipEntry(
-						zip, "pack.mcmeta", mcmeta(meta.getName())
+						zip, "pack.mcmeta", mcmeta(name)
 					);
 				} catch (IOException e) {
 					throw new UncheckedIOException(e);
@@ -116,14 +116,15 @@ public class MRPModAssets {
 
 				var byteArray = bytes.toByteArray();
 				try {
+					var hash = HexFormat.of().formatHex(MessageDigest.getInstance("SHA-1").digest(byteArray));
 					return new ModPackEntry(
 						UUID.nameUUIDFromBytes(
 							(
-								PATH_PREFIX + modid + "/" + meta.getVersion().getFriendlyString()
+								PATH_PREFIX + modid + "/" + hash
 							).getBytes(StandardCharsets.UTF_8)
 						),
 						PATH_PREFIX + modid,
-						HexFormat.of().formatHex(MessageDigest.getInstance("SHA-1").digest(byteArray)),
+						hash,
 						byteArray
 					);
 				} catch (NoSuchAlgorithmException e) {
@@ -136,15 +137,15 @@ public class MRPModAssets {
 		return null;
 	}
 
-	public static void addModAssets(String modid) {
+	public static void addModAssets(String modid, String name, Predicate<String> pathAcceptor) {
 		ServePackCallback.EVENT.register((path, verified) -> {
 			if (verified && path.startsWith(PATH_PREFIX) && path.substring(PATH_PREFIX.length()).equals(modid)) {
-				return Optional.ofNullable(getOrCreate(modid)).map(ModPackEntry::data);
+				return Optional.ofNullable(getOrCreate(modid, name, pathAcceptor)).map(ModPackEntry::data);
 			}
 			return Optional.empty();
 		});
 		EarlyPackPacketsCallback.EVENT.register((server, profile, packetAdder) -> {
-			var entry = getOrCreate(modid);
+			var entry = getOrCreate(modid, name, pathAcceptor);
 			if (entry != null) {
 				packetAdder.accept(
 					ResourcePackConfig.getConfig().createEnablePacket(entry.uuid, entry.path, entry.sha1)
