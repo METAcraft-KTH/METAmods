@@ -4,6 +4,7 @@ import eu.pb4.sgui.api.ClickType;
 import eu.pb4.sgui.api.gui.layered.Layer;
 import eu.pb4.sgui.api.gui.layered.LayeredGui;
 import it.unimi.dsi.fastutil.objects.ReferenceSortedSets;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.component.DataComponentPatch;
 import net.minecraft.core.component.DataComponentType;
@@ -14,6 +15,7 @@ import net.minecraft.network.protocol.game.ClientboundSoundPacket;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.Containers;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.inventory.MenuType;
@@ -54,7 +56,7 @@ public class BoomboxGui extends LayeredGui {
 	private static final int PLAYLIST_COLUMN = 8;
 	private static final int DISC_COLUMN = 4;
 
-	public static final int MAX_STORAGE_SIZE = 36;
+	public static final int MAX_STORAGE_SIZE = 4*9;
 
 	/** The song progress bar is 13 pixels wide; twice that many steps keeps it smooth without redrawing every tick. */
 	private static final int PROGRESS_STEPS = 26;
@@ -73,7 +75,7 @@ public class BoomboxGui extends LayeredGui {
 	/** The background glyph for a menu of 2 to 6 rows, in each font. */
 	private static final String BACKGROUND_GLYPHS = "bdefg";
 
-	private final BoomboxInventory inventory;
+	private final Runnable onUpdate;
 	private final BoomboxStorageInventory storage;
 	private final ItemStack boombox;
 	private final EntityRef toPlayFrom;
@@ -99,8 +101,8 @@ public class BoomboxGui extends LayeredGui {
 		this.boombox = boombox;
 		this.toPlayFrom = toPlayFrom;
 		this.unlockedSlots = Math.min(BoomboxItem.storageSize(boombox), (MAX_ROWS - CONTROL_ROWS) * WIDTH);
-		this.inventory = new BoomboxInventory(boombox, onUpdate);
-		this.storage = new BoomboxStorageInventory(boombox, onUpdate);
+		this.onUpdate = onUpdate;
+		this.storage = new BoomboxStorageInventory(boombox, onUpdate, true);
 
 		// Font magic: a = back 8, then the background glyph for this height, c = back to the title start (see better-pets' TrustPlayerSelector).
 		int rows = Math.min(CONTROL_ROWS + storageRows(boombox), MAX_ROWS);
@@ -122,7 +124,10 @@ public class BoomboxGui extends LayeredGui {
 		}
 
 		BoomboxItem.clearStale(boombox, player.level().getServer());
-		Autoplay.home(boombox);
+		var legacy = Autoplay.migrateLegacy(boombox);
+		if (!legacy.isEmpty()) {
+			Containers.dropItemStack(player.level(), player.getX(), player.getY(), player.getZ(), legacy);
+		}
 		this.addLayer(controls, 0, 0);
 		redraw();
 
@@ -185,12 +190,9 @@ public class BoomboxGui extends LayeredGui {
 			getPlayer().containerMenu.getCarried().isEmpty()
 		) {
 			PlayerInventoryHelper.syncHandStack(getPlayer(), InteractionHand.OFF_HAND);
-			if (
-				storageSlot != Autoplay.homeSlot(boombox).orElse(-1) &&
-				!BoomboxItem.getStorageList(boombox).get(storageSlot).isEmpty()
-			) {
-				Autoplay.load(boombox, storageSlot);
-				inventory.setChanged();
+			if (!BoomboxItem.getStorageList(boombox).get(storageSlot).isEmpty()) {
+				boombox.set(BoomboxComponents.CURRENT_SLOT, storageSlot);
+				onUpdate.run();
 				restartIn = -1;
 				BoomboxItem.play(boombox, toPlayFrom);
 				return false;
@@ -201,18 +203,14 @@ public class BoomboxGui extends LayeredGui {
 
 	private void storeAndPlay(ItemStack carried) {
 		var menu = getPlayer().containerMenu;
-		if (carried.isEmpty() && Autoplay.homeSlot(boombox).isEmpty() && !inventory.getItem(0).isEmpty()) {
-			// A loaded disc with no storage slot to show in (storage is full) can only be taken from here.
-			menu.setCarried(inventory.removeItemNoUpdate(0));
-			inventory.setChanged();
-		} else if (carried.has(DataComponents.JUKEBOX_PLAYABLE)) {
+		if (carried.has(DataComponents.JUKEBOX_PLAYABLE)) {
 			var stored = BoomboxItem.getStorageList(boombox);
 			int free = IntStream.range(0, Math.min(unlockedSlots, stored.size())).filter(i -> stored.get(i).isEmpty()).findFirst().orElse(-1);
 			if (free >= 0) {
 				stored.set(free, BoomboxStorageInventory.clean(carried.split(1)));
 				BoomboxItem.setStorage(boombox, ItemContainerContents.fromItems(stored));
-				Autoplay.load(boombox, free);
-				inventory.setChanged();
+				boombox.set(BoomboxComponents.CURRENT_SLOT, free);
+				onUpdate.run();
 				restartIn = -1;
 				BoomboxItem.play(boombox, toPlayFrom);
 			}
@@ -251,7 +249,7 @@ public class BoomboxGui extends LayeredGui {
 				boombox.has(BoomboxComponents.SHUFFLE),
 				Objects.toString(boombox.get(BoomboxComponents.CURRENT_SLOT)),
 				BoomboxConfiguration.of(boombox),
-				inventory.getItem(0).getItem(),
+				currentDisc().map(ItemStack::getItem).orElse(Items.AIR),
 				hasStoredDiscs()
 		);
 	}
@@ -260,28 +258,24 @@ public class BoomboxGui extends LayeredGui {
 		return BoomboxItem.hasDiscsInStorage(boombox);
 	}
 
+	private Optional<ItemStack> currentDisc() {
+		return BoomboxItem.getDiscFromBoombox(boombox);
+	}
+
 	private void redraw() {
-		if (Autoplay.home(boombox)) {
-			inventory.setChanged();
-		}
 		drawnState = stateKey();
 		var config = BoomboxConfiguration.of(boombox);
-		var disc = inventory.getItem(0);
-		boolean hasDisc = !disc.isEmpty();
+		var disc = currentDisc();
+		boolean hasDisc = disc.isPresent();
 		boolean hasStored = hasStoredDiscs();
 		int step = progressStep();
 
 		if (isPlaying()) {
 			controls.setSlot(
 				PLAY_COLUMN,
-				control("stop", Component.translatable("portable_jukebox.gui.stop")).set(
-					DataComponents.LORE, lore(Component.translatable("portable_jukebox.gui.reset_playlist"))
-				).build(),
-				click -> act(() -> {
+				control("stop", Component.translatable("portable_jukebox.gui.stop")).build(),
+				() -> act(() -> {
 					restartIn = -1;
-					if (click.isRight) {
-						boombox.remove(BoomboxComponents.CURRENT_SLOT);
-					}
 					BoomboxItem.stop(boombox, getPlayer().level());
 				}
 			));
@@ -289,18 +283,14 @@ public class BoomboxGui extends LayeredGui {
 			controls.setSlot(
 				PLAY_COLUMN,
 				control("play", Component.translatable("portable_jukebox.gui.play")).set(
-					DataComponents.LORE, lore(Component.translatable("portable_jukebox.gui.reset_playlist"))
+					DataComponents.LORE, lore(Component.translatable("portable_jukebox.gui.play.select").withStyle(ChatFormatting.DARK_GRAY))
 				).build(),
-				click -> act(() -> {
+				() -> act(() -> {
 					restartIn = -1;
-					if (click.isRight) {
-						boombox.remove(BoomboxComponents.CURRENT_SLOT);
-						return;
-					}
-					if (inventory.getItem(0).isEmpty()) {
-						Autoplay.playFromStorage(boombox, toPlayFrom, getPlayer().getRandom());
-					} else {
+					if (hasDisc) {
 						BoomboxItem.play(boombox, toPlayFrom);
+					} else {
+						Autoplay.playFromStorage(boombox, toPlayFrom, getPlayer().getRandom());
 					}
 				}
 			));
@@ -311,7 +301,7 @@ public class BoomboxGui extends LayeredGui {
 		}
 
 		if (hasDisc) {
-			var shown = new Icon(disc.getItem(), DataComponentPatch.builder());
+			var shown = new Icon(disc.get().getItem(), DataComponentPatch.builder());
 			BoomboxItem.getSongFromBoombox(boombox).ifPresent(song -> shown
 				.set(DataComponents.ITEM_NAME, song.value().description())
 				.set(DataComponents.LORE, lore(Component.translatable("portable_jukebox.gui.now_playing.slot").withStyle(ChatFormatting.AQUA))));
@@ -432,7 +422,7 @@ public class BoomboxGui extends LayeredGui {
 		var changed = change.apply(config);
 		if (changed.equals(config)) return;
 		boombox.set(BoomboxComponents.BOOMBOX_CONFIGURATION, changed);
-		inventory.setChanged();
+		onUpdate.run();
 		if (isPlaying()) {
 			restartIn = RESTART_DELAY;
 		}
@@ -483,13 +473,13 @@ public class BoomboxGui extends LayeredGui {
 		}
 
 		ItemStack build() {
-			return new ItemStack(item.builtInRegistryHolder(), 1, components.build());
+			return new ItemStack(BuiltInRegistries.ITEM.wrapAsHolder(item), 1, components.build());
 		}
 	}
 
 	@Override
 	public void onTick() {
-		if (inventory.getBoombox().isEmpty()) {
+		if (boombox.isEmpty()) {
 			close();
 			return;
 		}
@@ -498,7 +488,7 @@ public class BoomboxGui extends LayeredGui {
 		}
 		stripGlow();
 		if (BoomboxItem.clearStale(boombox, getPlayer().level().getServer())) {
-			inventory.setChanged();
+			onUpdate.run();
 		}
 		if (!stateKey().equals(drawnState)) {
 			redraw();
@@ -511,7 +501,7 @@ public class BoomboxGui extends LayeredGui {
 	}
 
 	/**
-	 * The loaded disc is shown glowing. A copy that leaves the menu (picked up, shift-clicked out, or still held when it closes)
+	 * The disc in the current slot is shown glowing. A copy that leaves the menu (picked up, shift-clicked out, or still held when it closes)
 	 * must not keep that, so the cursor and the inventory are cleaned.
 	 */
 	private void stripGlow() {

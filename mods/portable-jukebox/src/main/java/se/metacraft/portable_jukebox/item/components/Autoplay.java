@@ -66,20 +66,34 @@ public enum Autoplay implements StringRepresentable {
 		return true;
 	}
 
-	/** Gives a loaded disc without a home slot one, if a slot is free. Returns whether anything changed. */
-	public static boolean home(ItemStack boombox) {
-		if (boombox.getOrDefault(BoomboxComponents.BOOMBOX, BoomboxInvData.EMPTY).getItem().isEmpty() || homeSlot(boombox).isPresent()) {
-			return false;
-		}
+	/**
+	 * Move discs out of {@link #CURRENT_SLOT} into a free slot, 
+	 * or return it if storage is full.
+	 */
+	@Deprecated(forRemoval = true) // Remove in season 7.
+	@SuppressWarnings("removal")
+	public static ItemStack migrateLegacy(ItemStack boombox) {
+		var legacy = boombox.remove(BoomboxComponents.BOOMBOX);
+		if (legacy == null || legacy.getItem().isEmpty()) return ItemStack.EMPTY;
+		var disc = legacy.getItem();
 		var storage = BoomboxItem.getStorageList(boombox);
-		for (int i = 0; i < storage.size(); i++) {
-			int slot = Math.floorMod(boombox.getOrDefault(BoomboxComponents.CURRENT_SLOT, -1) + 1 + i, storage.size());
-			if (storage.get(slot).isEmpty()) {
-				boombox.set(BoomboxComponents.CURRENT_SLOT, slot);
-				return true;
-			}
+		int slot = boombox.getOrDefault(BoomboxComponents.CURRENT_SLOT, -1);
+		if (slot < 0 || slot >= storage.size() || !storage.get(slot).isEmpty()) {
+			slot = freeSlot(storage);
 		}
-		return false;
+		if (slot < 0) return disc;
+		storage.set(slot, disc);
+		BoomboxItem.setStorage(boombox, ItemContainerContents.fromItems(storage));
+		boombox.set(BoomboxComponents.CURRENT_SLOT, slot);
+		return ItemStack.EMPTY;
+	}
+
+	/** The disc from before discs kept their slots that a boombox still holds, if it has not been migrated yet. */
+	@Deprecated(forRemoval = true) // Remove in season 7.
+	@SuppressWarnings("removal")
+	public static ItemStack legacyDisc(ItemStack boombox) {
+		var legacy = boombox.get(BoomboxComponents.BOOMBOX);
+		return legacy == null ? ItemStack.EMPTY : legacy.getItem();
 	}
 
 	/** Plays the next disc if the playlist is on; false means stop as usual. */
@@ -94,11 +108,15 @@ public enum Autoplay implements StringRepresentable {
 			case RANDOM -> {
 				IntList filledSlots = new IntArrayList();
 				for (int i = 0; i < storage.size(); i++) {
-					if (!storage.get(i).isEmpty()) {
+					if (!storage.get(i).isEmpty() && !(currentSlot.isPresent() && currentSlot.getAsInt() == i)) {
 						filledSlots.add(i);
 					}
 				}
-				if (filledSlots.isEmpty()) return OptionalInt.empty();
+				// The playing disc is only picked again if it is the only one.
+				if (filledSlots.isEmpty()) {
+					return currentSlot.isPresent() && currentSlot.getAsInt() >= 0 && currentSlot.getAsInt() < storage.size() && !storage.get(currentSlot.getAsInt()).isEmpty()
+						? currentSlot : OptionalInt.empty();
+				}
 				return OptionalInt.of(filledSlots.getInt(random.nextInt(filledSlots.size())));
 			}
 			default -> {
@@ -125,54 +143,20 @@ public enum Autoplay implements StringRepresentable {
 			).withStyle(ChatFormatting.AQUA));
 	}
 
-	/**
-	 * The storage slot the loaded disc belongs in: the slot it was loaded from, as long as that is still empty.
-	 * The menu shows the loaded disc there, glowing.
-	 */
-	public static OptionalInt homeSlot(ItemStack boombox) {
-		var slot = boombox.get(BoomboxComponents.CURRENT_SLOT);
-		if (slot == null || boombox.getOrDefault(BoomboxComponents.BOOMBOX, BoomboxInvData.EMPTY).getItem().isEmpty()) {
-			return OptionalInt.empty();
+	/** The first empty slot or -1 if they are all full. */
+	private static int freeSlot(NonNullList<ItemStack> storage) {
+		for (int i = 0; i < storage.size(); i++) {
+			if (storage.get(i).isEmpty()) return i;
 		}
-		var storage = BoomboxItem.getStorageList(boombox);
-		return slot >= 0 && slot < storage.size() && storage.get(slot).isEmpty() ? OptionalInt.of(slot) : OptionalInt.empty();
-	}
-
-	/**
-	 * Loads the stored disc in the slot. The disc that was loaded goes back to its home slot, or if it has none
-	 * (it was put in by hand) to the free slot nearest after the one just emptied. No other disc moves.
-	 */
-	public static void load(ItemStack boombox, int slot) {
-		var storage = BoomboxItem.getStorageList(boombox);
-		var current = boombox.getOrDefault(BoomboxComponents.BOOMBOX, BoomboxInvData.EMPTY).getItem();
-		var home = homeSlot(boombox);
-		var next = storage.get(slot);
-		storage.set(slot, ItemStack.EMPTY);
-		if (!current.isEmpty()) {
-			storage.set(home.isPresent() ? home.getAsInt() : freeSlotAfter(storage, slot), current.copy());
-		}
-		BoomboxItem.setStorage(boombox, ItemContainerContents.fromItems(storage));
-		boombox.update(BoomboxComponents.BOOMBOX, BoomboxInvData.EMPTY, inv -> inv.withItem(next));
-		boombox.set(BoomboxComponents.CURRENT_SLOT, slot);
-	}
-
-	/** The first empty slot after the given one, wrapping around; the given slot itself, which must be empty, is the last resort. */
-	private static int freeSlotAfter(NonNullList<ItemStack> storage, int slot) {
-		for (int i = 1; i <= storage.size(); i++) {
-			int candidate = (slot + i) % storage.size();
-			if (storage.get(candidate).isEmpty()) return candidate;
-		}
-		return slot;
+		return -1;
 	}
 
 	private boolean pickNext(ItemStack boombox, RandomSource random) {
 		var storage = BoomboxItem.getStorageList(boombox);
 		var currentSlot = boombox.get(BoomboxComponents.CURRENT_SLOT);
 		var slot = pickSlot(storage, currentSlot != null ? OptionalInt.of(currentSlot) : OptionalInt.empty(), random);
-		if (slot.isEmpty()) {
-			return !boombox.getOrDefault(BoomboxComponents.BOOMBOX, BoomboxInvData.EMPTY).getItem().isEmpty();
-		}
-		load(boombox, slot.getAsInt());
+		if (slot.isEmpty()) return false;
+		boombox.set(BoomboxComponents.CURRENT_SLOT, slot.getAsInt());
 		return true;
 	}
 }

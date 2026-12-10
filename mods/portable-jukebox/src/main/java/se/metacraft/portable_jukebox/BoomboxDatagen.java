@@ -69,7 +69,7 @@ public class BoomboxDatagen implements DataGeneratorEntrypoint {
 
 		private <T extends UniformContainerBase.Builder<T>> UniformContainerBase.Builder<T> applyBoomboxData(UniformContainerBase.Builder<T> builder) {
 			return builder.apply(
-				SetContainerContents.setContents(BoomboxComponents.Manipulators.BOOMBOX).withEntry(
+				SetContainerContents.setContents(BoomboxComponents.Manipulators.BOOMBOX_STORAGE).withEntry(
 					NestedLootTable.inlineLootTable(
 						LootTable.lootTable().withPool(
 							LootPool.lootPool().setRolls(
