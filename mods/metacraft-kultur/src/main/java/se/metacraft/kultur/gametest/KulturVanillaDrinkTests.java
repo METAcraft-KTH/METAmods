@@ -1,6 +1,7 @@
 package se.metacraft.kultur.gametest;
 
 import eu.pb4.polymer.core.api.other.PolymerMobEffect;
+import net.minecraft.network.protocol.game.ClientboundAddEntityMotionPacket;
 import se.metacraft.kultur.drinks.Alcohol;
 import se.metacraft.kultur.drinks.DrinkEffects;
 import se.metacraft.kultur.drinks.DrinkKind;
@@ -609,7 +610,7 @@ public final class KulturVanillaDrinkTests {
 	static List<Vec3> pushesTo(ServerPlayer player, Runnable during) {
 		List<Vec3> pushes = new ArrayList<>();
 		try (var watch = ToClient.watch((to, packet) -> {
-			if (to == player && packet instanceof ClientboundExplodePacket explode) explode.playerKnockback().ifPresent(pushes::add);
+			if (to == player && packet instanceof ClientboundAddEntityMotionPacket move) pushes.add(move.impulse());
 		})) {
 			during.run();
 		}

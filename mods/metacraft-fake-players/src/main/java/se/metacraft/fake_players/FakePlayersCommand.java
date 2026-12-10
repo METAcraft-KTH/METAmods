@@ -1,15 +1,18 @@
 package se.metacraft.fake_players;
 
 import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.arguments.IntegerArgumentType;
-import com.mojang.brigadier.arguments.StringArgumentType;
+import net.fabricmc.fabric.api.permission.v1.PermissionPredicates;
+import net.minecraft.commands.arguments.IntegerArgument;
+import net.minecraft.commands.arguments.StringArgument;
 import com.mojang.brigadier.context.CommandContext;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.commands.CommandSourceStack;
-import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.suggestions.SuggestionContext;
+import net.minecraft.commands.suggestions.SuggestionProviders;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.permissions.PermissionLevel;
 import se.metacraft.lib.METAcraftLib;
+import se.metacraft.lib.util.METAPermissionPredicates;
 
 import java.io.IOException;
 
@@ -23,19 +26,22 @@ public final class FakePlayersCommand {
 	public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
 		dispatcher.register(
 				literal("fakeplayers").requires(
-						src -> src.checkPermission(METAcraftLib.getID("fake_players.can_control"), PermissionLevel.ADMINS)
-								|| FabricLoader.getInstance().isDevelopmentEnvironment()
+					METAPermissionPredicates.orDev(
+						PermissionPredicates.require(
+							METAcraftLib.getID("fake_players.can_control"), PermissionLevel.ADMINS
+						)
+					)
 				).then(
 						literal("start").then(
-								argument("scenario", StringArgumentType.word())
-										.suggests((ctx, builder) -> SharedSuggestionProvider.suggest(Scenarios.names(), builder))
+								argument("scenario", StringArgument.word())
+										.suggests(SuggestionProviders.serverOnly((server, ctx, builder) -> SuggestionContext.suggest(Scenarios.names(), builder)))
 										.executes(ctx -> start(ctx, 0, 0))
 										.then(
-												argument("offsetX", IntegerArgumentType.integer()).then(
-														argument("offsetZ", IntegerArgumentType.integer())
+												argument("offsetX", IntegerArgument.integer()).then(
+														argument("offsetZ", IntegerArgument.integer())
 																.executes(ctx -> start(
-																		ctx, IntegerArgumentType.getInteger(ctx, "offsetX"),
-																		IntegerArgumentType.getInteger(ctx, "offsetZ")
+																		ctx, IntegerArgument.getInteger(ctx, "offsetX"),
+																		IntegerArgument.getInteger(ctx, "offsetZ")
 																))
 												)
 										)
@@ -50,8 +56,8 @@ public final class FakePlayersCommand {
 									return count;
 								})
 								.then(
-										argument("run", IntegerArgumentType.integer(1)).executes(ctx -> {
-											int run = IntegerArgumentType.getInteger(ctx, "run");
+										argument("run", IntegerArgument.integer(1)).executes(ctx -> {
+											int run = IntegerArgument.getInteger(ctx, "run");
 											if (!Playback.stop(ctx.getSource().getServer(), run)) {
 												ctx.getSource().sendFailure(Component.literal("No replay #" + run + " is running."));
 												return 0;
@@ -92,7 +98,7 @@ public final class FakePlayersCommand {
 		}
 		Scenario scenario;
 		try {
-			scenario = Scenarios.load(StringArgumentType.getString(ctx, "scenario"));
+			scenario = Scenarios.load(StringArgument.getString(ctx, "scenario"));
 		} catch (IOException e) {
 			ctx.getSource().sendFailure(Component.literal(e.getMessage()));
 			return 0;

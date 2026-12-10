@@ -1,6 +1,6 @@
 package se.metacraft.moderation.exile;
 
-import com.mojang.brigadier.arguments.StringArgumentType;
+import net.minecraft.commands.arguments.StringArgument;
 import com.mojang.brigadier.builder.ArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
@@ -10,9 +10,10 @@ import it.unimi.dsi.fastutil.ints.Int2ObjectFunction;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.permission.v1.PermissionPredicates;
 import net.minecraft.commands.CommandSourceStack;
-import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.suggestions.SuggestionContext;
 import net.minecraft.commands.arguments.GameProfileArgument;
 import net.minecraft.commands.arguments.IdentifierArgument;
+import net.minecraft.commands.suggestions.SuggestionProviders;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.permissions.PermissionLevel;
@@ -43,24 +44,28 @@ public class ExileInit {
 		Component.literal("That exile definition does not exist.")
 	);
 
-	public static final SuggestionProvider<CommandSourceStack> ZONE_RULE_SUGGESTIONS = (ctx, suggestionsBuilder) -> {
-		return SharedSuggestionProvider.suggest(
-			ZoneRuleRegistry.REGISTRY.registryKeySet().stream().map(key -> {
-				var id = key.identifier();
-				if (id.getNamespace().equals("minecraft")) {
-					return id.getPath();
-				} else {
-					return id.toString();
-				}
-			}), suggestionsBuilder
-		);
-	};
+	public static final SuggestionProvider<CommandSourceStack> ZONE_RULE_SUGGESTIONS = SuggestionProviders.serverOnly(
+		(server, ctx, suggestionsBuilder) -> {
+			return SuggestionContext.suggest(
+				ZoneRuleRegistry.REGISTRY.registryKeySet().stream().map(key -> {
+					var id = key.identifier();
+					if (id.getNamespace().equals("minecraft")) {
+						return id.getPath();
+					} else {
+						return id.toString();
+					}
+				}), suggestionsBuilder
+			);
+		}
+	);
 
-	public static final SuggestionProvider<CommandSourceStack> EXILE_DEFINITION_SUGGESTIONS = (ctx, suggestionsBuilder) -> {
-		return SharedSuggestionProvider.suggest(
-				ExileData.getInstance(ctx.getSource().getServer()).getAll().stream().map(ExileDefinition::getName), suggestionsBuilder
-		);
-	};
+	public static final SuggestionProvider<CommandSourceStack> EXILE_DEFINITION_SUGGESTIONS = SuggestionProviders.serverOnly(
+		(server, ctx, suggestionsBuilder) -> {
+			return SuggestionContext.suggest(
+				ExileData.getInstance(server).getAll().stream().map(ExileDefinition::getName), suggestionsBuilder
+			);
+		}
+	);
 
 	static Optional<String> getPlayerNameFromUUID(MinecraftServer server, UUID player) {
 		return server.services().nameToIdCache().get(player).map(NameAndId::name);
@@ -73,8 +78,8 @@ public class ExileInit {
 				literal("exile").requires(PermissionPredicates.require(METAcraftLib.getID("exile"), PermissionLevel.ADMINS)).then(
 					literal("define").requires(PermissionPredicates.require(METAcraftLib.getID("exile.define"), PermissionLevel.ADMINS)).then(
 						literal("new").then(
-							argument("name", StringArgumentType.string()).executes(ctx -> {
-								String name = StringArgumentType.getString(ctx,"name");
+							argument("name", StringArgument.string()).executes(ctx -> {
+								String name = StringArgument.getString(ctx,"name");
 								ExileData.getInstance(ctx.getSource().getServer()).add(new ExileDefinition(
 									ctx.getSource().getServer(), name
 								));
@@ -213,7 +218,7 @@ public class ExileInit {
 				zoneCommandPoint = ZoneCommandUtils.zone("zone").then(
 					zoneRule("rule").executes(ctx -> {
 						var def = getExileDefinition(ctx, "exile_name");
-						var zone = ZoneCommandUtils.getZone(ctx, "zone");
+						var zone = ZoneCommandUtils.getZone(ctx.getSource().getServer(), ctx, "zone");
 						var rule = getZoneRule(ctx, "rule");
 						if (add) {
 							def.addRule(zone, rule);
@@ -238,7 +243,7 @@ public class ExileInit {
 		if (!add) {
 			zoneCommandPoint.executes(ctx -> {
 				var def = getExileDefinition(ctx, "exile_name");
-				var zone = ZoneCommandUtils.getZone(ctx, "zone");
+				var zone = ZoneCommandUtils.getZone(ctx.getSource().getServer(), ctx, "zone");
 				def.removeZone(zone);
 				ctx.getSource().sendSuccess(
 						() -> Component.literal(
@@ -279,11 +284,11 @@ public class ExileInit {
 	}
 
 	static ArgumentBuilder<CommandSourceStack, ?> exileDefinition(String arg) {
-		return argument(arg, StringArgumentType.string()).suggests(EXILE_DEFINITION_SUGGESTIONS);
+		return argument(arg, StringArgument.string()).suggests(EXILE_DEFINITION_SUGGESTIONS);
 	}
 
 	static ExileDefinition getExileDefinition(CommandContext<CommandSourceStack> ctx, String arg) throws CommandSyntaxException {
-		var def = ExileData.getInstance(ctx.getSource().getServer()).get(StringArgumentType.getString(ctx, arg));
+		var def = ExileData.getInstance(ctx.getSource().getServer()).get(StringArgument.getString(ctx, arg));
 		if (def != null) {
 			return def;
 		} else {

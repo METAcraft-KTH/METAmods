@@ -67,7 +67,7 @@ public class ZoneManagementCommand {
 	}
 
 	static RealZone getZone(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
-		return ZoneCommandUtils.getZone(ctx, NAME);
+		return ZoneCommandUtils.getZone(ctx.getSource().getServer(), ctx, NAME);
 	}
 
 	static RequiredArgumentBuilder<CommandSourceStack, ?> zone() {

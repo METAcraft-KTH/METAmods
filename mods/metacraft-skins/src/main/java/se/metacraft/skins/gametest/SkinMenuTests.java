@@ -470,7 +470,7 @@ public final class SkinMenuTests {
 
 	/** Whether the slot's name is drawn bold, wherever in the name the style sits. */
 	private static boolean boldName(ServerPlayer player, int slot) {
-		return slot(player, slot).getHoverName().visit((style, text) -> !text.isEmpty() && style.isBold() ? Optional.of(true) : Optional.empty(), Style.EMPTY)
+		return slot(player, slot).getHoverName().visit((style, text) -> !text.isEmpty() && style.isBold() ? Optional.of(true) : Optional.empty(), false, Style.EMPTY)
 				.isPresent();
 	}
 

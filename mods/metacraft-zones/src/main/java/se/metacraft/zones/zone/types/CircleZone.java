@@ -1,6 +1,6 @@
 package se.metacraft.zones.zone.types;
 
-import com.mojang.brigadier.arguments.DoubleArgumentType;
+import net.minecraft.commands.arguments.DoubleArgument;
 import com.mojang.brigadier.builder.ArgumentBuilder;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
@@ -32,10 +32,10 @@ public class CircleZone extends ZoneType {
 	) {
 		return builder.then(
 				argument("center", BlockPosArgument.blockPos()).then(
-						argument("radius", DoubleArgumentType.doubleArg(0)).executes(ctx -> {
+						argument("radius", DoubleArgument.doubleArg(0)).executes(ctx -> {
 							return addZone.add(() -> creator.apply(
 									BlockPosArgument.getBlockPos(ctx,"center"),
-									DoubleArgumentType.getDouble(ctx,"radius")
+									DoubleArgument.getDouble(ctx,"radius")
 							), ctx);
 						})
 				)

@@ -124,7 +124,7 @@ public final class SheepWoolRig extends ElementHolder {
 		// Head: vanilla SheepModel.setupAnim + grazing (Sheep.getHeadEatPositionScale/AngleScale).
 		int eat = access.moredyes$eatAnimationTick();
 		float eatPos = headEatPosition(eat), eatAngle = headEatAngle(eat);
-		float headYaw = Mth.clamp(Mth.wrapDegrees(sheep.getYHeadRot() - yaw), -85.0F, 85.0F) * DEG;
+		float headYaw = Math.clamp(Mth.wrapDegrees(sheep.getYHeadRot() - yaw), -85.0F, 85.0F) * DEG;
 		float headPitch = eat > 0 ? eatAngle : sheep.getXRot() * DEG;
 		Quaternionf headRot = new Quaternionf().rotateY(-headYaw).rotateX(headPitch);
 		float headY = 6.0F + eatPos * 9.0F;

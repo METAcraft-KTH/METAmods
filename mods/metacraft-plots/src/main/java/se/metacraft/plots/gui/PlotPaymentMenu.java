@@ -22,7 +22,7 @@ public class PlotPaymentMenu extends PaymentMenu {
 
 	@Override
 	protected Slot createSlot(int index) {
-		return new Slot(inventory, index, 0, 0) {
+		return new Slot(inventory, index, 0, 0, Slot.Section.INVENTORY) {
 			@Override
 			public boolean mayPlace(ItemStack stack) {
 				return protectorate.isValidIncrementItem(stack);

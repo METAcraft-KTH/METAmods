@@ -1,6 +1,9 @@
 package se.metacraft.bosses.extensions;
 
+import java.util.List;
 import java.util.Optional;
+
+import net.minecraft.core.dispenser.DispenseBehavior;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.item.ProjectileItem;
@@ -12,7 +15,7 @@ public interface OminousItemSpawnerExtension {
 		return null;
 	}
 
-	default Optional<Vec3> metacraft_bosses$getDirection(Projectile projectile, ProjectileItem.DispenseConfig settings) {
+	default Optional<Vec3> metacraft_bosses$getDirection(Projectile projectile, List<DispenseBehavior> settings) {
 		return Optional.empty();
 	}
 }

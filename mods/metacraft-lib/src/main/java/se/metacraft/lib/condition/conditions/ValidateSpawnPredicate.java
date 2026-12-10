@@ -2,6 +2,7 @@ package se.metacraft.lib.condition.conditions;
 
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import org.jspecify.annotations.Nullable;
 import se.metacraft.lib.condition.METAcraftConditions;
 import se.metacraft.lib.condition.METAcraftContextParameters;
 import se.metacraft.lib.util.METACodecs;
@@ -37,6 +38,11 @@ public class ValidateSpawnPredicate implements LootItemCondition {
 	}
 
 	@Override
+	public @Nullable Boolean constantValue(ConstantConditionEvaluationContext context) {
+		return null;
+	}
+
+	@Override
 	public boolean test(LootContext lootContext) {
 		var pos = lootContext.getOptional(LootContextParams.ORIGIN);
 		if (pos == null) return false;
@@ -55,12 +61,6 @@ public class ValidateSpawnPredicate implements LootItemCondition {
 
 	@Override
 	public void validate(ValidationContext reporter) {
-		LootItemCondition.super.validate(reporter);
 		METAcraftContextParameters.validateEntityType(reporter);
-	}
-
-	@Override
-	public Set<ContextKey<?>> getReferencedContextParams() {
-		return spawnReasonOverride.isPresent() ? Set.of(LootContextParams.ORIGIN) : Set.of(LootContextParams.ORIGIN, METAcraftContextParameters.SPAWN_REASON);
 	}
 }

@@ -3,9 +3,11 @@ package se.metacraft.moredyes.gametest;
 import eu.pb4.polymer.blocks.impl.BlockExtBlockMapper;
 import eu.pb4.polymer.core.api.block.PolymerBlock;
 import eu.pb4.polymer.core.api.item.PolymerItemUtils;
+import net.minecraft.world.level.block.sounds.BlockSoundSet;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
+import net.minecraft.world.level.material.MapColor;
 import se.metacraft.moredyes.MoreDyesConfig;
 import se.metacraft.moredyes.sign.SignColors;
-import net.minecraft.world.level.block.SoundType;
 import net.minecraft.sounds.SoundEvent;
 import eu.pb4.polymer.soundpatcher.impl.SoundRemapperImpl;
 import eu.pb4.polymer.core.api.block.PolymerBlockUtils;
@@ -218,7 +220,7 @@ public final class MoreDyesGameTests {
 				Block shown = ((BlockItem) client.getItem()).getBlock();
 				helper.assertTrue(family.kind == Family.Kind.STAIRS ? shown instanceof StairBlock : shown instanceof SlabBlock,
 						ours + " is held as " + shown + ", not its shape");
-				helper.assertTrue(ModContent.sameSounds(shown.defaultBlockState().getSoundType(), ours.defaultBlockState().getSoundType()),
+				helper.assertTrue(ModContent.sameSounds(shown.defaultBlockState().getSounds(helper.getLevel()), ours.defaultBlockState().getSounds(helper.getLevel())),
 						ours + " is held as " + shown + ", which places with another sound");
 				checked++;
 			}
@@ -322,14 +324,14 @@ public final class MoreDyesGameTests {
 			for (Family family : Family.values()) {
 				Block block = ModContent.block(color, family);
 				for (BlockState state : block.getStateDefinition().getPossibleStates()) {
-					SoundType ours = state.getSoundType();
+					BlockSoundSet ours = state.getSounds(helper.getLevel());
 					for (BlockState shown : List.of(ModContent.clientState(state), ModContent.breakEventClientState((PolymerBlock) block, state))) {
-						if (ModContent.sameSounds(shown.getSoundType(), ours)) continue;
-						for (SoundEvent event : ModContent.soundEvents(shown.getSoundType())) {
-							helper.assertTrue(SoundRemapperImpl.ignoreExceptions(event), state + " shown as " + shown + " lets the client play " + event.location());
+						if (ModContent.sameSounds(shown.getSounds(helper.getLevel()), ours)) continue;
+						for (var event : ModContent.soundEvents(shown.getSounds(helper.getLevel()))) {
+							helper.assertTrue(SoundRemapperImpl.ignoreExceptions(event.orElseThrow().value()), state + " shown as " + shown + " lets the client play " + event.orElseThrow().unwrapKey().orElseThrow().identifier());
 						}
-						for (SoundEvent event : ModContent.soundEvents(ours)) {
-							helper.assertTrue(SoundRemapperImpl.ignoreExceptions(event), state + " never sends its own " + event.location());
+						for (var event : ModContent.soundEvents(ours)) {
+							helper.assertTrue(SoundRemapperImpl.ignoreExceptions(event.orElseThrow().value()), state + " never sends its own " + event.orElseThrow().unwrapKey().orElseThrow().identifier());
 						}
 						patched++;
 					}
@@ -338,8 +340,9 @@ public final class MoreDyesGameTests {
 		}
 		// wool really is one of them: it is shown as a note block, which sounds like wood
 		BlockState wool = block(Family.WOOL).defaultBlockState();
-		helper.assertFalse(ModContent.sameSounds(ModContent.clientState(wool).getSoundType(), SoundType.WOOL), "wool is already shown as something woolly");
-		helper.assertTrue(SoundRemapperImpl.ignoreExceptions(SoundType.WOOL.getBreakSound()), "wool's break sound is not server-driven");
+		var woolSound = helper.getLevel().registryAccess().getOrThrow(BlockSoundSets.WOOL).value();
+		helper.assertFalse(ModContent.sameSounds(ModContent.clientState(wool).getSounds(helper.getLevel()), woolSound), "wool is already shown as something woolly");
+		helper.assertTrue(SoundRemapperImpl.ignoreExceptions(woolSound.breakSound().orElseThrow().value()), "wool's break sound is not server-driven");
 		MoreDyes.LOGGER.info("[gametest] {} (state, shown) pairs sound like our block", patched);
 		helper.succeed();
 	}
@@ -453,7 +456,7 @@ public final class MoreDyesGameTests {
 			}
 
 			static eu.pb4.mapcanvas.api.core.CanvasColor map(net.minecraft.world.item.DyeColor dye) {
-				return eu.pb4.mapcanvas.api.core.CanvasColor.from(dye.getMapColor(), net.minecraft.world.level.material.MapColor.Brightness.NORMAL);
+				return eu.pb4.mapcanvas.api.core.CanvasColor.from(MapColor.DYE_TO_DEFAULT_COLOR.pick(dye), net.minecraft.world.level.material.MapColor.Brightness.NORMAL);
 			}
 
 			static ItemStack brush(int rgb) {

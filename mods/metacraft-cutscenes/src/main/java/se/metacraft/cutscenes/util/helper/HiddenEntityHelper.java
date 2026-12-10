@@ -15,7 +15,7 @@ public class HiddenEntityHelper {
 		} else {
 			var scene = CutsceneHelper.getCutscene(player);
 			if (scene.isPresent() && entity.level() != scene.get().getCutsceneWorld()) {
-				return scene.get().getCutsceneWorld().getEntityManager().isHidden(entity.getUUID());
+				return scene.get().getCutsceneWorld().getCutsceneEntityManager().isHidden(entity.getUUID());
 			}
 		}
 		return false;

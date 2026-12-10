@@ -1,12 +1,13 @@
 package se.metacraft.skins.command;
 
-import com.mojang.brigadier.arguments.DoubleArgumentType;
-import com.mojang.brigadier.arguments.IntegerArgumentType;
-import com.mojang.brigadier.arguments.StringArgumentType;
+import net.minecraft.commands.arguments.DoubleArgument;
+import net.minecraft.commands.arguments.IntegerArgument;
+import net.minecraft.commands.arguments.StringArgument;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import com.mojang.brigadier.suggestion.SuggestionProvider;
+import net.minecraft.commands.suggestions.SuggestionProviders;
 import se.metacraft.skins.BoxResult;
 import se.metacraft.skins.BoxSummary;
 import se.metacraft.skins.DrawingCheck;
@@ -28,7 +29,7 @@ import net.fabricmc.fabric.api.permission.v1.PermissionPredicates;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
-import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.suggestions.SuggestionContext;
 import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.commands.arguments.GameProfileArgument;
 import net.minecraft.network.chat.ClickEvent;
@@ -113,20 +114,20 @@ public final class SkinsCommands {
 								.executes(ctx -> reload(ctx, get(skins))))
 						.then(Commands.literal("give").requires(PermissionPredicates.require(MetacraftSkins.getID("give"), PermissionLevel.GAMEMASTERS))
 								.then(Commands.argument("targets", EntityArgument.players())
-										.then(Commands.argument("skin", StringArgumentType.word()).suggests(skinIds(skins, false))
+										.then(Commands.argument("skin", StringArgument.word()).suggests(skinIds(skins, false))
 												.executes(ctx -> give(ctx, get(skins), 1))
-												.then(Commands.argument("count", IntegerArgumentType.integer(1, 64))
-														.executes(ctx -> give(ctx, get(skins), IntegerArgumentType.getInteger(ctx, "count")))))))
+												.then(Commands.argument("count", IntegerArgument.integer(1, 64))
+														.executes(ctx -> give(ctx, get(skins), IntegerArgument.getInteger(ctx, "count")))))))
 						.then(Commands.literal("info").requires(PermissionPredicates.require(MetacraftSkins.getID("info"), PermissionLevel.GAMEMASTERS))
 								.then(Commands.argument("player", GameProfileArgument.gameProfile())
 										.executes(ctx -> info(ctx, get(skins)))))
 						.then(Commands.literal("grant").requires(GRANT)
 								.then(Commands.argument("player", GameProfileArgument.gameProfile())
-										.then(Commands.argument("skin", StringArgumentType.word()).suggests(skinIds(skins, false))
+										.then(Commands.argument("skin", StringArgument.word()).suggests(skinIds(skins, false))
 												.executes(ctx -> grant(ctx, get(skins))))))
 						.then(Commands.literal("revoke").requires(REVOKE)
 								.then(Commands.argument("player", GameProfileArgument.gameProfile())
-										.then(Commands.argument("skin", StringArgumentType.word()).suggests(ownedSkinIds(skins))
+										.then(Commands.argument("skin", StringArgument.word()).suggests(ownedSkinIds(skins))
 												.executes(ctx -> revoke(ctx, get(skins))))))
 						.then(Commands.literal("grantall").requires(GRANT)
 								.then(Commands.argument("player", GameProfileArgument.gameProfile())
@@ -140,25 +141,27 @@ public final class SkinsCommands {
 								.executes(ctx -> view(ctx, get(skins))))
 							.then(Commands.literal("givebox").requires(PermissionPredicates.require(MetacraftSkins.getID("givebox"), PermissionLevel.GAMEMASTERS))
 									.then(Commands.argument("targets", EntityArgument.players())
-											.then(Commands.argument("box", StringArgumentType.word()).suggests(boxIds(skins))
+											.then(Commands.argument("box", StringArgument.word()).suggests(boxIds(skins))
 													.executes(ctx -> givebox(ctx, get(skins), 1))
-													.then(Commands.argument("count", IntegerArgumentType.integer(1, 64))
-															.executes(ctx -> givebox(ctx, get(skins), IntegerArgumentType.getInteger(ctx, "count")))))))
+													.then(Commands.argument("count", IntegerArgument.integer(1, 64))
+															.executes(ctx -> givebox(ctx, get(skins), IntegerArgument.getInteger(ctx, "count")))))))
 							.then(Commands.literal("spawnchance").requires(PermissionPredicates.require(MetacraftSkins.getID("spawnchance"), PermissionLevel.ADMINS))
 									.executes(ctx -> spawnChances(ctx, get(skins)))
-									.then(Commands.argument("box", StringArgumentType.word()).suggests((ctx, builder) -> SharedSuggestionProvider.suggest(MobHats.BOXES, builder))
-											.then(Commands.argument("percent", DoubleArgumentType.doubleArg(0, 100))
-													.executes(ctx -> setSpawnChance(ctx, get(skins), StringArgumentType.getString(ctx, "box"),
-															DoubleArgumentType.getDouble(ctx, "percent"))))))));
+									.then(Commands.argument("box", StringArgument.word()).suggests(SuggestionProviders.serverOnly((server, ctx, builder) -> SuggestionContext.suggest(MobHats.BOXES, builder)))
+											.then(Commands.argument("percent", DoubleArgument.doubleArg(0, 100))
+													.executes(ctx -> setSpawnChance(ctx, get(skins), StringArgument.getString(ctx, "box"),
+															DoubleArgument.getDouble(ctx, "percent"))))))));
 	}
 
 	/** Every skin's id; with {@code dormantToo} false, only the ones that loaded (a Dormant skin can't be granted). */
 	private static SuggestionProvider<CommandSourceStack> skinIds(Supplier<Skins> skins, boolean dormantToo) {
-		return (ctx, builder) -> {
-			Skins current = skins.get();
-			if (current == null) return builder.buildFuture();
-			return SharedSuggestionProvider.suggest(current.allSkins().stream().filter(s -> dormantToo || !s.dormant()).map(SkinSummary::id), builder);
-		};
+		return SuggestionProviders.serverOnly(
+			(server, ctx, builder) -> {
+				Skins current = skins.get();
+				if (current == null) return builder.buildFuture();
+				return SuggestionContext.suggest(current.allSkins().stream().filter(s -> dormantToo || !s.dormant()).map(SkinSummary::id), builder);
+			}
+		);
 	}
 
 	/**
@@ -167,24 +170,28 @@ public final class SkinsCommands {
 	 * selector or a name neither knows suggests nothing.
 	 */
 	private static SuggestionProvider<CommandSourceStack> ownedSkinIds(Supplier<Skins> skins) {
-		return (ctx, builder) -> {
-			Skins current = skins.get();
-			if (current == null) return builder.buildFuture();
-			String name = ctx.getNodes().stream().filter(n -> n.getNode().getName().equals("player")).findFirst()
+		return SuggestionProviders.serverOnly(
+			(server, ctx, builder) -> {
+				Skins current = skins.get();
+				if (current == null) return builder.buildFuture();
+				String name = ctx.getNodes().stream().filter(n -> n.getNode().getName().equals("player")).findFirst()
 					.map(n -> n.getRange().get(ctx.getInput())).orElse("");
-			ServerPlayer online = ctx.getSource().getServer().getPlayerList().getPlayerByName(name);
-			Optional<UUID> player = online != null ? Optional.of(online.getUUID()) : current.ownerNamed(name);
-			return SharedSuggestionProvider.suggest(player.stream().flatMap(id -> current.ownedSkins(id).skins().stream()).map(OwnedSkin::id), builder);
-		};
+				ServerPlayer online = server.getPlayerList().getPlayerByName(name);
+				Optional<UUID> player = online != null ? Optional.of(online.getUUID()) : current.ownerNamed(name);
+				return SuggestionContext.suggest(player.stream().flatMap(id -> current.ownedSkins(id).skins().stream()).map(OwnedSkin::id), builder);
+			}
+		);
 	}
 
 	/** Every Skin Box's id that loaded (a Dormant box can't be given). */
 	private static SuggestionProvider<CommandSourceStack> boxIds(Supplier<Skins> skins) {
-		return (ctx, builder) -> {
-			Skins current = skins.get();
-			if (current == null) return builder.buildFuture();
-			return SharedSuggestionProvider.suggest(current.boxes().stream().filter(b -> !b.dormant()).map(BoxSummary::id), builder);
-		};
+		return SuggestionProviders.serverOnly(
+			(server, ctx, builder) -> {
+				Skins current = skins.get();
+				if (current == null) return builder.buildFuture();
+				return SuggestionContext.suggest(current.boxes().stream().filter(b -> !b.dormant()).map(BoxSummary::id), builder);
+			}
+		);
 	}
 
 	private static NameAndId onePlayer(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
@@ -268,7 +275,7 @@ public final class SkinsCommands {
 
 	private static int give(CommandContext<CommandSourceStack> ctx, Skins skins, int count) throws CommandSyntaxException {
 		List<ServerPlayer> targets = List.copyOf(EntityArgument.getPlayers(ctx, "targets"));
-		String id = StringArgumentType.getString(ctx, "skin");
+		String id = StringArgument.getString(ctx, "skin");
 		OwnershipChange result = skins.giveTokens(targets, id, count);
 		if (result != OwnershipChange.DONE) {
 			ctx.getSource().sendFailure(Component.literal(result == OwnershipChange.UNKNOWN_SKIN ? "There's no skin " + id + ". /itemskins list shows them all."
@@ -283,7 +290,7 @@ public final class SkinsCommands {
 
 	private static int givebox(CommandContext<CommandSourceStack> ctx, Skins skins, int count) throws CommandSyntaxException {
 		List<ServerPlayer> targets = List.copyOf(EntityArgument.getPlayers(ctx, "targets"));
-		String id = StringArgumentType.getString(ctx, "box");
+		String id = StringArgument.getString(ctx, "box");
 		BoxResult result = skins.giveBoxes(targets, id, count);
 		if (result != BoxResult.DONE) {
 			ctx.getSource().sendFailure(Component.literal(Feedback.whyNotGiven(result, id, skins.box(id).flatMap(BoxSummary::dormantReason))));
@@ -328,7 +335,7 @@ public final class SkinsCommands {
 		for (String id : MobHats.BOXES) {
 			Optional<BoxSummary> box = skins.box(id);
 			Component name = box.map(BoxSummary::styledName).orElseGet(() -> Component.literal(id).withStyle(ChatFormatting.GRAY));
-			TextColor colour = name.visit((style, text) -> Optional.ofNullable(style.getColor()), Style.EMPTY)
+			TextColor colour = name.visit((style, text) -> Optional.ofNullable(style.getColor()), TextColor.WHITE, Style.EMPTY)
 					.orElse(TextColor.fromLegacyFormat(ChatFormatting.WHITE));
 			MutableComponent row = Component.literal("\n  ").append(name)
 					.append(Component.literal("  " + PERCENT.format(skins.settings().mobHatChance(id)) + "%").withStyle(s -> s.withColor(colour).withBold(true)));
@@ -350,7 +357,7 @@ public final class SkinsCommands {
 
 	private static int grant(CommandContext<CommandSourceStack> ctx, Skins skins) throws CommandSyntaxException {
 		NameAndId player = onePlayer(ctx);
-		String id = StringArgumentType.getString(ctx, "skin");
+		String id = StringArgument.getString(ctx, "skin");
 		OwnershipChange result = skins.grant(player, id);
 		if (result != OwnershipChange.DONE) return refused(ctx, skins, player, id, result);
 		String name = skins.skin(id).map(SkinSummary::displayName).orElse(id);
@@ -366,7 +373,7 @@ public final class SkinsCommands {
 
 	private static int revoke(CommandContext<CommandSourceStack> ctx, Skins skins) throws CommandSyntaxException {
 		NameAndId player = onePlayer(ctx);
-		String id = StringArgumentType.getString(ctx, "skin");
+		String id = StringArgument.getString(ctx, "skin");
 		OwnershipChange result = skins.revoke(player, id);
 		if (result != OwnershipChange.DONE) return refused(ctx, skins, player, id, result);
 		String name = skins.skin(id).map(SkinSummary::displayName).orElse(id);

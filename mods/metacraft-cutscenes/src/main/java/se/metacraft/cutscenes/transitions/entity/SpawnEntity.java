@@ -94,7 +94,7 @@ public class SpawnEntity implements Transition, TransitionConfig {
 			EntityHelper.loadEntityWithPassengers(readView, world, EntitySpawnReason.EVENT, (entity, data) -> {
 				pos.ifPresent(entity::setPos);
 				rot.ifPresent(r -> setRot(entity, r));
-				world.getEntityManager().addEntity(idGetter.get(), entity);
+				world.getCutsceneEntityManager().addEntity(idGetter.get(), entity);
 				if (initialize.orElse(ViewHelper.getSize(data) <= 1)) {
 					EntityHelper.initializeEntity(
 							entity, ViewHelper.getSize(data) > 1 ? data : null,

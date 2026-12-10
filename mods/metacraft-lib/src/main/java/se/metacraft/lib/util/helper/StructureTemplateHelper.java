@@ -9,6 +9,10 @@ import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemp
 @SuppressWarnings("unused")
 public class StructureTemplateHelper {
 
+	public static StructureTemplate createEmpty() {
+		return StructureTemplateAccessor.init();
+	}
+
 	public static void setSize(StructureTemplate structure, Vec3i size) {
 		((StructureTemplateAccessor) structure).setSize(size);
 	}

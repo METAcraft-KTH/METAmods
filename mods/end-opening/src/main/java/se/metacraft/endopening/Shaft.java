@@ -238,7 +238,7 @@ public class Shaft {
 
 	/** The chamber stays centred on the frame, and the shaft above it is free to wander. */
 	private double wanderFade(int y) {
-		return Mth.clamp((y - floor - CHAMBER_HEIGHT * 0.5) / 20.0, 0, 1);
+		return Math.clamp((y - floor - CHAMBER_HEIGHT * 0.5) / 20.0, 0, 1);
 	}
 
 	private double wallRadius(double theta, int y, int surface) {
@@ -324,8 +324,8 @@ public class Shaft {
 
 	/** How far the End has got at this height: none near the surface, all of it at the chamber. */
 	private double corruption(int y) {
-		double depth = Mth.clamp((state.rimY() - y) / (double) Math.max(1, state.rimY() - floor), 0, 1);
-		double t = Mth.clamp((depth - 0.2) / 0.75, 0, 1);
+		double depth = Math.clamp((state.rimY() - y) / (double) Math.max(1, state.rimY() - floor), 0, 1);
+		double t = Math.clamp((depth - 0.2) / 0.75, 0, 1);
 		return t * t * (3 - 2 * t);
 	}
 

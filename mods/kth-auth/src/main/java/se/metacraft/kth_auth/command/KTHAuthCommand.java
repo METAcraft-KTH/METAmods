@@ -2,7 +2,7 @@ package se.metacraft.kth_auth.command;
 
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.ArgumentType;
-import com.mojang.brigadier.arguments.StringArgumentType;
+import net.minecraft.commands.arguments.StringArgument;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
@@ -13,13 +13,15 @@ import com.mojang.brigadier.suggestion.SuggestionsBuilder;
 import net.fabricmc.fabric.api.permission.v1.PermissionPredicates;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
-import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.suggestions.SuggestionContext;
+import net.minecraft.commands.suggestions.SuggestionProviders;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.HoverEvent;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.Style;
 import net.minecraft.resources.Identifier;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.permissions.PermissionLevel;
 import net.minecraft.server.players.NameAndId;
@@ -52,7 +54,7 @@ public class KTHAuthCommand {
 	}
 
 	private static ArgumentType<?> untilArgument() {
-		return StringArgumentType.string(); // string instead of word to support åäö
+		return StringArgument.string(); // string instead of word to support åäö
 	}
 
 	private static final DynamicCommandExceptionType INVALID_UNIT = new DynamicCommandExceptionType(
@@ -134,7 +136,7 @@ public class KTHAuthCommand {
 	private static Instant getUntil(
 		CommandContext<?> ctx, String name
 	) throws CommandSyntaxException {
-		var param = StringArgumentType.getString(ctx, name).replace(" ", "");
+		var param = StringArgument.getString(ctx, name).replace(" ", "");
 		try {
 			return Instant.parse(param);
 		} catch (DateTimeParseException ignored) {}
@@ -166,10 +168,10 @@ public class KTHAuthCommand {
 				.then(
 					Commands.literal("info")
 						.then(
-							Commands.argument("player", StringArgumentType.greedyString())
-								.suggests(this::suggestPlayers)
+							Commands.argument("player", StringArgument.greedyString())
+								.suggests(SuggestionProviders.serverOnly(this::suggestPlayers))
 								.executes(ctx -> {
-									String player = StringArgumentType.getString(ctx, "player");
+									String player = StringArgument.getString(ctx, "player");
 									UUID playerUuid = this.getPlayer(ctx, player);
 									if (playerUuid == null) return 0;
 									return this.info(ctx, playerUuid);
@@ -179,10 +181,10 @@ public class KTHAuthCommand {
 				.then(
 					Commands.literal("unverify")
 						.then(
-							Commands.argument("player", StringArgumentType.greedyString())
-								.suggests(this::suggestPlayers)
+							Commands.argument("player", StringArgument.greedyString())
+								.suggests(SuggestionProviders.serverOnly(this::suggestPlayers))
 								.executes(ctx -> {
-									String player = StringArgumentType.getString(ctx, "player");
+									String player = StringArgument.getString(ctx, "player");
 									UUID playerUuid = this.getPlayer(ctx, player);
 									if (playerUuid == null) return 0;
 									return this.unVerify(ctx, playerUuid);
@@ -192,18 +194,18 @@ public class KTHAuthCommand {
 				.then(
 					Commands.literal("ban")
 						.then(
-							Commands.argument("kth-account", StringArgumentType.string())
-								.suggests(this::suggestUnbannedKTHAccounts)
+							Commands.argument("kth-account", StringArgument.string())
+								.suggests(SuggestionProviders.serverOnly(this::suggestUnbannedKTHAccounts))
 								.then(
-									Commands.argument("reason", StringArgumentType.greedyString())
+									Commands.argument("reason", StringArgument.greedyString())
 										.executes(ctx -> this.ban(
-											ctx, StringArgumentType.getString(ctx, "kth-account"),
+											ctx, StringArgument.getString(ctx, "kth-account"),
 											Optional.empty(),
-											Optional.of(StringArgumentType.getString(ctx, "reason"))
+											Optional.of(StringArgument.getString(ctx, "reason"))
 										))
 								)
 								.executes(ctx -> this.ban(
-									ctx, StringArgumentType.getString(ctx, "kth-account"),
+									ctx, StringArgument.getString(ctx, "kth-account"),
 									Optional.empty(), Optional.empty()
 								))
 						)
@@ -211,20 +213,20 @@ public class KTHAuthCommand {
 				.then(
 					Commands.literal("tempban")
 						.then(
-							Commands.argument("kth-account", StringArgumentType.string())
-								.suggests(this::suggestUnbannedKTHAccounts)
+							Commands.argument("kth-account", StringArgument.string())
+								.suggests(SuggestionProviders.serverOnly(this::suggestUnbannedKTHAccounts))
 								.then(
 									Commands.argument("duration", untilArgument())
 										.then(
-											Commands.argument("reason", StringArgumentType.greedyString())
+											Commands.argument("reason", StringArgument.greedyString())
 												.executes(ctx -> this.ban(
-													ctx, StringArgumentType.getString(ctx, "kth-account"),
+													ctx, StringArgument.getString(ctx, "kth-account"),
 													Optional.of(getUntil(ctx, "duration")),
-													Optional.of(StringArgumentType.getString(ctx, "reason"))
+													Optional.of(StringArgument.getString(ctx, "reason"))
 												))
 										)
 										.executes(ctx -> this.ban(
-											ctx, StringArgumentType.getString(ctx, "kth-account"),
+											ctx, StringArgument.getString(ctx, "kth-account"),
 											Optional.of(getUntil(ctx, "duration")), Optional.empty()
 										))
 								)
@@ -233,16 +235,16 @@ public class KTHAuthCommand {
 				.then(
 					Commands.literal("unban")
 						.then(
-							Commands.argument("kth-account", StringArgumentType.greedyString())
-								.suggests(this::suggestBannedKTHAccounts)
-								.executes(ctx -> this.unban(ctx, StringArgumentType.getString(ctx, "kth-account")))
+							Commands.argument("kth-account", StringArgument.greedyString())
+								.suggests(SuggestionProviders.serverOnly(this::suggestBannedKTHAccounts))
+								.executes(ctx -> this.unban(ctx, StringArgument.getString(ctx, "kth-account")))
 						)
 				)
 				.then(
 					Commands.literal("disable")
 						.then(
-							Commands.argument("duration", StringArgumentType.word())
-								.executes(ctx -> this.disable(ctx, StringArgumentType.getString(ctx, "duration")))
+							Commands.argument("duration", StringArgument.word())
+								.executes(ctx -> this.disable(ctx, StringArgument.getString(ctx, "duration")))
 						)
 				)
 				.then(
@@ -354,9 +356,11 @@ public class KTHAuthCommand {
 		return 1;
 	}
 
-	private CompletableFuture<Suggestions> suggestPlayers(CommandContext<CommandSourceStack> ctx, SuggestionsBuilder builder) {
+	private CompletableFuture<Suggestions> suggestPlayers(
+		MinecraftServer server, CommandContext<? extends SuggestionContext> ctx, SuggestionsBuilder builder
+	) {
 		List<UUID> alreadyListed = new ArrayList<>();
-		for (ServerPlayer player : ctx.getSource().getServer().getPlayerList().getPlayers()) {
+		for (ServerPlayer player : server.getPlayerList().getPlayers()) {
 			suggest(builder, player.getPlainTextName());
 			alreadyListed.add(player.getUUID());
 		}
@@ -368,8 +372,8 @@ public class KTHAuthCommand {
 		return builder.buildFuture();
 	}
 
-	private CompletableFuture<Suggestions> suggestUnbannedKTHAccounts(CommandContext<CommandSourceStack> ctx, SuggestionsBuilder builder) {
-		return SharedSuggestionProvider.suggest(
+	private CompletableFuture<Suggestions> suggestUnbannedKTHAccounts(MinecraftServer server, CommandContext<? extends SuggestionContext> ctx, SuggestionsBuilder builder) {
+		return SuggestionContext.suggest(
 			this.verifier.getAllVerifiedPlayers()
 				.stream()
 				.filter(d -> d.email().isPresent() && !verifier.isBannedEmail(d.email().get()))
@@ -378,8 +382,8 @@ public class KTHAuthCommand {
 		);
 	}
 
-	private CompletableFuture<Suggestions> suggestBannedKTHAccounts(CommandContext<CommandSourceStack> ctx, SuggestionsBuilder builder) {
-		return SharedSuggestionProvider.suggest(
+	private CompletableFuture<Suggestions> suggestBannedKTHAccounts(MinecraftServer server, CommandContext<? extends SuggestionContext> ctx, SuggestionsBuilder builder) {
+		return SuggestionContext.suggest(
 			this.verifier.getBannedEmails(),
 			builder
 		);

@@ -1,21 +1,25 @@
 package se.metacraft.endopening;
 
-import com.mojang.brigadier.arguments.DoubleArgumentType;
-import com.mojang.brigadier.arguments.LongArgumentType;
+import net.fabricmc.fabric.api.permission.v1.PermissionContext;
+import net.minecraft.commands.arguments.DoubleArgument;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.permission.v1.PermissionPredicates;
 import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.arguments.LongArgument;
 import net.minecraft.commands.arguments.coordinates.BlockPosArgument;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.permissions.PermissionLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
+import org.jspecify.annotations.Nullable;
 import se.metacraft.lib.METAcraftLib;
+import se.metacraft.lib.util.METAPermissionPredicates;
 
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -37,26 +41,36 @@ public class Commands {
 	private static final int MAX_DISTANCE = 128;
 	private static final double DEFAULT_GATHER_MINUTES = 10;
 
+	private static boolean isOpen(@Nullable MinecraftServer server) {
+		if (server == null) return false;
+		return EndOpeningData.getInstance(server).isOpen();
+	}
+
 	public static void init() {
 		CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> {
-			Predicate<CommandSourceStack> admin = PermissionPredicates.require(METAcraftLib.getID("end_opening"), PermissionLevel.GAMEMASTERS)::test;
+			Predicate<CommandSourceStack> admin = PermissionPredicates.require(METAcraftLib.getID("end_opening"), PermissionLevel.GAMEMASTERS);
 			// Only suggested once there is somewhere to join; commands are sent again when that changes.
-			Predicate<CommandSourceStack> joinable = source -> source.isPlayer() && EndOpeningData.getInstance(source.getServer()).isOpen();
+			Predicate<CommandSourceStack> joinable = PermissionPredicates.custom(
+				source -> source.type() == PermissionContext.Type.PLAYER && isOpen(source.get(PermissionContext.SERVER)),
+				false
+			);
 			dispatcher.register(literal("end-opening")
 					.then(literal("prepare").requires(admin)
 							.executes(ctx -> prepare(ctx.getSource(), BlockPos.containing(ctx.getSource().getPosition()), RandomSource.create().nextLong()))
 							.then(argument("near", BlockPosArgument.blockPos())
 									.executes(ctx -> prepare(ctx.getSource(), BlockPosArgument.getBlockPos(ctx, "near"), RandomSource.create().nextLong()))
-									.then(argument("seed", LongArgumentType.longArg())
-											.executes(ctx -> prepare(ctx.getSource(), BlockPosArgument.getBlockPos(ctx, "near"), LongArgumentType.getLong(ctx, "seed"))))))
+									.then(argument("seed", LongArgument.longArg())
+											.executes(ctx -> prepare(ctx.getSource(), BlockPosArgument.getBlockPos(ctx, "near"), LongArgument.getLong(ctx, "seed"))))))
 					.then(literal("start").requires(admin)
 							.executes(ctx -> start(ctx.getSource(), DEFAULT_GATHER_MINUTES))
-							.then(argument("minutes", DoubleArgumentType.doubleArg(0))
-									.executes(ctx -> start(ctx.getSource(), DoubleArgumentType.getDouble(ctx, "minutes")))))
+							.then(argument("minutes", DoubleArgument.doubleArg(0))
+									.executes(ctx -> start(ctx.getSource(), DoubleArgument.getDouble(ctx, "minutes")))))
 					.then(literal("skip").requires(admin).executes(ctx -> skip(ctx.getSource())))
 					.then(literal("stop").requires(admin).executes(ctx -> stop(ctx.getSource())))
 					.then(literal("unprepare").requires(admin).executes(ctx -> unprepare(ctx.getSource())))
-					.then(literal("join").requires(joinable.or(admin)).executes(ctx -> join(ctx.getSource())))
+					.then(literal("join").requires(
+						METAPermissionPredicates.or(joinable, admin)
+					).executes(ctx -> join(ctx.getSource())))
 			);
 		});
 	}

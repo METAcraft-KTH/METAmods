@@ -2,6 +2,7 @@ package se.metacraft.lib.util;
 
 import com.mojang.serialization.DynamicOps;
 import net.minecraft.core.HolderGetter;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.core.HolderOwner;
 import net.minecraft.core.Registry;
 import net.minecraft.data.worldgen.BootstrapContext;
@@ -13,7 +14,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 
-public class BoostrapContextRegistryOpsAdapter implements RegistryOps.RegistryInfoLookup {
+public class BoostrapContextRegistryOpsAdapter implements HolderGetter.Provider {
 
 	public static <T> RegistryOps<T> createRegistryOps(DynamicOps<T> ops, BootstrapContext<?> ctx) {
 		return RegistryOps.create(ops, new BoostrapContextRegistryOpsAdapter(ctx));

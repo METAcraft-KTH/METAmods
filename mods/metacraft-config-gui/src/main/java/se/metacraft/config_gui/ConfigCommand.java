@@ -1,12 +1,13 @@
 package se.metacraft.config_gui;
 
 import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.arguments.StringArgumentType;
+import net.minecraft.commands.arguments.StringArgument;
 import com.mojang.brigadier.suggestion.SuggestionProvider;
 import net.fabricmc.fabric.api.permission.v1.PermissionPredicates;
 import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
-import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.suggestions.SuggestionContext;
+import net.minecraft.commands.suggestions.SuggestionProviders;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.dialog.body.PlainMessage;
@@ -33,8 +34,10 @@ public class ConfigCommand {
 		return ConfigContainer.CONFIG_FINDER.invoker().containers().filter(c -> c.name().isPresent());
 	}
 
-	private static final SuggestionProvider<CommandSourceStack> SUGGEST_CONFIGS = (context, builder) -> SharedSuggestionProvider.suggest(
-		getContainers().map(ConfigContainer::name).map(Optional::orElseThrow), builder
+	private static final SuggestionProvider<CommandSourceStack> SUGGEST_CONFIGS = SuggestionProviders.serverOnly(
+		(server, context, builder) -> SuggestionContext.suggest(
+			getContainers().map(ConfigContainer::name).map(Optional::orElseThrow), builder
+		)
 	);
 
 	private static <T> void openScreen(ConfigContainer<T> config, ServerPlayer player, HolderLookup.Provider lookup) {
@@ -72,11 +75,11 @@ public class ConfigCommand {
 	public static void register(CommandDispatcher<CommandSourceStack> dispatcher, CommandBuildContext buildContext) {
 		dispatcher.register(
 			literal("meta-config-screen").requires(PermissionPredicates.require(METAcraftLib.getID("config.screen"), PermissionLevel.ADMINS)).then(
-				argument("name", StringArgumentType.word()).suggests(SUGGEST_CONFIGS).executes(ctx -> {
-					String name = StringArgumentType.getString(ctx, "name");
+				argument("name", StringArgument.word()).suggests(SUGGEST_CONFIGS).executes(ctx -> {
+					String name = StringArgument.getString(ctx, "name");
 					var config = getContainers().filter(c -> c.name().orElseThrow().equals(name)).findAny();
 					if (config.isPresent()) {
-						openScreen(config.get(), ctx.getSource().getPlayerOrException(), ctx.getSource().registryAccess());
+						openScreen(config.get(), ctx.getSource().getPlayerOrException(), ctx.getSource().holderLookups());
 						return 1;
 					}
 					return 0;

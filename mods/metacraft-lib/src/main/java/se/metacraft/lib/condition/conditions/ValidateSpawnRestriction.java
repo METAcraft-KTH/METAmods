@@ -1,12 +1,11 @@
 package se.metacraft.lib.condition.conditions;
 
 import com.mojang.serialization.MapCodec;
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 import se.metacraft.lib.condition.METAcraftConditions;
 import se.metacraft.lib.condition.METAcraftContextParameters;
-
-import java.util.Set;
 import net.minecraft.core.BlockPos;
-import net.minecraft.util.context.ContextKey;
 import net.minecraft.world.entity.SpawnPlacements;
 import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.level.storage.loot.ValidationContext;
@@ -31,6 +30,11 @@ public class ValidateSpawnRestriction implements LootItemCondition {
 	}
 
 	@Override
+	public @Nullable Boolean constantValue(@NonNull ConstantConditionEvaluationContext context) {
+		return null;
+	}
+
+	@Override
 	public boolean test(LootContext lootContext) {
 		var pos = lootContext.getOptional(LootContextParams.ORIGIN);
 		if (pos == null) return false;
@@ -43,13 +47,7 @@ public class ValidateSpawnRestriction implements LootItemCondition {
 	}
 
 	@Override
-	public void validate(ValidationContext reporter) {
-		LootItemCondition.super.validate(reporter);
+	public void validate(@NonNull ValidationContext reporter) {
 		METAcraftContextParameters.validateEntityType(reporter);
-	}
-
-	@Override
-	public Set<ContextKey<?>> getReferencedContextParams() {
-		return Set.of(LootContextParams.ORIGIN);
 	}
 }

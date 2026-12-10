@@ -1,5 +1,6 @@
 package se.metacraft.moredyes.sign;
 
+import net.minecraft.world.level.block.ColorCollection;
 import se.metacraft.moredyes.color.ModColor;
 import se.metacraft.moredyes.color.ModColors;
 import net.minecraft.network.chat.Component;
@@ -67,10 +68,15 @@ public final class SignColors {
 		return color == null ? edited : paint(edited, color);
 	}
 
+	// Only exists clientside in 26.4.
+	public static final ColorCollection<Integer> BRIGHT_TEXT_COLORS = new ColorCollection<>(
+		-1, -38881, -65281, -6635315, -256, -4194560, -38476, -8355712, -2894893, -16711681, -6283024, -16776961, -7650029, -16711936, -65536, -16777216
+	);
+
 	/** The vanilla dye standing in for ours: colors.json's {@code vanilla}, else the one whose text colour is nearest. */
 	public static DyeColor nearestDye(ModColor color) {
 		return color.vanilla().orElseGet(() -> Arrays.stream(DyeColor.values())
-				.min(Comparator.comparingInt(d -> distance(d.getTextColor(), color.rgb())))
+				.min(Comparator.comparingInt(d -> distance(BRIGHT_TEXT_COLORS.pick(d), color.rgb())))
 				.orElse(DyeColor.BLACK));
 	}
 

@@ -1,8 +1,8 @@
 package se.metacraft.djul;
 
 import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.arguments.IntegerArgumentType;
-import com.mojang.brigadier.arguments.StringArgumentType;
+import net.minecraft.commands.arguments.IntegerArgument;
+import net.minecraft.commands.arguments.StringArgument;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.permission.v1.PermissionPredicates;
@@ -28,12 +28,12 @@ public final class DjulCommands {
 
 	static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
 		dispatcher.register(Commands.literal("djul")
-				.then(Commands.argument("day", IntegerArgumentType.integer())
-						.then(Commands.argument("flag", StringArgumentType.greedyString())
+				.then(Commands.argument("day", IntegerArgument.integer())
+						.then(Commands.argument("flag", StringArgument.greedyString())
 								.executes(ctx -> redeem(
 										ctx.getSource(),
-										IntegerArgumentType.getInteger(ctx, "day"),
-										StringArgumentType.getString(ctx, "flag")
+										IntegerArgument.getInteger(ctx, "day"),
+										StringArgument.getString(ctx, "flag")
 								)))));
 
 		dispatcher.register(Commands.literal("djul-reload")
@@ -69,7 +69,7 @@ public final class DjulCommands {
 
 		List<ItemStack> rewardStacks;
 		try {
-			rewardStacks = entry.createStacks(source.registryAccess());
+			rewardStacks = entry.createStacks(source.holderLookups());
 		} catch (DjulConfig.ConfigException e) {
 			Djul.LOGGER.error("Failed to build rewards for day {}: {}", day, e.getMessage());
 			source.sendFailure(Component.literal("Could not grant rewards for day " + day + ". Please contact an admin."));

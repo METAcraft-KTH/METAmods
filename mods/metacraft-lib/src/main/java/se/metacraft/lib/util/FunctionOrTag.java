@@ -13,6 +13,7 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.ServerFunctionManager;
 import org.jspecify.annotations.NonNull;
 
+import java.util.Collection;
 import java.util.stream.Stream;
 
 public record FunctionOrTag(Identifier key, Type type) {
@@ -43,7 +44,7 @@ public record FunctionOrTag(Identifier key, Type type) {
 	public Stream<CommandFunction<CommandSourceStack>> getFunctions(ServerFunctionManager functions) {
 		return switch (type) {
 			case FUNCTION -> functions.get(key).stream();
-			case TAG -> functions.getTag(key).stream();
+			case TAG -> functions.getTag(key).stream().flatMap(Collection::stream);
 		};
 	}
 

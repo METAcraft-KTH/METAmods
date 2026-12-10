@@ -48,7 +48,7 @@ public class SetPlayerSidebarCommand {
 						argument("sidebar", NbtTagArgument.nbtTag()).executes(ctx -> {
 							var targets = EntityArgument.getPlayers(ctx, "target");
 							var scoreboard = PlayerScoreboard.CODEC.parse(
-									ctx.getSource().registryAccess().createSerializationContext(NbtOps.INSTANCE),
+									ctx.getSource().holderGetters().createSerializationContext(NbtOps.INSTANCE),
 									NbtTagArgument.getNbtTag(ctx, "sidebar")
 							).getOrThrow(ARBITRARY::create);
 							for (var target : targets) {

@@ -7,6 +7,7 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
+import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
 import org.slf4j.Logger;
 
 import java.util.List;
@@ -38,7 +39,12 @@ final class Excavation {
 		var state = Shaft.measure(level, seed, portal, room);
 		if (backup) {
 			var templates = server.getStructureTemplateManager();
-			templates.getOrCreate(BACKUP).fillFromWorld(level, state.backupOrigin(), state.backupSize(), false, List.of());
+			templates.store(
+				BACKUP,
+				StructureTemplate.createFromWorld(
+					level, state.backupOrigin(), state.backupSize(), "SERVER", false, List.of()
+				)
+			);
 			templates.save(BACKUP);
 		}
 		return state;

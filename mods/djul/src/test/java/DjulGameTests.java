@@ -13,6 +13,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.storage.LevelResource;
+import org.apache.commons.lang3.mutable.MutableInt;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import se.metacraft.djul.Djul;
@@ -53,11 +54,14 @@ public class DjulGameTests {
 	}
 
 	private static int execute(MinecraftServer server, net.minecraft.commands.CommandSourceStack source, String command) {
-		try {
-			return server.getCommands().getDispatcher().execute(command, source);
-		} catch (CommandSyntaxException e) {
-			return -1;
-		}
+		MutableInt returnCode = new MutableInt(-1);
+		server.getCommands().performPrefixedCommand(
+			source.withCallback(
+				(success, result) -> returnCode.setValue(result)
+			),
+			"/" + command
+		);
+		return returnCode.intValue();
 	}
 
 	private static int countItem(ServerPlayer player, Item item) {

@@ -5,6 +5,7 @@ import eu.pb4.simpleimagerenderer.util.RenderUtils;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
+import org.jspecify.annotations.NonNull;
 
 import java.nio.file.Path;
 
@@ -27,8 +28,8 @@ final class RenderScreen extends Screen {
 	}
 
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
-		super.extractRenderState(graphics, mouseX, mouseY, delta);
+	public void extractRenderState(@NonNull GuiGraphicsExtractor graphics) {
+		super.extractRenderState(graphics);
 		if (this.done) return;
 		this.frame++;
 		if (this.frame < FRAMES) {

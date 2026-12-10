@@ -9,7 +9,6 @@ import net.minecraft.util.BlockUtil;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.util.Mth;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Portal;
 import net.minecraft.world.level.block.Rotation;
@@ -115,7 +114,7 @@ public class PortalGenerator {
 			}
 			foundPos = border.clampToBounds(new BlockPos(
 					targetPos.getX(),
-					Mth.clamp(targetPos.getY(), lowestPossiblePortalPos, highestPossiblePortalPos),
+					Math.clamp(targetPos.getY(), lowestPossiblePortalPos, highestPossiblePortalPos),
 					targetPos.getZ()
 			));
 			if (IsLoaded.PORTAL_BLOCKER.isLoaded()) {

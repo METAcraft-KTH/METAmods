@@ -31,10 +31,10 @@ public class CoreTypes {
 						literal("set").then(
 							ZoneCommandUtils.zone("zone").then(
 								argument("music", CompoundTagArgument.compoundTag()).executes(ctx -> {
-									var zone = ZoneCommandUtils.getZone(ctx, "zone");
+									var zone = ZoneCommandUtils.getZone(ctx.getSource().getServer(), ctx, "zone");
 									var music = PlayMusic.parse(
 											CompoundTagArgument.getCompoundTag(ctx, "music"),
-											ctx.getSource().registryAccess()
+											ctx.getSource().holderLookups()
 									);
 									zone.getOrCreate(MUSIC).setMusic(Optional.of(music));
 									ctx.getSource().sendSuccess(
@@ -48,7 +48,7 @@ public class CoreTypes {
 					).then(
 						literal("remove").then(
 							ZoneCommandUtils.zone("zone").executes(ctx -> {
-								var zone = ZoneCommandUtils.getZone(ctx, "zone");
+								var zone = ZoneCommandUtils.getZone(ctx.getSource().getServer(), ctx, "zone");
 								zone.get(MUSIC).ifPresent(data -> {
 									data.setMusic(Optional.empty());
 								});

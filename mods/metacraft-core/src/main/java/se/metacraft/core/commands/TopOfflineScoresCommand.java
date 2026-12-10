@@ -1,7 +1,7 @@
 package se.metacraft.core.commands;
 
 import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.arguments.IntegerArgumentType;
+import net.minecraft.commands.arguments.IntegerArgument;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import net.fabricmc.fabric.api.permission.v1.PermissionPredicates;
@@ -40,7 +40,7 @@ public class TopOfflineScoresCommand {
 				.then(
 					Commands.argument("objective", ObjectiveArgument.objective())
 						.then(
-							Commands.argument("amount", IntegerArgumentType.integer(1))
+							Commands.argument("amount", IntegerArgument.integer(1))
 								.then(
 									Commands.argument("range", RangeArgument.intRange())
 										.then(
@@ -50,7 +50,7 @@ public class TopOfflineScoresCommand {
 													Commands.argument("path", NbtPathArgument.nbtPath())
 														.executes(ctx -> {
 															Objective objective = ObjectiveArgument.getObjective(ctx, "objective");
-															int amount = IntegerArgumentType.getInteger(ctx, "amount");
+															int amount = IntegerArgument.getInteger(ctx, "amount");
 															MinMaxBounds.Ints range = RangeArgument.Ints.getRange(ctx, "range");
 															Identifier storage = IdentifierArgument.getId(ctx, "storage");
 															NbtPathArgument.NbtPath path = NbtPathArgument.getPath(ctx, "path");

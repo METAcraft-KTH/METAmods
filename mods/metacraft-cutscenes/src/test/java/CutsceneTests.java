@@ -220,7 +220,7 @@ public class CutsceneTests {
 
 
 								context.runAtTickTime(5, () -> {
-									data.getValue().player.connection.disconnect(Component.empty());
+									data.getValue().player.connection.disconnectForShutdown(); // Needed to make sure disconnect is handled.
 								});
 								context.runAtTickTime(6, () -> {
 									data.setValue(data.getValue().withPlayer(TestHelper.addMockPlayer(context, name, uuid)));
@@ -232,7 +232,7 @@ public class CutsceneTests {
 								});
 
 								context.runAtTickTime(8, () -> {
-									data.getValue().player.connection.disconnect(Component.empty());
+									data.getValue().player.connection.disconnectForShutdown(); // Needed to make sure disconnect is handled.
 								});
 
 								context.runAtTickTime(13, () -> {
@@ -272,8 +272,8 @@ public class CutsceneTests {
 								manager.addToCutscene(sceneName, extraPlayer.getValue());
 
 								context.runAtTickTime(5, () -> {
-									data.getValue().player.connection.disconnect(Component.empty());
-									extraPlayer.getValue().connection.disconnect(Component.empty());
+									data.getValue().player.connection.disconnectForShutdown(); // Needed to make sure disconnect is handled.
+									extraPlayer.getValue().connection.disconnectForShutdown(); // Needed to make sure disconnect is handled.
 								});
 								context.runAtTickTime(6, () -> {
 									manager.endCutscene(sceneName);
@@ -301,7 +301,7 @@ public class CutsceneTests {
 
 
 								context.runAtTickTime(5, () -> {
-									data.getValue().player.connection.disconnect(Component.empty());
+									data.getValue().player.connection.disconnectForShutdown(); // Needed to make sure disconnect is handled.
 								});
 								context.runAtTickTime(6, () -> {
 									data.setValue(data.getValue().withPlayer(TestHelper.addMockPlayer(context, name, uuid)));

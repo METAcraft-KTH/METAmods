@@ -32,13 +32,13 @@ public class BossbarCommand {
 							var entity = EntityArgument.getEntity(ctx, "entity");
 							var data = CompoundTagArgument.getCompoundTag(ctx, "data");
 							try (var logging = LoggingErrorReporter.create(() -> "metacraft:/entity-bossbar", METAcraftCore.LOGGER)) {
-								var writeView = TagValueOutput.createWithContext(logging, ctx.getSource().registryAccess());
+								var writeView = TagValueOutput.createWithContext(logging, ctx.getSource().holderLookups());
 								entity.saveWithoutId(writeView);
 								CompoundTag entityData = writeView.buildResult();
 								var existing = entityData.getCompoundOrEmpty("BossBar");
 								existing.merge(data);
 								entityData.put("BossBar", existing);
-								var readView = TagValueInput.create(logging, ctx.getSource().registryAccess(), entityData);
+								var readView = TagValueInput.create(logging, ctx.getSource().holderLookups(), entityData);
 								BossBarHelper.loadBossBar(entity, readView);
 							}
 							return 0;

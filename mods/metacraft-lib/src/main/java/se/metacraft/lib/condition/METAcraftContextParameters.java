@@ -1,5 +1,6 @@
 package se.metacraft.lib.condition;
 
+import net.minecraft.util.ProblemReporter;
 import se.metacraft.lib.METAcraftLib;
 import se.metacraft.lib.mixin.ValidationContextAccessor;
 import se.metacraft.lib.util.EntityRef;
@@ -23,10 +24,16 @@ public class METAcraftContextParameters {
 		var allowed = ((ValidationContextAccessor) reporter).getContextKeySet().allowed();
 		if (!allowed.contains(LootContextParams.THIS_ENTITY) && !allowed.contains(ENTITY_TYPE)) {
 			reporter.reportProblem(
-					() -> "Parameters " + LootContextParams.THIS_ENTITY + " and " + ENTITY_TYPE +
-					" are not provided in this context (note that only one of them is necessary)"
+					new SimpleError(
+						"Parameters " + LootContextParams.THIS_ENTITY + " and " + ENTITY_TYPE +
+							" are not provided in this context (note that only one of them is necessary)"
+					)
 			);
 		}
+	}
+
+	public record SimpleError(String description) implements ProblemReporter.Error {
+
 	}
 
 	public static void validateEntityOrBlockEntity(
@@ -39,9 +46,11 @@ public class METAcraftContextParameters {
 				!allowed.contains(additional)
 		) {
 			reporter.reportProblem(
-					() -> "Parameters " + LootContextParams.THIS_ENTITY + ", "  +
-					LootContextParams.BLOCK_ENTITY + " and " + additional +
-					" are not provided in this context (note that only one of them is necessary)"
+					new SimpleError(
+						"Parameters " + LootContextParams.THIS_ENTITY + ", "  +
+							LootContextParams.BLOCK_ENTITY + " and " + additional +
+							" are not provided in this context (note that only one of them is necessary)"
+					)
 			);
 		}
 	}

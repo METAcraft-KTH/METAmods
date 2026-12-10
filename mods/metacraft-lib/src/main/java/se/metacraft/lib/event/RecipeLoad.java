@@ -3,6 +3,7 @@ package se.metacraft.lib.event;
 import com.google.gson.JsonObject;
 import net.fabricmc.fabric.api.event.Event;
 import net.fabricmc.fabric.api.event.EventFactory;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.Identifier;
@@ -52,6 +53,6 @@ public interface RecipeLoad {
 	);
 
 	@Nullable
-	Recipe<?> modify(ResourceKey<Recipe<?>> key, JsonObject json, Recipe<?> recipe, HolderLookup.Provider registryLookup);
+	Recipe<?> modify(ResourceKey<Recipe<?>> key, JsonObject json, Recipe<?> recipe, HolderGetter.Provider registryLookup);
 
 }

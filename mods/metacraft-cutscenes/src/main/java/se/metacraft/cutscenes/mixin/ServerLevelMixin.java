@@ -14,6 +14,7 @@ import net.minecraft.server.players.PlayerList;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.biome.BiomeResolver;
 import net.minecraft.world.level.biome.BiomeSource;
+import net.minecraft.world.level.biome.NoiseBiomeResolver;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.dimension.DimensionType;
 import net.minecraft.world.level.levelgen.RandomState;
@@ -26,8 +27,8 @@ import org.spongepowered.asm.mixin.injection.Slice;
 @Mixin(ServerLevel.class)
 public abstract class ServerLevelMixin extends Level {
 
-	protected ServerLevelMixin(WritableLevelData properties, ResourceKey<Level> registryRef, RegistryAccess registryManager, Holder<DimensionType> dimensionEntry, boolean isClient, boolean debugWorld, long seed, int maxChainedNeighborUpdates) {
-		super(properties, registryRef, registryManager, dimensionEntry, isClient, debugWorld, seed, maxChainedNeighborUpdates);
+	protected ServerLevelMixin(WritableLevelData levelData, ResourceKey<Level> dimension, RegistryAccess registryAccess, Holder<DimensionType> dimensionTypeRegistration, boolean isClientSide, int maxChainedNeighborUpdates) {
+		super(levelData, dimension, registryAccess, dimensionTypeRegistration, isClientSide, maxChainedNeighborUpdates);
 	}
 
 	@WrapOperation(
@@ -118,7 +119,7 @@ public abstract class ServerLevelMixin extends Level {
 			method = "<init>",
 			at = @At(
 					value = "INVOKE",
-					target = "Lnet/minecraft/world/level/biome/BiomeSource;createUncachedResolver(Lnet/minecraft/world/level/levelgen/RandomState;)Lnet/minecraft/world/level/biome/BiomeResolver;"
+					target = "Lnet/minecraft/world/level/biome/BiomeSource;createUncachedResolver(Lnet/minecraft/world/level/levelgen/RandomState;)Lnet/minecraft/world/level/biome/NoiseBiomeResolver;"
 			),
 			slice = @Slice(
 					from = @At(
@@ -128,7 +129,7 @@ public abstract class ServerLevelMixin extends Level {
 					)
 			)
 	)
-	public BiomeResolver passthrough5(BiomeSource instance, RandomState randomState, Operation<BiomeResolver> original) {
+	public NoiseBiomeResolver passthrough5(BiomeSource instance, RandomState randomState, Operation<NoiseBiomeResolver> original) {
 		if ((Object) this instanceof CutsceneLevel) {
 			return null;
 		}

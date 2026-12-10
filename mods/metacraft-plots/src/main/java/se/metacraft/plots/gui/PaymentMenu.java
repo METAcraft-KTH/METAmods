@@ -21,7 +21,7 @@ public abstract class PaymentMenu extends LayeredGui {
 	protected abstract GuiElementBuilder createPaymentButton();
 
 	protected Slot createSlot(int index) {
-		return new Slot(inventory, index, 0, 0);
+		return new Slot(inventory, index, 0, 0, Slot.Section.INVENTORY);
 	}
 
 	protected GuiElementBuilder createCloseButton() {

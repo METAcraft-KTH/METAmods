@@ -86,7 +86,7 @@ public class SavedItemsData extends SavedData {
 	}
 
 	public static Stream<SavedItemsConfig.SavingType> getDamageTypeGroupsFromType(SavedItemsConfig.SavingType type, MinecraftServer server) {
-		var registry = server.overworld().damageSources().damageTypes;
+		var registry = server.registryAccess().getOrThrow(Registries.DAMAGE_TYPE).value();
 		if (!registry.containsKey(type.getValue())) {
 			return Stream.empty();
 		}
@@ -99,7 +99,7 @@ public class SavedItemsData extends SavedData {
 	}
 
 	public static Stream<SavedItemsConfig.SavingType> getDamageTypesInGroup(SavedItemsConfig.SavingType typeGroup, MinecraftServer server) {
-		var registry = server.overworld().damageSources().damageTypes;
+		var registry = server.registryAccess().getOrThrow(Registries.DAMAGE_TYPE).value();
 		if (typeGroup.equals(ANY_DAMAGE)) {
 			return registry.keySet().stream().map(SavedItemsConfig.SavingType::of);
 		} else if (typeGroup.key().right().isPresent()) {

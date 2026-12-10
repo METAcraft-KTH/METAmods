@@ -137,7 +137,7 @@ public class CutsceneLevel extends ServerLevel implements net.minecraft.world.le
 						world.registryAccess().lookupOrThrow(Registries.DIMENSION_TYPE).wrapAsHolder(world.dimensionType()),
 						createDummyChunkGenerator(world)
 				),
-				world.isDebug(), world.getSeed(), List.of(), true
+				List.of(), true
 		);
 		this.noSave = true;
 		this.cutscene = cutscene;
@@ -361,7 +361,7 @@ public class CutsceneLevel extends ServerLevel implements net.minecraft.world.le
 		return world;
 	}
 
-	public CutsceneEntityManager getEntityManager() {
+	public CutsceneEntityManager getCutsceneEntityManager() {
 		return entities;
 	}
 
@@ -420,7 +420,7 @@ public class CutsceneLevel extends ServerLevel implements net.minecraft.world.le
 	}
 
 	private SerialisedStructure saveAsStructure() {
-		StructureTemplate template = new StructureTemplate();
+		StructureTemplate template = StructureTemplateHelper.createEmpty();
 		List<StructureTemplate.StructureBlockInfo> fullBlocks = new ArrayList<>();
 		List<StructureTemplate.StructureBlockInfo> blockWithNBT = new ArrayList<>();
 		List<StructureTemplate.StructureBlockInfo> otherBlocks = new ArrayList<>();
@@ -626,13 +626,8 @@ public class CutsceneLevel extends ServerLevel implements net.minecraft.world.le
 	}
 
 	@Override
-	public Holder<Biome> getUncachedNoiseBiome(int biomeX, int biomeY, int biomeZ) {
-		return world.getUncachedNoiseBiome(biomeX, biomeY, biomeZ);
-	}
-
-	@Override
-	public BiomeResolver uncachedBiomeResolver() {
-		return world.uncachedBiomeResolver();
+	public Holder<Biome> getUncachedBiome(int biomeX, int biomeY, int biomeZ) {
+		return world.getUncachedBiome(biomeX, biomeY, biomeZ);
 	}
 
 	@Override

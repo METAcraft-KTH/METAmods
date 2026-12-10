@@ -1,8 +1,8 @@
 package se.metacraft.lib.commands;
 
 import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.arguments.FloatArgumentType;
-import com.mojang.brigadier.arguments.StringArgumentType;
+import net.minecraft.commands.arguments.FloatArgument;
+import net.minecraft.commands.arguments.StringArgument;
 import com.mojang.brigadier.builder.ArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
@@ -12,10 +12,11 @@ import com.mojang.serialization.*;
 import net.fabricmc.fabric.api.permission.v1.PermissionPredicates;
 import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
-import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.suggestions.SuggestAvailableSounds;
+import net.minecraft.commands.suggestions.SuggestionContext;
 import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.commands.arguments.IdentifierArgument;
-import net.minecraft.commands.synchronization.SuggestionProviders;
+import net.minecraft.commands.suggestions.SuggestionProviders;
 import net.minecraft.core.Holder;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ClientboundSoundEntityPacket;
@@ -62,13 +63,15 @@ public class PlaySoundFromEntity {
 	private static final Decoder<SoundSource> DECODER = METACodecs.SOUND_CATEGORY_CODEC;
 
 	private static SoundSource getCategory(CommandContext<CommandSourceStack> ctx, String name) throws CommandSyntaxException {
-		var orientationKey = StringArgumentType.getString(ctx, name);
+		var orientationKey = StringArgument.getString(ctx, name);
 		return DECODER.parse(JavaOps.INSTANCE, orientationKey).result().orElseThrow(() -> INVALID_CATEGORY.create(orientationKey));
 	}
 
 	private static ArgumentBuilder<CommandSourceStack, ?> category(String name) {
-		return argument(name, StringArgumentType.word()).suggests((ctx, builder) -> SharedSuggestionProvider.suggest(
+		return argument(name, StringArgument.word()).suggests(SuggestionProviders.serverOnly(
+			(server, ctx, builder) -> SuggestionContext.suggest(
 				KEYS.keys(JavaOps.INSTANCE).map(Object::toString), builder)
+			)
 		);
 	}
 
@@ -79,7 +82,7 @@ public class PlaySoundFromEntity {
 		dispatcher.register(
 			literal("playsound-from-entity").requires(PermissionPredicates.require(METAcraftLib.getID("playsound-from-entity"), PermissionLevel.GAMEMASTERS)).then(
 				argument("sound", IdentifierArgument.id()).suggests(
-						SuggestionProviders.cast(SuggestionProviders.AVAILABLE_SOUNDS)
+					SuggestAvailableSounds.suggestAvailableSounds()
 				).executes(
 					ctx -> playSound(
 							ctx, IdentifierArgument.getId(ctx, "sound"),
@@ -111,23 +114,23 @@ public class PlaySoundFromEntity {
 										getCategory(ctx, "category")
 								)
 							).then(
-								argument("volume", FloatArgumentType.floatArg(0)).executes(
+								argument("volume", FloatArgument.floatArg(0)).executes(
 									ctx -> playSound(
 											ctx, IdentifierArgument.getId(ctx, "sound"),
 											EntityArgument.getPlayers(ctx, "targets"),
 											EntityArgument.getEntity(ctx, "source_entity"),
 											getCategory(ctx, "category"),
-											FloatArgumentType.getFloat(ctx, "volume")
+											FloatArgument.getFloat(ctx, "volume")
 									)
 								).then(
-									argument("pitch", FloatArgumentType.floatArg(0.5f, 2)).executes(
+									argument("pitch", FloatArgument.floatArg(0.5f, 2)).executes(
 										ctx -> playSound(
 												ctx, IdentifierArgument.getId(ctx, "sound"),
 												EntityArgument.getPlayers(ctx, "targets"),
 												EntityArgument.getEntity(ctx, "source_entity"),
 												getCategory(ctx, "category"),
-												FloatArgumentType.getFloat(ctx, "volume"),
-												FloatArgumentType.getFloat(ctx, "pitch")
+												FloatArgument.getFloat(ctx, "volume"),
+												FloatArgument.getFloat(ctx, "pitch")
 										)
 									)
 								)

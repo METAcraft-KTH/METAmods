@@ -1,7 +1,7 @@
 package se.metacraft.lib.commands;
 
 import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.arguments.BoolArgumentType;
+import net.minecraft.commands.arguments.BooleanArgument;
 import net.fabricmc.fabric.api.permission.v1.PermissionPredicates;
 import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
@@ -23,8 +23,8 @@ public class HardcoreSwitcherCommand {
 	) {
 		dispatcher.register(
 				Commands.literal("hardcore").requires(PermissionPredicates.require(METAcraftLib.getID("hardcore"), PermissionLevel.GAMEMASTERS)).then(
-						Commands.argument("state", BoolArgumentType.bool()).executes(context -> {
-							boolean hardcore = BoolArgumentType.getBool(context, "state");
+						Commands.argument("state", BooleanArgument.bool()).executes(context -> {
+							boolean hardcore = BooleanArgument.getBool(context, "state");
 							if (context.getSource().getServer().isHardcore() == hardcore) {
 								context.getSource().sendFailure(Component.literal("Hardcore mode is already " + (hardcore ? "enabled" : "disabled") + "!"));
 								return 0;
@@ -44,9 +44,9 @@ public class HardcoreSwitcherCommand {
 		);
 		dispatcher.register(
 				Commands.literal("fake-hardcore").requires(PermissionPredicates.require(METAcraftLib.getID("fake-hardcore"), PermissionLevel.GAMEMASTERS)).then(
-						Commands.argument("state", BoolArgumentType.bool()).then(
+						Commands.argument("state", BooleanArgument.bool()).then(
 								Commands.argument("player", EntityArgument.entities()).executes(context -> {
-									boolean hardcore = BoolArgumentType.getBool(context, "state");
+									boolean hardcore = BooleanArgument.getBool(context, "state");
 									Collection<ServerPlayer> players = EntityArgument.getPlayers(context, "player");
 									for (var player : players) {
 										HardcoreHelper.sendHardcoreState(player, hardcore);

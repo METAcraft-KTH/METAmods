@@ -1,8 +1,9 @@
 package se.metacraft.zones.compat.resource_pack;
 
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
-import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.suggestions.SuggestionContext;
 import net.minecraft.commands.arguments.UuidArgument;
+import net.minecraft.commands.suggestions.SuggestionProviders;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Registry;
 import net.minecraft.network.chat.Component;
@@ -48,7 +49,7 @@ public class ResourcePackDataType {
 						literal("add").then(
 							ZoneCommandUtils.zone("zone").then(
 								argument("pack", UuidArgument.uuid()).suggests(ResourcePackCommand.PACKS).executes(ctx -> {
-									var zone = ZoneCommandUtils.getZone(ctx, "zone");
+									var zone = ZoneCommandUtils.getZone(ctx.getSource().getServer(), ctx, "zone");
 									var pack = UuidArgument.getUuid(ctx, "pack");
 									if (zone.getOrCreate(ResourcePackDataType.RESOURCE_PACK).addPack(pack)) {
 										ctx.getSource().sendSuccess(
@@ -67,14 +68,16 @@ public class ResourcePackDataType {
 						literal("remove").then(
 							ZoneCommandUtils.zone("zone").then(
 								argument("pack", UuidArgument.uuid()).suggests(
-										(ctx, builder) -> SharedSuggestionProvider.suggest(
-												ZoneCommandUtils.getZone(ctx, "zone").get(ResourcePackDataType.RESOURCE_PACK).map(
-														data -> data.getPacks().stream().map(UUID::toString)
-												).orElse(Stream.empty()),
-												builder
+									SuggestionProviders.serverOnly(
+										(server, ctx, builder) -> SuggestionContext.suggest(
+											ZoneCommandUtils.getZone(server, ctx, "zone").get(ResourcePackDataType.RESOURCE_PACK).map(
+												data -> data.getPacks().stream().map(UUID::toString)
+											).orElse(Stream.empty()),
+											builder
 										)
+									)
 								).executes(ctx -> {
-									var zone = ZoneCommandUtils.getZone(ctx, "zone");
+									var zone = ZoneCommandUtils.getZone(ctx.getSource().getServer(), ctx, "zone");
 									var pack = UuidArgument.getUuid(ctx, "pack");
 									if (zone.getOrCreate(ResourcePackDataType.RESOURCE_PACK).removePack(pack)) {
 										ctx.getSource().sendSuccess(

@@ -345,7 +345,7 @@ public class DungeonData extends SavedData {
 					do {
 						pos = player.blockPosition().offset(
 								player.getRandom().nextInt(50) - 25,
-								Mth.clamp(
+								Math.clamp(
 										player.getRandom().nextInt(50) - 25,
 										world.getMinY() + 10,
 										world.getMinY() + world.getHeight() - 10

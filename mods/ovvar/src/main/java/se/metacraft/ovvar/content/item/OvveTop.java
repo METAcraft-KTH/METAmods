@@ -171,13 +171,13 @@ public final class OvveTop {
 				|| (pack && viewer != null && Combos.isBuilt(Combos.KeyedCombo.chest(chapter, material, whole), viewer)));
 		// dye only on the plain wrap: it draws the instant patches, never the pack combo, so don't queue a build for it.
 		int dye = all ? 0 : Looks.look(ovve, Piece.TOP, viewer, false).dye();
-		client.set(DataComponents.EQUIPPABLE, Equippable.builder(EquipmentSlot.CHEST)
-				.setEquipSound(base.equipSound())
-				.setAsset(all ? EquipmentJson.chestAsset(chapter, material, whole) : EquipmentJson.chestAsset(chapter, material))
-				.setDamageOnHurt(base.damageOnHurt())
-				.setSwappable(base.swappable())
-				.setDispensable(base.dispensable())
-				.build());
+		var builder = Equippable.builder(EquipmentSlot.CHEST)
+			.setAsset(all ? EquipmentJson.chestAsset(chapter, material, whole) : EquipmentJson.chestAsset(chapter, material))
+			.setDamageOnHurt(base.damageOnHurt())
+			.setSwappable(base.swappable())
+			.setDispensable(base.dispensable());
+		base.equipSound().ifPresent(builder::setEquipSound);
+		client.set(DataComponents.EQUIPPABLE, builder.build());
 		TooltipDisplay display = client.getOrDefault(DataComponents.TOOLTIP_DISPLAY, TooltipDisplay.DEFAULT);
 		if (dye != 0) {
 			client.set(DataComponents.DYED_COLOR, new DyedItemColor(dye));
@@ -215,13 +215,13 @@ public final class OvveTop {
 		if (base == null) return;
 		GameProfile profile = context == null ? null : context.get(PacketContext.GAME_PROFILE);
 		Looks.Look look = Looks.look(garment, piece, profile == null ? null : profile.id());
-		client.set(DataComponents.EQUIPPABLE, Equippable.builder(base.slot())
-				.setEquipSound(base.equipSound())
-				.setAsset(Looks.asset(chapter, piece, nercabbad, look.combo().key()))
-				.setDamageOnHurt(base.damageOnHurt())
-				.setSwappable(false)
-				.setDispensable(false)
-				.build());
+		var builder = Equippable.builder(base.slot())
+			.setAsset(Looks.asset(chapter, piece, nercabbad, look.combo().key()))
+			.setDamageOnHurt(base.damageOnHurt())
+			.setSwappable(false)
+			.setDispensable(false);
+		base.equipSound().ifPresent(builder::setEquipSound);
+		client.set(DataComponents.EQUIPPABLE, builder.build());
 		TooltipDisplay display = client.getOrDefault(DataComponents.TOOLTIP_DISPLAY, TooltipDisplay.DEFAULT);
 		if (look.dye() != 0) {
 			client.set(DataComponents.DYED_COLOR, new DyedItemColor(look.dye()));

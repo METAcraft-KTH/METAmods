@@ -3,7 +3,6 @@ package se.metacraft.ovvar.sewing;
 import se.metacraft.ovvar.OvvarConfig;
 import se.metacraft.ovvar.content.Patches;
 import se.metacraft.ovvar.content.Spot;
-import net.minecraft.util.Mth;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -52,7 +51,7 @@ public record Seam(Patches.Patch patch, int stitches) {
 	 */
 	public static int stitchesFor(Patches.Patch patch, int base) {
 		double cell = 4.0 * Spot.ART_PX;
-		return Mth.clamp((int) Math.round(base * Outline.of(patch.id()).length() / cell), OvvarConfig.MIN_STITCHES, OvvarConfig.MAX_STITCHES);
+		return Math.clamp((int) Math.round(base * Outline.of(patch.id()).length() / cell), OvvarConfig.MIN_STITCHES, OvvarConfig.MAX_STITCHES);
 	}
 
 	/** Picture px per art px: whole, the largest that fits {@link #PATCH_FIT}. */
@@ -113,7 +112,7 @@ public record Seam(Patches.Patch patch, int stitches) {
 			From from = Math.abs(p.nx()) >= Math.abs(p.ny()) ? (p.nx() < 0 ? From.LEFT : From.RIGHT) : (p.ny() < 0 ? From.ABOVE : From.BELOW);
 			// Marks stay on the picture, and off its last two rows, where a mark's glyph would need a negative ascent.
 			int margin = SewingFont.MARK / 2;
-			holes.add(new Hole(Mth.clamp(x, margin, PICTURE_WIDTH - 1 - margin), Mth.clamp(y, margin, PICTURE_HEIGHT - 2 - margin), outside, from, along));
+			holes.add(new Hole(Math.clamp(x, margin, PICTURE_WIDTH - 1 - margin), Math.clamp(y, margin, PICTURE_HEIGHT - 2 - margin), outside, from, along));
 		}
 		return holes;
 	}

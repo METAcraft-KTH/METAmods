@@ -4,6 +4,7 @@ import net.fabricmc.fabric.api.datagen.v1.DataGeneratorEntrypoint;
 import net.fabricmc.fabric.api.datagen.v1.FabricDataGenerator;
 import net.fabricmc.fabric.api.datagen.v1.FabricPackOutput;
 import net.fabricmc.fabric.api.datagen.v1.provider.FabricBlockLootSubProvider;
+import net.fabricmc.fabric.api.datagen.v1.provider.FabricDynamicRegistryProvider;
 import net.fabricmc.fabric.api.datagen.v1.provider.FabricRecipeProvider;
 import net.fabricmc.fabric.api.datagen.v1.provider.FabricTagsProvider;
 import net.minecraft.advancements.Advancement;
@@ -16,6 +17,7 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Recipe;
+import se.metacraft.qol.dispenser_horn.DispenserHorn;
 import se.metacraft.qol.silence_mobs.SilenceMobs;
 import se.metacraft.qol.void_anchor.VoidAnchorBlocks;
 import se.metacraft.qol.void_anchor.VoidAnchorItems;
@@ -39,6 +41,24 @@ public class QolDatagen implements DataGeneratorEntrypoint {
 		pack.addProvider(Recipes::new);
 		pack.addProvider(LootTableProvider::new);
 		pack.addProvider(BlockTagsProvider::new);
+		pack.addProvider(OtherObjectsProvider::new);
+	}
+
+	public static class OtherObjectsProvider extends FabricDynamicRegistryProvider {
+
+		public OtherObjectsProvider(FabricPackOutput output, CompletableFuture<HolderLookup.Provider> registriesFuture) {
+			super(output, registriesFuture);
+		}
+
+		@Override
+		protected void configure(HolderLookup.@NonNull Provider registries, @NonNull Entries entries) {
+			DispenserHorn.datagen(entries);
+		}
+
+		@Override
+		public @NonNull String getName() {
+			return "QOL";
+		}
 	}
 
 	public static class BlockTagsProvider extends FabricTagsProvider.BlockTagsProvider {

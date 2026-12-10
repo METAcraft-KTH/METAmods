@@ -1,9 +1,9 @@
 package se.metacraft.lib.commands;
 
 import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.arguments.BoolArgumentType;
-import com.mojang.brigadier.arguments.IntegerArgumentType;
-import com.mojang.brigadier.arguments.StringArgumentType;
+import net.minecraft.commands.arguments.BooleanArgument;
+import net.minecraft.commands.arguments.IntegerArgument;
+import net.minecraft.commands.arguments.StringArgument;
 import com.mojang.brigadier.builder.ArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
@@ -12,9 +12,10 @@ import com.mojang.brigadier.suggestion.SuggestionProvider;
 import net.fabricmc.fabric.api.permission.v1.PermissionPredicates;
 import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
-import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.suggestions.SuggestionContext;
 import net.minecraft.commands.arguments.IdentifierArgument;
 import net.minecraft.commands.arguments.coordinates.ColumnPosArgument;
+import net.minecraft.commands.suggestions.SuggestionProviders;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponents;
@@ -39,13 +40,15 @@ public class ExplorerMapCommand {
 			o -> Component.literal( o + " is not a valid map decoration type!")
 	);
 
-	private static final SuggestionProvider<CommandSourceStack> MAP_DECORATION_TYPES = (ctx, builder) -> {
-		return SharedSuggestionProvider.suggest(
+	private static final SuggestionProvider<CommandSourceStack> MAP_DECORATION_TYPES = SuggestionProviders.serverOnly(
+		(server, ctx, builder) -> {
+			return SuggestionContext.suggest(
 				BuiltInRegistries.MAP_DECORATION_TYPE.keySet().stream().map(
-						id -> id.getNamespace().equals("minecraft") ? id.getPath() : id.toString()
+					id -> id.getNamespace().equals("minecraft") ? id.getPath() : id.toString()
 				), builder
-		);
-	};
+			);
+		}
+	);
 
 	public static void register(
 			CommandDispatcher<CommandSourceStack> dispatcher,
@@ -62,52 +65,52 @@ public class ExplorerMapCommand {
 													true, "+"
 											);
 										}).then(
-												argument("scale", IntegerArgumentType.integer(0, 4)).executes(ctx -> {
+												argument("scale", IntegerArgument.integer(0, 4)).executes(ctx -> {
 													return createMap(
 															ctx, ColumnPosArgument.getColumnPos(ctx, "target"),
 															getMapDecorationType(ctx, "decoration"),
-															(byte) IntegerArgumentType.getInteger(ctx, "scale"),
+															(byte) IntegerArgument.getInteger(ctx, "scale"),
 															true, true, true, "+"
 													);
 												}).then(
-														argument("draw-biomes", BoolArgumentType.bool()).executes(ctx -> {
+														argument("draw-biomes", BooleanArgument.bool()).executes(ctx -> {
 															return createMap(
 																	ctx, ColumnPosArgument.getColumnPos(ctx, "target"),
 																	getMapDecorationType(ctx, "decoration"),
-																	(byte) IntegerArgumentType.getInteger(ctx, "scale"),
-																	BoolArgumentType.getBool(ctx, "draw-biomes"),
+																	(byte) IntegerArgument.getInteger(ctx, "scale"),
+																	BooleanArgument.getBool(ctx, "draw-biomes"),
 																	true, true, "+"
 															);
 														}).then(
-																argument("show-icons", BoolArgumentType.bool()).executes(ctx -> {
+																argument("show-icons", BooleanArgument.bool()).executes(ctx -> {
 																	return createMap(
 																			ctx, ColumnPosArgument.getColumnPos(ctx, "target"),
 																			getMapDecorationType(ctx, "decoration"),
-																			(byte) IntegerArgumentType.getInteger(ctx, "scale"),
-																			BoolArgumentType.getBool(ctx, "draw-biomes"),
-																			BoolArgumentType.getBool(ctx, "show-icons"),
+																			(byte) IntegerArgument.getInteger(ctx, "scale"),
+																			BooleanArgument.getBool(ctx, "draw-biomes"),
+																			BooleanArgument.getBool(ctx, "show-icons"),
 																			true, "+"
 																	);
 																}).then(
-																		argument("unlimited-tracking", BoolArgumentType.bool()).executes(ctx -> {
+																		argument("unlimited-tracking", BooleanArgument.bool()).executes(ctx -> {
 																			return createMap(
 																					ctx, ColumnPosArgument.getColumnPos(ctx, "target"),
 																					getMapDecorationType(ctx, "decoration"),
-																					(byte) IntegerArgumentType.getInteger(ctx, "scale"),
-																					BoolArgumentType.getBool(ctx, "draw-biomes"),
-																					BoolArgumentType.getBool(ctx, "show-icons"),
-																					BoolArgumentType.getBool(ctx, "unlimited-tracking"), "+"
+																					(byte) IntegerArgument.getInteger(ctx, "scale"),
+																					BooleanArgument.getBool(ctx, "draw-biomes"),
+																					BooleanArgument.getBool(ctx, "show-icons"),
+																					BooleanArgument.getBool(ctx, "unlimited-tracking"), "+"
 																			);
 																		}).then(
-																				argument("id", StringArgumentType.string()).executes(ctx -> {
+																				argument("id", StringArgument.string()).executes(ctx -> {
 																					return createMap(
 																							ctx, ColumnPosArgument.getColumnPos(ctx, "target"),
 																							getMapDecorationType(ctx, "decoration"),
-																							(byte) IntegerArgumentType.getInteger(ctx, "scale"),
-																							BoolArgumentType.getBool(ctx, "draw-biomes"),
-																							BoolArgumentType.getBool(ctx, "show-icons"),
-																							BoolArgumentType.getBool(ctx, "unlimited-tracking"),
-																							StringArgumentType.getString(ctx, "id")
+																							(byte) IntegerArgument.getInteger(ctx, "scale"),
+																							BooleanArgument.getBool(ctx, "draw-biomes"),
+																							BooleanArgument.getBool(ctx, "show-icons"),
+																							BooleanArgument.getBool(ctx, "unlimited-tracking"),
+																							StringArgument.getString(ctx, "id")
 																					);
 																				})
 																		)

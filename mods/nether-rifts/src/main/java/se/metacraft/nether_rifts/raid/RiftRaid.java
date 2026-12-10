@@ -95,7 +95,7 @@ public final class RiftRaid {
 		if (level.getGameTime() % 20 == 0) {
 			tether(level, rift, alive, config.ranges().tether());
 		}
-		bar.setProgress(rift.waveSize == 0 ? 0f : Mth.clamp(alive.size() / (float) rift.waveSize, 0f, 1f));
+		bar.setProgress(rift.waveSize == 0 ? 0f : Math.clamp(alive.size() / (float) rift.waveSize, 0f, 1f));
 		advanceIfCleared(level, rift, data, alive, () -> surroundingsLoaded(level, rift, config.ranges().tether()));
 	}
 

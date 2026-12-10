@@ -1,7 +1,9 @@
 package se.metacraft.moderation.mixin;
 
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
-import net.minecraft.commands.arguments.EntityArgument;
+import com.mojang.brigadier.arguments.ArgumentType;
+import net.minecraft.commands.arguments.SerializableArgument;
+import net.minecraft.commands.arguments.selector.EntitySelector;
 import net.minecraft.server.commands.*;
 import se.metacraft.lib.commands.PlaySoundFromEntity;
 import se.metacraft.moderation.EntitySelectorExtension;
@@ -15,11 +17,15 @@ public class AlwaysTargetModeratorCommandMixins {
 			method = "register",
 			at = @At(
 					value = "INVOKE",
-					target = "Lnet/minecraft/commands/arguments/EntityArgument;players()Lnet/minecraft/commands/arguments/EntityArgument;"
+					target = "Lnet/minecraft/commands/arguments/EntityArgument;players()Lcom/mojang/brigadier/arguments/ArgumentType;"
 			)
 	)
-	private static EntityArgument includeModerators(EntityArgument original) {
-		((EntitySelectorExtension) original).metacraft$setAlwaysIncludeModerators(true);
+	private static ArgumentType<EntitySelector> includeModerators(ArgumentType<EntitySelector> original) {
+		if (original instanceof SerializableArgument.ContextfulBrigadierWrapper<EntitySelector>(
+			SerializableArgument<EntitySelector> argument
+		)) {
+			((EntitySelectorExtension) argument).metacraft$setAlwaysIncludeModerators(true);
+		}
 		return original;
 	}
 

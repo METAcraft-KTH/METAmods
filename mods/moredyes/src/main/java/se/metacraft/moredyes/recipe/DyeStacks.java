@@ -1,5 +1,7 @@
 package se.metacraft.moredyes.recipe;
 
+import net.minecraft.util.CommonColors;
+import net.minecraft.world.item.component.FireworkExplosion;
 import se.metacraft.moredyes.color.ModColor;
 import se.metacraft.moredyes.content.item.ModDyeItem;
 import net.minecraft.core.component.DataComponents;
@@ -42,14 +44,14 @@ public final class DyeStacks {
 	public static int armorRgb(ItemStack stack) {
 		if (stack.getItem() instanceof ModDyeItem dye) return dye.color().rgb();
 		DyeColor color = stack.getOrDefault(DataComponents.DYE, DyeColor.WHITE);
-		return color.getTextureDiffuseColor() & 0xFFFFFF;
+		return CommonColors.TEXTURE_TINT_COLORS.pick(color) & 0xFFFFFF;
 	}
 
 	/** The RGB vanilla uses for firework explosions. */
 	public static int fireworkRgb(ItemStack stack) {
 		if (stack.getItem() instanceof ModDyeItem dye) return dye.color().rgb();
 		DyeColor color = stack.getOrDefault(DataComponents.DYE, DyeColor.WHITE);
-		return color.getFireworkColor() & 0xFFFFFF;
+		return FireworkExplosion.defaultFireworkTint(color) & 0xFFFFFF;
 	}
 
 	/**

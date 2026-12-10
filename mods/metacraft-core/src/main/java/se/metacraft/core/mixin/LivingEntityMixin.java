@@ -29,9 +29,6 @@ public abstract class LivingEntityMixin extends Entity {
 		if (effect.getEffect() == METAcraftEffects.FIRE && this.fireImmune()) {
 			cir.setReturnValue(false);
 		}
-		if (effect.getEffect() == METAcraftEffects.FREEZE && this.is(EntityTypeTags.FREEZE_IMMUNE_ENTITY_TYPES)) {
-			cir.setReturnValue(false);
-		}
 	}
 
 	@Inject(method = "handleFallFlyingCollisions", at = @At("HEAD"), cancellable = true)

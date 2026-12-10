@@ -1,6 +1,8 @@
 package se.metacraft.plots;
 
 import com.mojang.brigadier.arguments.StringArgumentType;
+import net.fabricmc.fabric.api.permission.v1.PermissionContextOwner;
+import net.minecraft.commands.arguments.StringArgument;
 import com.mojang.brigadier.builder.RequiredArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
@@ -9,11 +11,14 @@ import com.mojang.brigadier.suggestion.SuggestionProvider;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.permission.v1.PermissionPredicates;
 import net.minecraft.commands.CommandSourceStack;
-import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.suggestions.SuggestionContext;
 import net.minecraft.commands.arguments.GameProfileArgument;
+import net.minecraft.commands.suggestions.SuggestionProviders;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.permissions.PermissionLevel;
 import net.minecraft.server.players.NameAndId;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import se.metacraft.lib.METAcraftLib;
 import se.metacraft.plots.gui.ProtectorateMenu;
@@ -38,26 +43,29 @@ public class Commands {
 
 	private static final String PROTECTORATE = "protectorate";
 
-	public static final SuggestionProvider<CommandSourceStack> PLOT_NAME_SUGGESTIONS = (ctx, suggestionsBuilder) -> {
-		return SharedSuggestionProvider.suggest(
-				ZoneManager.getInstance(ctx.getSource().getServer()).getZones().getZones().stream().filter(
-						zone -> zone.get(PlotDataTypes.PLOT).isPresent()
+	public static final SuggestionProvider<CommandSourceStack> PLOT_NAME_SUGGESTIONS = SuggestionProviders.serverOnly(
+		(server, ctx, suggestionsBuilder) -> {
+			return SuggestionContext.suggest(
+				ZoneManager.getInstance(server).getZones().getZones().stream().filter(
+					zone -> zone.get(PlotDataTypes.PLOT).isPresent()
 				).map(RealZone::getName),
 				suggestionsBuilder
-		);
-	};
+			);
+		}
+	);
 
-	private static boolean canModifyOtherProtectorates(CommandSourceStack source) {
+	private static boolean canModifyOtherProtectorates(PermissionContextOwner source) {
 		return source.checkPermission(METAcraftLib.getID("zone.protectorates.modify_members"), PermissionLevel.GAMEMASTERS);
 	}
 
-	public static final SuggestionProvider<CommandSourceStack> PROTECTORATE_NAME_SUGGESTIONS_ANY = (ctx, suggestionsBuilder) ->
-		SharedSuggestionProvider.suggest(
-				ZoneManager.getInstance(ctx.getSource().getServer()).getZones().getZones().stream().filter(
-						zone -> zone.get(PlotDataTypes.PLAYER_PROTECTORATE).isPresent()
-				).map(RealZone::getName),
-				suggestionsBuilder
-		);
+	public static final SuggestionProvider<CommandSourceStack> PROTECTORATE_NAME_SUGGESTIONS_ANY = SuggestionProviders.serverOnly(
+		(server, ctx, suggestionsBuilder) -> SuggestionContext.suggest(
+			ZoneManager.getInstance(server).getZones().getZones().stream().filter(
+				zone -> zone.get(PlotDataTypes.PLAYER_PROTECTORATE).isPresent()
+			).map(RealZone::getName),
+			suggestionsBuilder
+		)
+	);
 	public static final SuggestionProvider<CommandSourceStack> PROTECTORATE_NAME_SUGGESTIONS_MEMBER = getProvider(PlayerOwnedProtectorate::isAllowed);
 	public static final SuggestionProvider<CommandSourceStack> PROTECTORATE_NAME_SUGGESTIONS_ADMIN = getProvider(PlayerOwnedProtectorate::canModifyMembers);
 	public static final SuggestionProvider<CommandSourceStack> PROTECTORATE_NAME_SUGGESTIONS_OWNER = getProvider(PlayerOwnedProtectorate::isOwner);
@@ -65,27 +73,32 @@ public class Commands {
 	public static SuggestionProvider<CommandSourceStack> getProvider(
 			BiPredicate<PlayerOwnedProtectorate, Player> hasPermission
 	) {
-		return (ctx, suggestionsBuilder) -> {
-			boolean allowAll = canModifyOtherProtectorates(ctx.getSource());
-			Player player = allowAll ? null : ctx.getSource().getPlayerOrException();
-			return SharedSuggestionProvider.suggest(
-					ZoneManager.getInstance(ctx.getSource().getServer()).getZones().getZones().stream().filter(
-							zone -> zone.get(PlotDataTypes.PLAYER_PROTECTORATE).map(
-									protectorate -> allowAll || hasPermission.test(protectorate, player)
-							).orElse(false)
+		return SuggestionProviders.serverOnly(
+			(server, ctx, suggestionsBuilder) -> {
+				boolean allowAll = canModifyOtherProtectorates(ctx.getSource());
+				Entity entity = allowAll ? null : ctx.getSource().entity();
+				Player player = entity instanceof Player p ? p : null;
+				return SuggestionContext.suggest(
+					ZoneManager.getInstance(server).getZones().getZones().stream().filter(
+						zone -> zone.get(PlotDataTypes.PLAYER_PROTECTORATE).map(
+							protectorate -> player == null || hasPermission.test(protectorate, player)
+						).orElse(false)
 					).map(RealZone::getName),
 					suggestionsBuilder
-			);
-		};
+				);
+			}
+		);
 	}
 
 	public static SuggestionProvider<CommandSourceStack> getFriendlyKeyNamesSuggestions(String plotArgument) {
-		return (ctx, suggestionsBuilder) -> {
-			return SharedSuggestionProvider.suggest(
-					getPlot(ctx, plotArgument).getSecondaryKeyNames().stream().map(StringArgumentType::escapeIfRequired),
+		return SuggestionProviders.serverOnly(
+			(server, ctx, suggestionsBuilder) -> {
+				return SuggestionContext.suggest(
+					getPlot(server, ctx, plotArgument).getSecondaryKeyNames().stream().map(StringArgumentType::escapeIfRequired),
 					suggestionsBuilder
-			);
-		};
+				);
+			}
+		);
 	}
 
 	private static final DynamicCommandExceptionType NOT_A_PLOT = new DynamicCommandExceptionType(
@@ -153,38 +166,42 @@ public class Commands {
 			String protectorateArg,
 			BiPredicateThrowing<PlayerOwnedProtectorate, Player> alreadyPresentCheck
 	) {
-		return (ctx, builder) -> {
-			var protectorate = getProtectorateUnsafe(ctx, protectorateArg);
-			return SharedSuggestionProvider.suggest(
-					ctx.getSource().getServer().getPlayerList().getPlayers().stream().filter(
-							player -> {
-								try {
-									return !alreadyPresentCheck.test(protectorate, player);
-								} catch (CommandSyntaxException ignored) {
-									return false;
-								}
+		return SuggestionProviders.serverOnly(
+			(server, ctx, builder) -> {
+				var protectorate = getProtectorateUnsafe(server, ctx, protectorateArg);
+				return SuggestionContext.suggest(
+					server.getPlayerList().getPlayers().stream().filter(
+						player -> {
+							try {
+								return !alreadyPresentCheck.test(protectorate, player);
+							} catch (CommandSyntaxException ignored) {
+								return false;
 							}
+						}
 					).map(player -> player.getGameProfile().name()),
 					builder
-			);
-		};
+				);
+			}
+		);
 	}
 
 	private static SuggestionProvider<CommandSourceStack> getExistingPlayerSuggestions(
 			String protectorateArg,
-			BiFunctionThrowing<CommandContext<CommandSourceStack>, PlayerOwnedProtectorate, Stream<UUID>> existingPlayers
+			BiFunctionThrowing<CommandContext<? extends SuggestionContext>, PlayerOwnedProtectorate, Stream<UUID>> existingPlayers
 	) {
-		return (ctx, builder) -> {
-			var protectorate = getProtectorateUnsafe(ctx, protectorateArg);
-			return SharedSuggestionProvider.suggest(
+		return SuggestionProviders.serverOnly(
+			(server, ctx, builder) -> {
+				var protectorate = getProtectorateUnsafe(server, ctx, protectorateArg);
+				return SuggestionContext.suggest(
 					existingPlayers.apply(ctx, protectorate).filter(
-							player -> ctx.getSource().getServer().services().nameToIdCache().get(player).isPresent()
+						player -> server.services().nameToIdCache().get(player).isPresent()
 					).map(
-							player -> ctx.getSource().getServer().services().nameToIdCache().get(player).get().name()
+						player -> server.services().nameToIdCache().get(player).get().name()
 					),
 					builder
-			);
-		};
+				);
+			}
+		);
 	}
 
 	public static void registerCommands() {
@@ -211,7 +228,7 @@ public class Commands {
 							PermissionPredicates.require(METAcraftLib.getID("zone.protectorates.create"), PermissionLevel.GAMEMASTERS)
 						).then(
 							ZoneCommandUtils.zone("zone").executes(ctx -> {
-								Zone zone = ZoneCommandUtils.getZone(ctx, "zone");
+								Zone zone = ZoneCommandUtils.getZone(ctx.getSource().getServer(), ctx, "zone");
 								zone.getOrCreate(PlotDataTypes.PLAYER_PROTECTORATE);
 								ctx.getSource().sendSuccess(() -> Component.literal(
 										zone.getName() + " is now a protectorate"
@@ -226,7 +243,7 @@ public class Commands {
 							literal("yes-im-sure").then(
 								literal("yes-im-really-sure").then(
 									protectorateAny(PROTECTORATE).executes(ctx -> {
-										RealZone zone = ZoneCommandUtils.getZone(ctx, PROTECTORATE);
+										RealZone zone = ZoneCommandUtils.getZone(ctx.getSource().getServer(), ctx, PROTECTORATE);
 										zone.removeZoneData(PlotDataTypes.PLAYER_PROTECTORATE);
 										ctx.getSource().sendSuccess(() -> Component.literal(
 												zone.getName() + " is no longer a protectorate"
@@ -357,11 +374,11 @@ public class Commands {
 										getExistingPlayerSuggestions(PROTECTORATE, (ctx, protectorate) -> {
 											if (
 													canModifyOtherProtectorates(ctx.getSource()) ||
-													protectorate.isOwner(ctx.getSource().getPlayerOrException())
+													protectorate.isOwner(ctx.getSource())
 											) {
 												return protectorate.getEveryone();
 											}
-											if (protectorate.isAdmin(ctx.getSource().getPlayerOrException())) {
+											if (protectorate.isAdmin(ctx.getSource())) {
 												return protectorate.getMembers().stream();
 											}
 											return Stream.empty();
@@ -421,7 +438,7 @@ public class Commands {
 									getExistingPlayerSuggestions(PROTECTORATE, (ctx, protectorate) -> {
 										if (
 											canModifyOtherProtectorates(ctx.getSource()) ||
-											protectorate.isOwner(ctx.getSource().getPlayerOrException())
+											protectorate.isOwner(ctx.getSource())
 										) {
 											return protectorate.getNonOwners();
 										}
@@ -452,7 +469,7 @@ public class Commands {
 									getExistingPlayerSuggestions(PROTECTORATE, (ctx, protectorate) -> {
 										if (
 												canModifyOtherProtectorates(ctx.getSource()) ||
-												protectorate.isOwner(ctx.getSource().getPlayerOrException())
+												protectorate.isOwner(ctx.getSource())
 										) {
 											return protectorate.getOwnersAndAdmins();
 										}
@@ -506,7 +523,7 @@ public class Commands {
 						).then(
 							literal("members").then(
 								protectorateAny(PROTECTORATE).executes(ctx -> {
-									var protectorate = getProtectorateUnsafe(ctx,PROTECTORATE);
+									var protectorate = getProtectorateUnsafe(ctx.getSource().getServer(), ctx,PROTECTORATE);
 									ctx.getSource().sendSuccess(
 											() -> Component.literal(
 												"Members:\n" + getNames(
@@ -526,7 +543,7 @@ public class Commands {
 					).then(
 						literal("make-plot").then(
 							ZoneCommandUtils.zone("zone").executes(ctx -> {
-								var zone = ZoneCommandUtils.getZone(ctx, "zone");
+								var zone = ZoneCommandUtils.getZone(ctx.getSource().getServer(), ctx, "zone");
 								zone.getOrCreate(PlotDataTypes.PLOT);
 								ctx.getSource().sendSuccess(
 										() -> Component.literal("Zone " + zone.getName() + " is now a plot!"),
@@ -540,7 +557,7 @@ public class Commands {
 							plot("plot").then(
 								literal("yes-im-sure").then(
 									literal("yes-im-really-sure").executes(ctx -> {
-										var zone = ZoneCommandUtils.getZone(ctx, "plot");
+										var zone = ZoneCommandUtils.getZone(ctx.getSource().getServer(), ctx, "plot");
 										zone.removeZoneData(PlotDataTypes.PLOT);
 										ctx.getSource().sendSuccess(
 												() -> Component.literal("Zone " + zone.getName() + " is no longer a plot!"),
@@ -554,7 +571,7 @@ public class Commands {
 					).then(
 						literal("create-master-key").then(
 								plot("plot").executes(ctx -> {
-									var data = getPlot(ctx, "plot");
+									var data = getPlot(ctx.getSource().getServer(), ctx, "plot");
 									ctx.getSource().getPlayerOrException().getInventory().add(
 											PlotKey.createMasterKey(data)
 									);
@@ -568,9 +585,9 @@ public class Commands {
 					).then(
 						literal("create-secondary-key").then(
 							plot("plot").then(
-								argument("friendly-name", StringArgumentType.string()).executes(ctx -> {
-									var data = getPlot(ctx, "plot");
-									var friendlyName = StringArgumentType.getString(ctx, "friendly-name");
+								argument("friendly-name", StringArgument.string()).executes(ctx -> {
+									var data = getPlot(ctx.getSource().getServer(), ctx, "plot");
+									var friendlyName = StringArgument.getString(ctx, "friendly-name");
 									ctx.getSource().getPlayerOrException().getInventory().add(
 											PlotKey.createKey(friendlyName, data).orElseThrow(
 													() -> FRIENDLY_NAME_TAKE.create(friendlyName)
@@ -583,7 +600,7 @@ public class Commands {
 									return 1;
 								})
 							).executes(ctx -> {
-								var data = getPlot(ctx, "plot");
+								var data = getPlot(ctx.getSource().getServer(), ctx, "plot");
 								ctx.getSource().getPlayerOrException().getInventory().add(
 										PlotKey.createKey(data)
 								);
@@ -597,11 +614,11 @@ public class Commands {
 					).then(
 						literal("revoke-secondary-key").then(
 							plot("plot").then(
-								argument("friendly-name", StringArgumentType.string()).suggests(
+								argument("friendly-name", StringArgument.string()).suggests(
 										getFriendlyKeyNamesSuggestions("plot")
 								).executes(ctx -> {
-									var data = getPlot(ctx, "plot");
-									var friendlyName = StringArgumentType.getString(ctx, "friendly-name");
+									var data = getPlot(ctx.getSource().getServer(), ctx, "plot");
+									var friendlyName = StringArgument.getString(ctx, "friendly-name");
 									if (data.revokeSecondarySecret(friendlyName)) {
 										ctx.getSource().sendSuccess(
 												() -> Component.literal("Revoked key " + friendlyName + " from plot " + data.getZone().getName()),
@@ -619,7 +636,7 @@ public class Commands {
 						literal("revoke-all-secondary-keys").then(
 							plot("plot").then(
 								literal("yes-im-sure").executes(ctx -> {
-									var data = getPlot(ctx, "plot");
+									var data = getPlot(ctx.getSource().getServer(), ctx, "plot");
 									data.revokeAllSecondarySecrets();
 									ctx.getSource().sendSuccess(
 											() -> Component.literal("Revoked all secondary keys from plot " + data.getZone().getName()),
@@ -633,7 +650,7 @@ public class Commands {
 						literal("revoke-master-key").then(
 							plot("plot").then(
 								literal("yes-im-sure").executes(ctx -> {
-									var data = getPlot(ctx,"plot");
+									var data = getPlot(ctx.getSource().getServer(), ctx,"plot");
 									data.regeneratePlotSecret();
 									ctx.getSource().sendSuccess(
 											() -> Component.literal("Revoked master key from plot " + data.getZone().getName()),
@@ -650,38 +667,38 @@ public class Commands {
 
 
 	public static RequiredArgumentBuilder<CommandSourceStack, ?> plot(String arg) {
-		return net.minecraft.commands.Commands.argument(arg, StringArgumentType.string()).suggests(PLOT_NAME_SUGGESTIONS);
+		return net.minecraft.commands.Commands.argument(arg, StringArgument.string()).suggests(PLOT_NAME_SUGGESTIONS);
 	}
 
 	public static RequiredArgumentBuilder<CommandSourceStack, ?> protectorateAny(String arg) {
-		return net.minecraft.commands.Commands.argument(arg, StringArgumentType.string()).suggests(PROTECTORATE_NAME_SUGGESTIONS_ANY);
+		return net.minecraft.commands.Commands.argument(arg, StringArgument.string()).suggests(PROTECTORATE_NAME_SUGGESTIONS_ANY);
 	}
 	public static RequiredArgumentBuilder<CommandSourceStack, ?> protectorateIfMember(String arg) {
-		return net.minecraft.commands.Commands.argument(arg, StringArgumentType.string()).suggests(PROTECTORATE_NAME_SUGGESTIONS_MEMBER);
+		return net.minecraft.commands.Commands.argument(arg, StringArgument.string()).suggests(PROTECTORATE_NAME_SUGGESTIONS_MEMBER);
 	}
 	public static RequiredArgumentBuilder<CommandSourceStack, ?> protectorateIfAdmin(String arg) {
-		return net.minecraft.commands.Commands.argument(arg, StringArgumentType.string()).suggests(PROTECTORATE_NAME_SUGGESTIONS_ADMIN);
+		return net.minecraft.commands.Commands.argument(arg, StringArgument.string()).suggests(PROTECTORATE_NAME_SUGGESTIONS_ADMIN);
 	}
 	public static RequiredArgumentBuilder<CommandSourceStack, ?> protectorateIfOwner(String arg) {
-		return net.minecraft.commands.Commands.argument(arg, StringArgumentType.string()).suggests(PROTECTORATE_NAME_SUGGESTIONS_OWNER);
+		return net.minecraft.commands.Commands.argument(arg, StringArgument.string()).suggests(PROTECTORATE_NAME_SUGGESTIONS_OWNER);
 	}
 
-	public static PlotData getPlot(CommandContext<CommandSourceStack> ctx, String arg) throws CommandSyntaxException {
-		var zone = ZoneCommandUtils.getZone(ctx, arg);
+	public static PlotData getPlot(MinecraftServer server, CommandContext<?> ctx, String arg) throws CommandSyntaxException {
+		var zone = ZoneCommandUtils.getZone(server, ctx, arg);
 		return zone.get(PlotDataTypes.PLOT).orElseThrow(
 				() -> NOT_A_PLOT.create(zone.getName())
 		);
 	}
 
-	public static PlayerOwnedProtectorate getProtectorateUnsafe(CommandContext<CommandSourceStack> ctx, String arg) throws CommandSyntaxException {
-		var zone = ZoneCommandUtils.getZone(ctx, arg);
+	public static PlayerOwnedProtectorate getProtectorateUnsafe(MinecraftServer server, CommandContext<?> ctx, String arg) throws CommandSyntaxException {
+		var zone = ZoneCommandUtils.getZone(server, ctx, arg);
 		return zone.get(PlotDataTypes.PLAYER_PROTECTORATE).orElseThrow(
 				() -> NOT_A_PROTECTORATE.create(zone.getName())
 		);
 	}
 
 	public static PlayerOwnedProtectorate getProtectorateFromMember(CommandContext<CommandSourceStack> ctx, String arg) throws CommandSyntaxException {
-		var protectorate = getProtectorateUnsafe(ctx, arg);
+		var protectorate = getProtectorateUnsafe(ctx.getSource().getServer(), ctx, arg);
 		if (canModifyOtherProtectorates(ctx.getSource()) || protectorate.isAllowed(ctx.getSource().getPlayerOrException())) {
 			return protectorate;
 		} else {
@@ -690,7 +707,7 @@ public class Commands {
 	}
 
 	public static PlayerOwnedProtectorate getProtectorateFromAdmin(CommandContext<CommandSourceStack> ctx, String arg) throws CommandSyntaxException {
-		var protectorate = getProtectorateUnsafe(ctx, arg);
+		var protectorate = getProtectorateUnsafe(ctx.getSource().getServer(), ctx, arg);
 		if (canModifyOtherProtectorates(ctx.getSource()) || protectorate.canModifyMembers(ctx.getSource().getPlayerOrException())) {
 			return protectorate;
 		} else {
@@ -699,7 +716,7 @@ public class Commands {
 	}
 
 	public static PlayerOwnedProtectorate getProtectorateFromOwner(CommandContext<CommandSourceStack> ctx, String arg) throws CommandSyntaxException {
-		var protectorate = getProtectorateUnsafe(ctx, arg);
+		var protectorate = getProtectorateUnsafe(ctx.getSource().getServer(), ctx, arg);
 		if (canModifyOtherProtectorates(ctx.getSource()) || protectorate.isOwner(ctx.getSource().getPlayerOrException())) {
 			return protectorate;
 		} else {

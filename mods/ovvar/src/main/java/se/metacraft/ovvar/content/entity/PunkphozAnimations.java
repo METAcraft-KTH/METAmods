@@ -1,7 +1,6 @@
 package se.metacraft.ovvar.content.entity;
 
 import de.tomalbrc.bil.api.Animator;
-import net.minecraft.util.Mth;
 
 /**
  * Plays vanilla {@code VillagerModel.setupAnim} on Punkphöz's model from the server. BIL bakes each animation into whole-model
@@ -37,7 +36,7 @@ public final class PunkphozAnimations {
 
 	/** The {@value #WALK} frame for a walk speed and position: the nearest speed band, then the nearest stride phase in it. */
 	public static int walkFrame(float speed, float position) {
-		int band = Mth.clamp(Math.round(speed * SPEED_BANDS), 1, SPEED_BANDS) - 1;
+		int band = Math.clamp(Math.round(speed * SPEED_BANDS), 1, SPEED_BANDS) - 1;
 		double turns = position * STRIDE_RATE / (2 * Math.PI);
 		int phase = (int) Math.round((turns - Math.floor(turns)) * STRIDE_FRAMES) % STRIDE_FRAMES;
 		return band * STRIDE_FRAMES + phase;

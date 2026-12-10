@@ -33,7 +33,7 @@ public abstract class MultiplePlayerSelector extends LayeredGui {
 					Items.STAINED_GLASS_PANE.orange().builtInRegistryHolder(), 1,
 					DataComponentPatch.builder().set(
 							DataComponents.TOOLTIP_DISPLAY, new TooltipDisplay(
-									true, ReferenceSortedSets.emptySet()
+									false, true, ReferenceSortedSets.emptySet()
 							)
 					).build()
 			)

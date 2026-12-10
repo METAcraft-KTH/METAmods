@@ -8,7 +8,6 @@ import net.minecraft.resources.RegistryOps;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.crafting.Recipe;
 import se.metacraft.lib.event.RecipeLoad;
-import se.metacraft.lib.util.helper.LookupHelper;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 
@@ -27,13 +26,10 @@ public class RegistryLoadTaskPendingRegistrationMixin {
 			final ResourceKey<T> elementKey, @Local(name = "json") JsonElement json
 	) {
 		if (original instanceof Recipe<?> recipe && json.isJsonObject()) {
-			var provider = LookupHelper.getProvider(ops);
-			if (provider.isPresent()) {
-				//noinspection unchecked
-				return (R) RecipeLoad.EVENT.invoker().modify(
-						(ResourceKey<Recipe<?>>) elementKey, json.getAsJsonObject(), recipe, provider.get()
-				);
-			}
+			//noinspection unchecked
+			return (R) RecipeLoad.EVENT.invoker().modify(
+				(ResourceKey<Recipe<?>>) elementKey, json.getAsJsonObject(), recipe, ((RegistryOpsAccessor) ops).getGetterProvider()
+			);
 
 		}
 		return original;

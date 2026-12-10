@@ -4,6 +4,7 @@ import com.mojang.serialization.MapCodec;
 import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.level.storage.loot.ValidationContext;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
+import org.jspecify.annotations.Nullable;
 import se.metacraft.lib.condition.METAcraftConditions;
 import se.metacraft.lib.condition.METAcraftContextParameters;
 
@@ -25,6 +26,11 @@ public class NotInWall implements LootItemCondition {
 	}
 
 	@Override
+	public @Nullable Boolean constantValue(ConstantConditionEvaluationContext context) {
+		return null;
+	}
+
+	@Override
 	public boolean test(LootContext lootContext) {
 		return METAcraftContextParameters.getBoundingBox(lootContext).map(
 				box -> lootContext.getLevel().noCollision(box)
@@ -33,7 +39,6 @@ public class NotInWall implements LootItemCondition {
 
 	@Override
 	public void validate(ValidationContext reporter) {
-		LootItemCondition.super.validate(reporter);
 		METAcraftContextParameters.validateEntityOrBlockEntity(reporter, METAcraftContextParameters.BOUNDING_BOX);
 	}
 }

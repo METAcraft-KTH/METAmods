@@ -83,7 +83,7 @@ public record SimpleItem(
 	private static final Codec<? extends Holder<?>> ARBITRARY_ENTRY_CODEC = new Codec<>() {
 
 		private static <T, V> DataResult<Pair<Holder<? extends V>, T>> handleKey(Pair<? extends ResourceKey<? extends V>, T> key, RegistryOps<T> r) {
-			Optional<HolderGetter<V>> lookup = r.getter(key.getFirst().registryKey());
+			Optional<? extends HolderGetter<V>> lookup = r.getter(key.getFirst().registryKey());
 			if (lookup.isEmpty()) {
 				return DataResult.error(() -> "Registry " + key.getFirst().registryKey().identifier() + " could not be found.");
 			}
@@ -380,15 +380,11 @@ public record SimpleItem(
 	@Override
 	public void onRegistrationSuccess(Holder.Reference<Item> entry) {
 		BaseItem.super.onRegistrationSuccess(entry);
-		if (DispenserBlock.DISPENSER_REGISTRY.containsKey(itemSettings.baseItem().value())) {
-			DispenserBlock.DISPENSER_REGISTRY.put(entry.value(), DispenserBlock.DISPENSER_REGISTRY.get(itemSettings.baseItem().value()));
-		}
 	}
 
 	@Override
 	public void onUnregister(Holder<Item> entry) {
 		BaseItem.super.onUnregister(entry);
-		DispenserBlock.DISPENSER_REGISTRY.remove(entry.value());
 	}
 
 	private static void addPrimitive(Class<?> clazz, Class<?> primitiveClass, String name, Codec<?> codec) {

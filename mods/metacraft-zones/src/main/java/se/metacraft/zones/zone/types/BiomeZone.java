@@ -1,6 +1,6 @@
 package se.metacraft.zones.zone.types;
 
-import com.mojang.brigadier.arguments.BoolArgumentType;
+import net.minecraft.commands.arguments.BooleanArgument;
 import com.mojang.brigadier.builder.ArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
@@ -10,9 +10,10 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.commands.CommandSourceStack;
-import net.minecraft.commands.arguments.ResourceOrTagKeyArgument;
+import net.minecraft.commands.arguments.ResourceOrTagArgument;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
+import net.minecraft.core.HolderSet;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.core.registries.codec.RegistryFileCodec;
 import net.minecraft.network.chat.Component;
@@ -49,26 +50,20 @@ public class BiomeZone extends ZoneType {
 			ArgumentBuilder<CommandSourceStack, ?> builder, ZoneManagementCommand.ZoneAdder addZone
 	) {
 		return builder.then(
-				argument("biome", ResourceOrTagKeyArgument.resourceOrTagKey(Registries.BIOME)).executes(ctx -> {
+				argument("biome", ResourceOrTagArgument.resourceOrTag(Registries.BIOME)).executes(ctx -> {
 					return runCommand(ctx, false, addZone);
 				}).then(
-					argument("alwaysCheckSourceDim", BoolArgumentType.bool()).executes(ctx -> {
-						return runCommand(ctx, BoolArgumentType.getBool(ctx, "alwaysCheckSourceDim"), addZone);
+					argument("alwaysCheckSourceDim", BooleanArgument.bool()).executes(ctx -> {
+						return runCommand(ctx, BooleanArgument.getBool(ctx, "alwaysCheckSourceDim"), addZone);
 					})
 				)
 		);
 	}
 
 	private static int runCommand(CommandContext<CommandSourceStack> ctx, boolean alwaysCheckSourceDim, ZoneManagementCommand.ZoneAdder addZone) throws CommandSyntaxException {
-		var biome = ResourceOrTagKeyArgument.getResourceOrTagKey(ctx, "biome", Registries.BIOME, BIOME_FAIL);
+		var biome = ResourceOrTagArgument.getResourceOrTag(ctx, "biome", Registries.BIOME);
 		MutableBoolean error = new MutableBoolean(false);
-		Either<Holder<Biome>, TagKey<Biome>> mapped = biome.unwrap().mapLeft(
-				key -> ctx.getSource().getServer().registryAccess().lookupOrThrow(Registries.BIOME)
-						.get(key).orElseGet(() -> {
-							error.setTrue();
-							return null;
-						})
-		);
+		Either<Holder<Biome>, TagKey<Biome>> mapped = biome.unwrap().mapBoth(b -> b, HolderSet.Named::key);
 		if (error.booleanValue()) {
 			throw ZoneCommandUtils.OTHER_ERROR.create(
 					biome.asPrintable() + " is not a valid biome!"

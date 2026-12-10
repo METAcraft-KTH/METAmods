@@ -12,11 +12,10 @@ import com.mojang.serialization.Codec;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.permission.v1.PermissionPredicates;
 import net.minecraft.commands.CommandSourceStack;
-import net.minecraft.commands.SharedSuggestionProvider;
-import net.minecraft.commands.arguments.CompoundTagArgument;
-import net.minecraft.commands.arguments.EntityArgument;
-import net.minecraft.commands.arguments.IdentifierArgument;
+import net.minecraft.commands.arguments.*;
+import net.minecraft.commands.suggestions.SuggestionContext;
 import net.minecraft.commands.arguments.coordinates.BlockPosArgument;
+import net.minecraft.commands.suggestions.SuggestionProviders;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.network.chat.Component;
@@ -52,27 +51,33 @@ public class Commands {
 			Component.literal("Invalid NBT")
 	);
 
-	private static final SuggestionProvider<CommandSourceStack> CONTAINER_GROUP_SUGGESTIONS = (ctx, builder) -> {
-		return SharedSuggestionProvider.suggest(
-				LootContainerData.getInstance(ctx.getSource().getServer()).getGroups(), builder
-		);
-	};
+	private static final SuggestionProvider<CommandSourceStack> CONTAINER_GROUP_SUGGESTIONS = SuggestionProviders.serverOnly(
+		(server, ctx, builder) -> {
+			return SuggestionContext.suggest(
+				LootContainerData.getInstance(server).getGroups(), builder
+			);
+		}
+	);
 
-	private static final SuggestionProvider<CommandSourceStack> CONTAINER_TYPE_SUGGESTIONS = (ctx, builder) -> {
-		return SharedSuggestionProvider.suggest(
+	private static final SuggestionProvider<CommandSourceStack> CONTAINER_TYPE_SUGGESTIONS = SuggestionProviders.serverOnly(
+		(server, ctx, builder) -> {
+			return SuggestionContext.suggest(
 				LootContainerRegistry.REGISTRY.keySet().stream().map(
-						id -> id.getNamespace().equals("minecraft") ? id.getPath() : id.toString()
+					id -> id.getNamespace().equals("minecraft") ? id.getPath() : id.toString()
 				), builder
-		);
-	};
+			);
+		}
+	);
 
-	private static final SuggestionProvider<CommandSourceStack> CONTAINER_EVENT_SUGGESTIONS = (ctx, builder) -> {
-		return SharedSuggestionProvider.suggest(
+	private static final SuggestionProvider<CommandSourceStack> CONTAINER_EVENT_SUGGESTIONS = SuggestionProviders.serverOnly(
+		(server, ctx, builder) -> {
+			return SuggestionContext.suggest(
 				LootContainerEventRegistry.REGISTRY.keySet().stream().map(
-						id -> id.getNamespace().equals("minecraft") ? id.getPath() : id.toString()
+					id -> id.getNamespace().equals("minecraft") ? id.getPath() : id.toString()
 				), builder
-		);
-	};
+			);
+		}
+	);
 
 	@SafeVarargs
 	private static ArgumentBuilder<CommandSourceStack, ?> blockAndEntity(
@@ -142,7 +147,7 @@ public class Commands {
 								containerGroup("group"), "block", "entity", containerType("type").executes(
 									forEntityAndBlockEntity("block", "entity", (ctx, entity) -> {
 										var type = getContainerType(ctx, "type");
-										String group = StringArgumentType.getString(ctx, "group");
+										String group = StringArgument.getString(ctx, "group");
 										if (LootAccess.getInventory(entity).isPresent()) {
 											LootContainerData.getInstance(ctx.getSource().getServer()).putLootContainer(
 													group, ctx.getSource().getLevel().dimension(), entity, type.createDefault()
@@ -162,7 +167,7 @@ public class Commands {
 								), argument("parameters", CompoundTagArgument.compoundTag()).executes(
 									forEntityAndBlockEntity("block", "entity", (ctx, entity) -> {
 										var container = parseCodec(ctx, "parameters", LootContainer.REGISTRY_CODEC);
-										String group = StringArgumentType.getString(ctx, "group");
+										String group = StringArgument.getString(ctx, "group");
 										if (LootAccess.getInventory(entity).isPresent()) {
 											LootContainerData.getInstance(ctx.getSource().getServer()).putLootContainer(
 													group, ctx.getSource().getLevel().dimension(), entity, container
@@ -187,7 +192,7 @@ public class Commands {
 							blockAndEntity(
 								containerGroup("group"), "block", "entity",
 								forEntityAndBlockEntity("block", "entity", (ctx, entity) -> {
-									String group = StringArgumentType.getString(ctx, "group");
+									String group = StringArgument.getString(ctx, "group");
 									var container = LootContainerData.getInstance(ctx.getSource().getServer()).getLootContainer(
 											group, ctx.getSource().getLevel().dimension(), entity
 									);
@@ -199,7 +204,7 @@ public class Commands {
 					).then(
 						literal("list").then(
 							containerGroup("group").executes(ctx -> {
-								String group = StringArgumentType.getString(ctx, "group");
+								String group = StringArgument.getString(ctx, "group");
 								ctx.getSource().sendSuccess(() -> Component.literal(
 										LootContainerData.getInstance(ctx.getSource().getServer()).getAllLootContainers(group).map(
 												container -> container.getPos().toString()
@@ -215,7 +220,7 @@ public class Commands {
 							containerGroup("group").then(
 								containerEventType("event").executes(ctx -> {
 									var type = getContainerEventType(ctx, "event");
-									String group = StringArgumentType.getString(ctx, "group");
+									String group = StringArgument.getString(ctx, "group");
 									LootContainerData.getInstance(ctx.getSource().getServer()).addEvent(
 											group, type.createDefault()
 									);
@@ -226,7 +231,7 @@ public class Commands {
 								})
 							).then(
 								argument("parameters", CompoundTagArgument.compoundTag()).executes(ctx -> {
-									String group = StringArgumentType.getString(ctx, "group");
+									String group = StringArgument.getString(ctx, "group");
 									var event = parseCodec(ctx, "parameters", LootContainerEvent.REGISTRY_CODEC);
 									LootContainerData.getInstance(ctx.getSource().getServer()).addEvent(
 											group, event
@@ -241,9 +246,9 @@ public class Commands {
 					).then(
 						literal("remove").then(
 							containerGroup("group").then(
-								argument("index", IntegerArgumentType.integer(0)).executes(ctx -> {
-									String group = StringArgumentType.getString(ctx, "group");
-									int index = IntegerArgumentType.getInteger(ctx, "index");
+								argument("index", IntegerArgument.integer(0)).executes(ctx -> {
+									String group = StringArgument.getString(ctx, "group");
+									int index = IntegerArgument.getInteger(ctx, "index");
 									var data = LootContainerData.getInstance(ctx.getSource().getServer());
 									if (data.getEvents(group).size() > index) {
 										var event = data.removeEvent(group, index);
@@ -263,9 +268,9 @@ public class Commands {
 					).then(
 						literal("get").then(
 							containerGroup("group").then(
-								argument("index", IntegerArgumentType.integer(0)).executes(ctx -> {
-									String group = StringArgumentType.getString(ctx, "group");
-									int index = IntegerArgumentType.getInteger(ctx, "index");
+								argument("index", IntegerArgument.integer(0)).executes(ctx -> {
+									String group = StringArgument.getString(ctx, "group");
+									int index = IntegerArgument.getInteger(ctx, "index");
 									var data = LootContainerData.getInstance(ctx.getSource().getServer());
 									if (data.getEvents(group).size() > index) {
 										var event = data.getEvent(group, index);
@@ -283,7 +288,7 @@ public class Commands {
 					).then(
 						literal("list").then(
 							containerGroup("group").executes(ctx -> {
-								String group = StringArgumentType.getString(ctx, "group");
+								String group = StringArgument.getString(ctx, "group");
 								StringBuilder builder = new StringBuilder();
 								int index = 0;
 								builder.append("Events: \n");
@@ -303,7 +308,7 @@ public class Commands {
 
 
 	private static ArgumentBuilder<CommandSourceStack, ?> containerGroup(String name) {
-		return argument(name, StringArgumentType.string()).suggests(CONTAINER_GROUP_SUGGESTIONS);
+		return argument(name, StringArgument.string()).suggests(CONTAINER_GROUP_SUGGESTIONS);
 	}
 
 	private static ArgumentBuilder<CommandSourceStack, ?> containerType(String name) {

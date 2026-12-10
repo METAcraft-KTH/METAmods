@@ -249,7 +249,7 @@ public final class EnchantmentTests {
 			return;
 		}
 		Set<TextColor> shown = new HashSet<>();
-		line.get().visit((style, text) -> {
+		line.get().visitWithoutResult((style, text) -> {
 			if (!text.isBlank()) shown.add(style.getColor());
 			return Optional.empty();
 		}, Style.EMPTY);

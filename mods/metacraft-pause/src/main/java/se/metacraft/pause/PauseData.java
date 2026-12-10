@@ -151,7 +151,7 @@ public class PauseData extends SavedData {
 
 		if (paused) {
 			if (tickManager.isSprinting()) {
-				tickManager.stopSprinting();
+				tickManager.stopSprinting(server.createCommandSourceStack().withSuppressedOutput());
 			}
 
 			if (tickManager.isSteppingForward()) {

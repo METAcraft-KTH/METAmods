@@ -103,7 +103,7 @@ public class CutsceneChunk extends LevelChunk {
 		var id = newEntity.getUUID();
 		newEntity.restoreFrom(entity);
 		newEntity.setUUID(id);
-		world.getEntityManager().addEntityToHide(entity.getUUID());
+		world.getCutsceneEntityManager().addEntityToHide(entity.getUUID());
 		world.addDuringTeleport(newEntity);
 		if (entity.isVehicle()) {
 			for (var passenger : entity.getPassengers()) {

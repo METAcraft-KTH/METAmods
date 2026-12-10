@@ -1,7 +1,7 @@
 package se.metacraft.lib.commands;
 
 import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.arguments.BoolArgumentType;
+import net.minecraft.commands.arguments.BooleanArgument;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import net.fabricmc.fabric.api.permission.v1.PermissionPredicates;
@@ -29,32 +29,32 @@ public class PlayerDataCommand {
 		dispatcher.register(
 			literal("player-data").requires(PermissionPredicates.require(METAcraftLib.getID("player-data"), PermissionLevel.GAMEMASTERS)).then(
 				literal("set-announce-advancements").then(
-					argument("state", BoolArgumentType.bool()).executes(
+					argument("state", BooleanArgument.bool()).executes(
 						ctx -> changeBool(
 								ctx, PlayerDataHelper::getAnnounceAdvancements,
 								PlayerDataHelper::setAnnounceAdvancements,
-								BoolArgumentType.getBool(ctx, "state"),
+								BooleanArgument.getBool(ctx, "state"),
 								"announce-advancements"
 						)
 					)
 				)
 			).then(
 				literal("set-announce-death").then(
-					argument("state", BoolArgumentType.bool()).executes(
+					argument("state", BooleanArgument.bool()).executes(
 						ctx -> changeBool(
 								ctx, PlayerDataHelper::getAnnounceDeath,
-								PlayerDataHelper::setAnnounceDeath, BoolArgumentType.getBool(ctx, "state"),
+								PlayerDataHelper::setAnnounceDeath, BooleanArgument.getBool(ctx, "state"),
 								"announce-death"
 						)
 					)
 				)
 			).then(
 				literal("set-announce-join-leave").then(
-					argument("state", BoolArgumentType.bool()).executes(
+					argument("state", BooleanArgument.bool()).executes(
 						ctx -> changeBool(
 								ctx, PlayerDataHelper::getAnnounceJoinLeave,
 								PlayerDataHelper::setAnnounceJoinLeave,
-								BoolArgumentType.getBool(ctx, "state"),
+								BooleanArgument.getBool(ctx, "state"),
 								"announce-join-leave"
 						)
 					)
@@ -63,11 +63,11 @@ public class PlayerDataCommand {
 				literal("set-invulnerable").requires(
 					PermissionPredicates.require(METAcraftLib.getID("player-data.invulnerable"), PermissionLevel.GAMEMASTERS)
 				).then(
-					argument("state", BoolArgumentType.bool()).executes(
+					argument("state", BooleanArgument.bool()).executes(
 						ctx -> changeBool(
 							ctx, Entity::isPermanentlyInvulnerable,
 							Entity::setPermanentlyInvulnerable,
-							BoolArgumentType.getBool(ctx, "state"),
+							BooleanArgument.getBool(ctx, "state"),
 							"invulnerable"
 						)
 					)

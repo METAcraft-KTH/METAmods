@@ -30,7 +30,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.util.Mth;
 import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.phys.Vec3;
 
@@ -248,6 +247,6 @@ public final class SewingGame {
 
 	/** The needle with its top-left at (x, y) on the picture, kept on the cloth. */
 	private static void needle(SewingFont.Label label, SewingFont.Glyph glyph, int x, int y) {
-		label.at(glyph, overlayX(Mth.clamp(x, 0, PICTURE_WIDTH - glyph.width())), overlayTop(Mth.clamp(y, 0, PICTURE_HEIGHT - glyph.height())));
+		label.at(glyph, overlayX(Math.clamp(x, 0, PICTURE_WIDTH - glyph.width())), overlayTop(Math.clamp(y, 0, PICTURE_HEIGHT - glyph.height())));
 	}
 }

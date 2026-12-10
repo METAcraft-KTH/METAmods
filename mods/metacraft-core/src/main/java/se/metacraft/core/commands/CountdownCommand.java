@@ -2,8 +2,8 @@ package se.metacraft.core.commands;
 
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.LiteralMessage;
-import com.mojang.brigadier.arguments.IntegerArgumentType;
-import com.mojang.brigadier.arguments.StringArgumentType;
+import net.minecraft.commands.arguments.IntegerArgument;
+import net.minecraft.commands.arguments.StringArgument;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.DynamicCommandExceptionType;
@@ -13,8 +13,10 @@ import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.TimeArgument;
+import net.minecraft.commands.suggestions.SuggestionProviders;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.permissions.PermissionLevel;
 import net.minecraft.world.entity.Display;
 import net.minecraft.world.entity.Entity;
@@ -46,14 +48,14 @@ public class CountdownCommand {
 				.then(
 					Commands.literal("init")
 						.then(
-							Commands.argument("date", StringArgumentType.greedyString())
+							Commands.argument("date", StringArgument.greedyString())
 								.executes(context -> {
 									CommandSourceStack source = context.getSource();
 									METAcraftCoreData data = METAcraftCoreData.getInstance(source.getServer());
 									if (data.getCountdown().isPresent())
 										throw COUNTDOWN_ALREADY_RUNNING.create();
 
-									String dateString = StringArgumentType.getString(context, "date");
+									String dateString = StringArgument.getString(context, "date");
 									Date date;
 									try {
 										date = Countdown.DATE_FORMAT.parse(dateString);
@@ -81,10 +83,10 @@ public class CountdownCommand {
 				.then(
 					Commands.literal("date")
 						.then(
-							Commands.argument("date", StringArgumentType.greedyString())
+							Commands.argument("date", StringArgument.greedyString())
 								.executes(context -> {
-									Countdown countdown = getCountdownRequired(context);
-									String dateString = StringArgumentType.getString(context, "date");
+									Countdown countdown = getCountdownRequired(context.getSource().getServer(), context);
+									String dateString = StringArgument.getString(context, "date");
 									Date date;
 									try {
 										date = Countdown.DATE_FORMAT.parse(dateString);
@@ -99,7 +101,7 @@ public class CountdownCommand {
 								})
 						)
 						.executes(context -> {
-							Countdown countdown = getCountdownRequired(context);
+							Countdown countdown = getCountdownRequired(context.getSource().getServer(), context);
 
 							context.getSource().sendSystemMessage(Component.literal(countdown.getDate().toString()));
 
@@ -125,15 +127,15 @@ public class CountdownCommand {
 						.then(
 							Commands.argument("interval", TimeArgument.time(1))
 								.executes(context -> {
-									int interval = IntegerArgumentType.getInteger(context, "interval");
-									Countdown countdown = getCountdownRequired(context);
+									int interval = IntegerArgument.getInteger(context, "interval");
+									Countdown countdown = getCountdownRequired(context.getSource().getServer(), context);
 									countdown.setInterval(interval);
 									context.getSource().sendSystemMessage(Component.literal("Set the interval to "+ interval + " ticks"));
 									return 1;
 								})
 						)
 						.executes(context -> {
-							Countdown countdown = getCountdownRequired(context);
+							Countdown countdown = getCountdownRequired(context.getSource().getServer(), context);
 							int interval = countdown.getInterval();
 							context.getSource().sendSystemMessage(Component.literal("The interval is currently set to "+ interval));
 							return 1;
@@ -144,16 +146,16 @@ public class CountdownCommand {
 						.then(
 							Commands.literal("add")
 								.then(
-									Commands.argument("name", StringArgumentType.word())
+									Commands.argument("name", StringArgument.word())
 										.then(
-											Commands.argument("activationMillis", IntegerArgumentType.integer(0))
+											Commands.argument("activationMillis", IntegerArgument.integer(0))
 												.then(
-													Commands.argument("command", StringArgumentType.greedyString())
+													Commands.argument("command", StringArgument.greedyString())
 														.executes(context -> {
-															Countdown countdown = getCountdownRequired(context);
-															String name = StringArgumentType.getString(context, "name");
-															int activationMillis = IntegerArgumentType.getInteger(context, "activationMillis");
-															String command = StringArgumentType.getString(context, "command");
+															Countdown countdown = getCountdownRequired(context.getSource().getServer(), context);
+															String name = StringArgument.getString(context, "name");
+															int activationMillis = IntegerArgument.getInteger(context, "activationMillis");
+															String command = StringArgument.getString(context, "command");
 
 															countdown.addAction(new Countdown.Action(name, activationMillis, command));
 															context.getSource().sendSystemMessage(Component.literal("Added action \""+ name +"\" to be executed at "+ activationMillis +" ms: /"+ command));
@@ -166,19 +168,21 @@ public class CountdownCommand {
 						.then(
 							Commands.literal("remove")
 								.then(
-									Commands.argument("name", StringArgumentType.word())
-										.suggests((context, builder) -> {
-											Countdown countdown = getCountdownRequired(context);
-											for (Countdown.Action action : countdown.getActions()) {
-												if (action.name().startsWith(builder.getRemaining())) {
-													builder.suggest(action.name());
+									Commands.argument("name", StringArgument.word())
+										.suggests(SuggestionProviders.serverOnly(
+											(server, context, builder) -> {
+												Countdown countdown = getCountdownRequired(server, context);
+												for (Countdown.Action action : countdown.getActions()) {
+													if (action.name().startsWith(builder.getRemaining())) {
+														builder.suggest(action.name());
+													}
 												}
+												return builder.buildFuture();
 											}
-											return builder.buildFuture();
-										})
+										))
 										.executes(context -> {
-											Countdown countdown = getCountdownRequired(context);
-											String name = StringArgumentType.getString(context, "name");
+											Countdown countdown = getCountdownRequired(context.getSource().getServer(), context);
+											String name = StringArgument.getString(context, "name");
 											boolean removed = countdown.removeAction(name);
 											if (removed) {
 												context.getSource().sendSystemMessage(Component.literal("Removed action \""+ name +"\"."));
@@ -192,7 +196,7 @@ public class CountdownCommand {
 						.then(
 							Commands.literal("list")
 								.executes(context -> {
-									Countdown countdown = getCountdownRequired(context);
+									Countdown countdown = getCountdownRequired(context.getSource().getServer(), context);
 									List<Countdown.Action> actions = countdown.getActions();
 									if (actions.isEmpty()) {
 										context.getSource().sendSystemMessage(Component.literal("There are no actions defined."));
@@ -211,7 +215,7 @@ public class CountdownCommand {
 				.then(
 					Commands.literal("update-entities")
 						.executes(context -> {
-							Countdown countdown = getCountdownRequired(context);
+							Countdown countdown = getCountdownRequired(context.getSource().getServer(), context);
 							BlockPos center = BlockPos.containing(context.getSource().getPosition());
 							List<UUID> entityUuids = context.getSource().getLevel().getEntitiesOfClass(Display.TextDisplay.class, AABB.encapsulatingFullBlocks(
 									center.south(20).east(20).below(20),
@@ -237,8 +241,8 @@ public class CountdownCommand {
 	 * @return The {@link Countdown}
 	 * @throws CommandSyntaxException If there is no active {@link Countdown}
 	 */
-	public static Countdown getCountdownRequired(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
-		METAcraftCoreData data = METAcraftCoreData.getInstance(ctx.getSource().getServer());
+	public static Countdown getCountdownRequired(MinecraftServer server, CommandContext<?> ctx) throws CommandSyntaxException {
+		METAcraftCoreData data = METAcraftCoreData.getInstance(server);
 		return data.getCountdown().orElseThrow(NO_COUNTDOWN::create);
 	}
 

@@ -2,8 +2,9 @@ package se.metacraft.zones;
 
 import com.google.common.collect.ImmutableList;
 import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.arguments.IntegerArgumentType;
+import net.minecraft.commands.arguments.IntegerArgument;
 import com.mojang.brigadier.arguments.StringArgumentType;
+import net.minecraft.commands.arguments.StringArgument;
 import com.mojang.brigadier.builder.ArgumentBuilder;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.builder.RequiredArgumentBuilder;
@@ -19,13 +20,14 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.advancements.predicates.entity.EntityTypePredicate;
 import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
-import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.suggestions.SuggestionContext;
 import net.minecraft.commands.arguments.CompoundTagArgument;
 import net.minecraft.commands.arguments.DimensionArgument;
 import net.minecraft.commands.arguments.NbtTagArgument;
-import net.minecraft.commands.arguments.ResourceOrTagKeyArgument;
+import net.minecraft.commands.arguments.ResourceOrTagArgument;
 import net.minecraft.commands.arguments.coordinates.BlockPosArgument;
 import net.minecraft.commands.arguments.item.FunctionArgument;
+import net.minecraft.commands.suggestions.SuggestionProviders;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
@@ -84,15 +86,11 @@ public class ZoneManagementCommand {
 			Component.literal("Must be compound or list")
 	);
 
-	private static final DynamicCommandExceptionType PREDICATE_INVALID = new DynamicCommandExceptionType(
-			predicate -> Component.literal("Not a predicate: " + predicate)
+	public static final SuggestionProvider<CommandSourceStack> SUGGEST_SPAWN_GROUP = SuggestionProviders.serverOnly(
+		(server, ctx, builder) -> {
+			return SuggestionContext.suggest(StringRepresentable.keys(MobCategory.values()).keys(NbtOps.INSTANCE).map(Tag::toString), builder);
+		}
 	);
-
-	public static final SuggestionProvider<CommandSourceStack> SUGGEST_SPAWN_GROUP = (ctx, builder) -> {
-		return SharedSuggestionProvider.suggest(StringRepresentable.keys(MobCategory.values()).keys(NbtOps.INSTANCE).map(Tag::toString), builder);
-	};
-
-	private static final DynamicCommandExceptionType ENTITY_FAIL = new DynamicCommandExceptionType(id -> Component.literal(id + " is not a valid entity or entity tag!"));
 
 	private static final DynamicCommandExceptionType ANY = new DynamicCommandExceptionType(s -> Component.literal(s.toString()));
 
@@ -127,7 +125,7 @@ public class ZoneManagementCommand {
 	) {
 		builder.then(
 			literal("create").then(
-				createCreateCommandsFromRegistry(argument(NAME, StringArgumentType.string()), registryAccess)
+				createCreateCommandsFromRegistry(argument(NAME, StringArgument.string()), registryAccess)
 			)
 		).then(
 			literal("extend").then(
@@ -189,9 +187,9 @@ public class ZoneManagementCommand {
 		).then(
 			literal("remove-shape").then(
 				zone().then(
-					argument("index", IntegerArgumentType.integer(0)).executes(ctx -> {
+					argument("index", IntegerArgument.integer(0)).executes(ctx -> {
 						var zone = getZone(ctx);
-						int index = IntegerArgumentType.getInteger(ctx, "index");
+						int index = IntegerArgument.getInteger(ctx, "index");
 
 						if (zone.getZone() instanceof CombinedZone combined) {
 							if (combined.zoneCount() > index) {
@@ -219,9 +217,9 @@ public class ZoneManagementCommand {
 					})
 				).then(
 					literal("all-except").then(
-						argument("index", IntegerArgumentType.integer(0)).executes(ctx -> {
+						argument("index", IntegerArgument.integer(0)).executes(ctx -> {
 							var zone = getZone(ctx);
-							int index = IntegerArgumentType.getInteger(ctx, "index");
+							int index = IntegerArgument.getInteger(ctx, "index");
 
 							if (zone.getZone() instanceof CombinedZone combined) {
 								if (combined.zoneCount() > index) {
@@ -264,9 +262,9 @@ public class ZoneManagementCommand {
 		).then(
 			literal("set-priority").then(
 				zone().then(
-					argument("priority", IntegerArgumentType.integer()).executes(ctx -> {
+					argument("priority", IntegerArgument.integer()).executes(ctx -> {
 						RealZone zone = getZone(ctx);
-						int priority = IntegerArgumentType.getInteger(ctx, "priority");
+						int priority = IntegerArgument.getInteger(ctx, "priority");
 						zone.setPriority(priority);
 						getSettings(ctx).updatePriority(zone);
 						ctx.getSource().sendSuccess(
@@ -301,7 +299,7 @@ public class ZoneManagementCommand {
 		).then(
 			literal("remove").then(
 				zone().executes(ctx -> {
-					String name = StringArgumentType.getString(ctx, NAME);
+					String name = StringArgument.getString(ctx, NAME);
 					var settings = getSettings(ctx);
 					if (settings.containsZone(name)) {
 						zonesToRemove.put(ctx.getSource().getTextName(), new ZoneEntry(name, new MutableInt(60*20)));
@@ -331,8 +329,8 @@ public class ZoneManagementCommand {
 			)
 		).then(
 			literal("confirm-remove").then(
-				argument(NAME, StringArgumentType.string()).executes(ctx -> {
-					String name = StringArgumentType.getString(ctx, NAME);
+				argument(NAME, StringArgument.string()).executes(ctx -> {
+					String name = StringArgument.getString(ctx, NAME);
 					var toRemove = zonesToRemove.get(ctx.getSource().getTextName());
 					if (toRemove == null) {
 						ctx.getSource().sendFailure(
@@ -391,7 +389,7 @@ public class ZoneManagementCommand {
 						spawnGroup("spawnGroup").then(
 							argument("data", CompoundTagArgument.compoundTag()).executes(ctx -> {
 								var spawnEntry = BetterSpawnEntry.WEIGHTED_CODEC.parse(
-										ctx.getSource().registryAccess().createSerializationContext(NbtOps.INSTANCE),
+										ctx.getSource().holderGetters().createSerializationContext(NbtOps.INSTANCE),
 										CompoundTagArgument.getCompoundTag(ctx, "data")
 								).resultOrPartial(
 										err -> ctx.getSource().sendFailure(Component.literal(err))
@@ -408,7 +406,7 @@ public class ZoneManagementCommand {
 				literal("remove").then(
 					zone().then(
 						spawnGroup("spawnGroup").then(
-							argument("index", IntegerArgumentType.integer(0)).executes(ctx -> {
+							argument("index", IntegerArgument.integer(0)).executes(ctx -> {
 								return removeSpawnRule(
 										ctx, "spawn", BetterSpawnEntry::toString,
 										data -> data.getSpawns(getSpawnGroup(ctx, "spawnGroup"))
@@ -444,23 +442,21 @@ public class ZoneManagementCommand {
 				literal("add").then(
 					zone().then(
 						literal("types").then(
-							argument("entity", ResourceOrTagKeyArgument.resourceOrTagKey(Registries.ENTITY_TYPE)).executes(ctx -> {
+							argument("entity", ResourceOrTagArgument.resourceOrTag(Registries.ENTITY_TYPE)).executes(ctx -> {
 								return addSpawnRule(
 										ctx, "spawn remover",
-										ResourceOrTagKeyArgument.getResourceOrTagKey(
-												ctx, "entity", Registries.ENTITY_TYPE, ENTITY_FAIL
-										).unwrap().map(
-												entity -> Optional.ofNullable(BuiltInRegistries.ENTITY_TYPE.getValue(entity)).map(
-														e -> EntityTypePredicate.of(
-																registryAccess.lookupOrThrow(Registries.ENTITY_TYPE), e
-														)
+										Optional.of(
+											ResourceOrTagArgument.getResourceOrTag(
+												ctx, "entity", Registries.ENTITY_TYPE
+											).unwrap().map(
+												entity -> EntityTypePredicate.of(
+													ctx.getSource().holderGetters().lookupOrThrow(Registries.ENTITY_TYPE), entity.value()
 												),
-												entityTag -> Optional.of(
-														EntityTypePredicate.of(
-																registryAccess.lookupOrThrow(Registries.ENTITY_TYPE),
-																entityTag
-														)
+												entityTag -> EntityTypePredicate.of(
+													ctx.getSource().holderGetters().lookupOrThrow(Registries.ENTITY_TYPE),
+													entityTag.key()
 												)
+											)
 										).map(SpawnRemoverRegistry.TypesSpawnRemover::new),
 										AdditionalSpawnsZoneData::getSpawnRemovers
 								);
@@ -489,11 +485,11 @@ public class ZoneManagementCommand {
 			).then(
 				literal("remove").then(
 					zone().then(
-						argument("index", IntegerArgumentType.integer(0)).executes(ctx -> {
+						argument("index", IntegerArgument.integer(0)).executes(ctx -> {
 							return removeSpawnRule(
 									ctx, "spawn remover",
 									blocker -> SpawnRemoverRegistry.SpawnRemover.REGISTRY_CODEC.encodeStart(
-											ctx.getSource().registryAccess().createSerializationContext(NbtOps.INSTANCE), blocker
+											ctx.getSource().holderGetters().createSerializationContext(NbtOps.INSTANCE), blocker
 									).resultOrPartial(
 											METAcraftZones.LOGGER::error
 									).map(Tag::toString).orElse("Error"),
@@ -508,7 +504,7 @@ public class ZoneManagementCommand {
 						return listSpawnRules(
 								ctx, "spawn remover",
 								blocker -> SpawnRemoverRegistry.SpawnRemover.REGISTRY_CODEC.encodeStart(
-										ctx.getSource().registryAccess().createSerializationContext(NbtOps.INSTANCE), blocker
+										ctx.getSource().holderGetters().createSerializationContext(NbtOps.INSTANCE), blocker
 								).resultOrPartial(
 										METAcraftZones.LOGGER::error
 								).map(Tag::toString).orElse("Error"),
@@ -553,9 +549,9 @@ public class ZoneManagementCommand {
 							).then(
 									literal("predicate").then(
 											withVariant(
-													argument("predicate", ResourceOrTagKeyArgument.resourceOrTagKey(Registries.PREDICATE)),
+													argument("predicate", ResourceOrTagArgument.resourceOrTag(Registries.PREDICATE)),
 													(variant, b) -> b.executes(ctx -> {
-														var predicate = ResourceOrTagKeyArgument.getResourceOrTagKey(ctx, "predicate", Registries.PREDICATE, PREDICATE_INVALID);
+														var predicate = ResourceOrTagArgument.getResourceOrTag(ctx, "predicate", Registries.PREDICATE);
 														var set = TagOrSet.fromArgument(predicate);
 														return setEntryCondition(
 																ctx, new StoredCondition.PredicateCondition(set, variant),
@@ -568,7 +564,7 @@ public class ZoneManagementCommand {
 									argument("data", CompoundTagArgument.compoundTag()).executes(ctx -> {
 										var data = CompoundTagArgument.getCompoundTag(ctx, "data");
 										var condition = StoredCondition.CODEC.parse(
-												ctx.getSource().registryAccess().createSerializationContext(NbtOps.INSTANCE),
+												ctx.getSource().holderGetters().createSerializationContext(NbtOps.INSTANCE),
 												data
 										).getOrThrow(ANY::create);
 										return setEntryCondition(ctx, condition, new TextComponentTagVisitor("").visit(data));
@@ -580,25 +576,25 @@ public class ZoneManagementCommand {
 			literal("spawnrules").then(
 				literal("add").then(
 					zone().then(
-						argument("entity", ResourceOrTagKeyArgument.resourceOrTagKey(Registries.ENTITY_TYPE)).then(
+						argument("entity", ResourceOrTagArgument.resourceOrTag(Registries.ENTITY_TYPE)).then(
 							argument("data", CompoundTagArgument.compoundTag()).executes(ctx -> {
 								return addSpawnRule(
 									ctx, "spawn rule",
-									ResourceOrTagKeyArgument.getResourceOrTagKey(ctx, "entity", Registries.ENTITY_TYPE, ENTITY_FAIL).unwrap().map(
-											entity -> Optional.ofNullable(BuiltInRegistries.ENTITY_TYPE.getValue(entity)).map(
+									ResourceOrTagArgument.getResourceOrTag(ctx, "entity", Registries.ENTITY_TYPE).unwrap().map(
+											entity -> Optional.of(entity).map(
 													e -> EntityTypePredicate.of(
-															registryAccess.lookupOrThrow(Registries.ENTITY_TYPE), e
+														ctx.getSource().holderGetters().lookupOrThrow(Registries.ENTITY_TYPE), e.value()
 													)
 											),
 											entityTag -> Optional.of(
 													EntityTypePredicate.of(
-															registryAccess.lookupOrThrow(Registries.ENTITY_TYPE),
-															entityTag
+														ctx.getSource().holderGetters().lookupOrThrow(Registries.ENTITY_TYPE),
+														entityTag.key()
 													)
 											)
 									).flatMap(entity -> {
 										return LootItemCondition.DIRECT_CODEC.parse(
-												ctx.getSource().registryAccess().createSerializationContext(NbtOps.INSTANCE),
+												ctx.getSource().holderGetters().createSerializationContext(NbtOps.INSTANCE),
 												CompoundTagArgument.getCompoundTag(ctx, "data")).resultOrPartial(
 												error -> ctx.getSource().sendFailure(Component.literal(error))
 										).map(rule -> new AdditionalSpawnsZoneData.SpawnRuleEntry(entity, rule));
@@ -612,11 +608,11 @@ public class ZoneManagementCommand {
 			).then(
 				literal("remove").then(
 					zone().then(
-						argument("index", IntegerArgumentType.integer(0)).executes(ctx -> {
+						argument("index", IntegerArgument.integer(0)).executes(ctx -> {
 							return removeSpawnRule(
 									ctx, "spawn rule",
 									rule -> AdditionalSpawnsZoneData.SpawnRuleEntry.CODEC.encodeStart(
-											ctx.getSource().registryAccess().createSerializationContext(NbtOps.INSTANCE), rule
+											ctx.getSource().holderGetters().createSerializationContext(NbtOps.INSTANCE), rule
 									).resultOrPartial(
 											METAcraftZones.LOGGER::error
 									).map(Tag::toString).orElse("Error"),
@@ -631,7 +627,7 @@ public class ZoneManagementCommand {
 						return listSpawnRules(
 								ctx, "spawn rule",
 								rule -> AdditionalSpawnsZoneData.SpawnRuleEntry.CODEC.encodeStart(
-										ctx.getSource().registryAccess().createSerializationContext(NbtOps.INSTANCE), rule
+										ctx.getSource().holderGetters().createSerializationContext(NbtOps.INSTANCE), rule
 								).resultOrPartial(
 										METAcraftZones.LOGGER::error
 								).map(Tag::toString).orElse("Error"),
@@ -728,7 +724,7 @@ public class ZoneManagementCommand {
 			String nameOfObject, Function<T, String> printer,
 			FunctionForCommands<AdditionalSpawnsZoneData, AdditionalSpawnsZoneData.ListAccessor<T>> dataGetter
 	) throws CommandSyntaxException {
-		int index = IntegerArgumentType.getInteger(ctx, "index");
+		int index = IntegerArgument.getInteger(ctx, "index");
 		var zone = getZone(ctx);
 		var data = zone.get(ZoneDataRegistry.SPAWN).orElse(null);
 		if (data != null) {
@@ -770,11 +766,11 @@ public class ZoneManagementCommand {
 	}
 
 	private static ArgumentBuilder<CommandSourceStack, ?> spawnGroup(String name) {
-		return argument(name, StringArgumentType.word()).suggests(SUGGEST_SPAWN_GROUP);
+		return argument(name, StringArgument.word()).suggests(SUGGEST_SPAWN_GROUP);
 	}
 
 	private static MobCategory getSpawnGroup(CommandContext<CommandSourceStack> ctx, String name) throws CommandSyntaxException {
-		String argVal = StringArgumentType.getString(ctx, name);
+		String argVal = StringArgument.getString(ctx, name);
 		return MobCategory.CODEC.parse(
 				NbtOps.INSTANCE,
 				StringTag.valueOf(argVal)
@@ -798,69 +794,71 @@ public class ZoneManagementCommand {
 		int run(CommandContext<CommandSourceStack> context, String command) throws CommandSyntaxException;
 	}
 
-	public static SuggestionProvider<CommandSourceStack> getCommandSuggest(
-			int pos, CommandDispatcher<CommandSourceStack> dispatcher
-	) {
-		return (ctx, suggestionsBuilder) -> {
-			StringBuilder builder = new StringBuilder();
-			int startPos = ctx.getNodes().get(ctx.getNodes().size() - pos).getRange().getStart();
-			for (int i = pos; i > 0; i--) {
-				builder.append(StringArgumentType.escapeIfRequired(
-						StringArgumentType.getString(
-								ctx, ctx.getNodes().get(ctx.getNodes().size() - i).getNode().getName()
+	public static SuggestionProvider<CommandSourceStack> getCommandSuggest(int pos) {
+		return SuggestionProviders.serverOnly(
+			(server, ctx, suggestionsBuilder) -> {
+				StringBuilder builder = new StringBuilder();
+				int startPos = ctx.getNodes().get(ctx.getNodes().size() - pos).getRange().getStart();
+				for (int i = pos; i > 0; i--) {
+					builder.append(StringArgumentType.escapeIfRequired(
+						StringArgument.getString(
+							ctx, ctx.getNodes().get(ctx.getNodes().size() - i).getNode().getName()
 						)
-				)).append(" ");
-			}
-			var result = dispatcher.parse(builder.toString(), ctx.getSource());
-			return dispatcher.getCompletionSuggestions(result).thenApply(suggestions -> {
-				MutableInt totalOffset = new MutableInt(0);
-				suggestions.getList().forEach(suggestion -> {
-					var newString = StringArgumentType.escapeIfRequired(suggestion.getText());
-					int offset = newString.length() - suggestion.getText().length();
-					((SuggestionAccessor) suggestion).setText(newString);
-					((StringRangeAccessor) suggestion.getRange()).setStart(suggestion.getRange().getStart()+startPos);
-					((StringRangeAccessor) suggestion.getRange()).setEnd(suggestion.getRange().getEnd()+startPos + offset);
-					totalOffset.setValue(Math.max(offset, totalOffset.getValue()));
+					)).append(" ");
+				}
+				var result = server.getCommands().suggestionBox().parse(builder.toString(), ctx.getSource());
+				return result.computeSuggestions().thenApply(suggestions -> {
+					MutableInt totalOffset = new MutableInt(0);
+					suggestions.getList().forEach(suggestion -> {
+						var newString = StringArgumentType.escapeIfRequired(suggestion.getText());
+						int offset = newString.length() - suggestion.getText().length();
+						((SuggestionAccessor) suggestion).setText(newString);
+						((StringRangeAccessor) suggestion.getRange()).setStart(suggestion.getRange().getStart()+startPos);
+						((StringRangeAccessor) suggestion.getRange()).setEnd(suggestion.getRange().getEnd()+startPos + offset);
+						totalOffset.setValue(Math.max(offset, totalOffset.getValue()));
+					});
+					((StringRangeAccessor) suggestions.getRange()).setStart(suggestions.getRange().getStart()+startPos);
+					((StringRangeAccessor) suggestions.getRange()).setEnd(suggestions.getRange().getEnd()+startPos + totalOffset.getValue());
+					return suggestions;
 				});
-				((StringRangeAccessor) suggestions.getRange()).setStart(suggestions.getRange().getStart()+startPos);
-				((StringRangeAccessor) suggestions.getRange()).setEnd(suggestions.getRange().getEnd()+startPos + totalOffset.getValue());
-				return suggestions;
-			});
-		};
+			}
+		);
 	}
 
-	public static final SuggestionProvider<CommandSourceStack> ROOT_COMMAND_SUGGEST = (ctx, suggestionsBuilder) -> {
-		return SharedSuggestionProvider.suggest(
+	public static final SuggestionProvider<CommandSourceStack> ROOT_COMMAND_SUGGEST = SuggestionProviders.serverOnly(
+		(server, ctx, suggestionsBuilder) -> {
+			return SuggestionContext.suggest(
 				ctx.getRootNode().getChildren().stream().map(CommandNode::getName), suggestionsBuilder
-		);
-	};
+			);
+		}
+	);
 
 	public static ArgumentBuilder<CommandSourceStack, ?> command(
 			String prefix, int maxLength, CommandDispatcher<CommandSourceStack> dispatcher, PassCommand passCommand
 	) {
-		ArgumentBuilder<CommandSourceStack, ?> current = argument("the_rest", StringArgumentType.greedyString()).executes(ctx -> {
-			StringBuilder builder = new StringBuilder(StringArgumentType.getString(ctx, prefix + "0"));
+		ArgumentBuilder<CommandSourceStack, ?> current = argument("the_rest", StringArgument.greedyString()).executes(ctx -> {
+			StringBuilder builder = new StringBuilder(StringArgument.getString(ctx, prefix + "0"));
 			for (int j = 1; j <= maxLength; j++) {
-				builder.append(" ").append(StringArgumentType.getString(ctx, prefix + j));
+				builder.append(" ").append(StringArgument.getString(ctx, prefix + j));
 			}
-			builder.append(" ").append(StringArgumentType.getString(ctx, "the_rest"));
+			builder.append(" ").append(StringArgument.getString(ctx, "the_rest"));
 			return passCommand.run(ctx, builder.toString());
 		});
 		for (int i = maxLength; i > 0; i--) {
 			int argsThusFar = i;
 			var newBottom = argument(
-					prefix + i, StringArgumentType.string()
-			).suggests(getCommandSuggest(i, dispatcher)).executes(ctx -> {
-				StringBuilder builder = new StringBuilder(StringArgumentType.getString(ctx, prefix + "0"));
+					prefix + i, StringArgument.string()
+			).suggests(getCommandSuggest(i)).executes(ctx -> {
+				StringBuilder builder = new StringBuilder(StringArgument.getString(ctx, prefix + "0"));
 				for (int j = 1; j <= argsThusFar; j++) {
-					builder.append(" ").append(StringArgumentType.getString(ctx, prefix + j));
+					builder.append(" ").append(StringArgument.getString(ctx, prefix + j));
 				}
 				return passCommand.run(ctx, builder.toString());
 			});
 			current = newBottom.then(current);
 		}
-		return argument(prefix + "0", StringArgumentType.string()).suggests(ROOT_COMMAND_SUGGEST).executes(ctx -> {
-			return passCommand.run(ctx, StringArgumentType.getString(ctx, prefix + "0"));
+		return argument(prefix + "0", StringArgument.string()).suggests(ROOT_COMMAND_SUGGEST).executes(ctx -> {
+			return passCommand.run(ctx, StringArgument.getString(ctx, prefix + "0"));
 		}).then(current);
 	}
 
@@ -959,7 +957,7 @@ public class ZoneManagementCommand {
 	}
 
 	static RealZone getZone(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
-		return ZoneCommandUtils.getZone(ctx, NAME);
+		return ZoneCommandUtils.getZone(ctx.getSource().getServer(), ctx, NAME);
 	}
 
 	static RequiredArgumentBuilder<CommandSourceStack, ?> zone() {
@@ -972,7 +970,7 @@ public class ZoneManagementCommand {
 		return getZoneCreator(builder, registryAccess, (zoneCreator, ctx) -> {
 			Level world = ctx.getSource().getLevel();
 			ZoneType zone = zoneCreator.create();
-			String name = StringArgumentType.getString(ctx, NAME);
+			String name = StringArgument.getString(ctx, NAME);
 			if (getSettings(ctx).containsZone(name)) {
 				throw ZONE_ALREADY_EXISTS.create();
 			}

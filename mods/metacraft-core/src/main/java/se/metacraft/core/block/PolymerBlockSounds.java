@@ -3,13 +3,17 @@ package se.metacraft.core.block;
 import eu.pb4.polymer.core.api.block.PolymerBlock;
 import eu.pb4.polymer.core.api.block.PolymerBlockUtils;
 import eu.pb4.polymer.soundpatcher.api.SoundPatcher;
+import net.minecraft.core.Holder;
 import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.sounds.SoundEvent;
+import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.sounds.BlockSoundSet;
 import net.minecraft.world.level.block.state.BlockState;
 
 import java.util.List;
+import java.util.Optional;
 
 /**
  * Makes a Polymer block sound like itself. The client plays step, mining, fall, break and place
@@ -29,14 +33,14 @@ import java.util.List;
 public final class PolymerBlockSounds {
 	private PolymerBlockSounds() {}
 
-	public static void patch(Block block) {
+	public static void patch(Block block, LevelReader level) {
 		if (!(block instanceof PolymerBlock polymer)) return;
 		for (BlockState state : block.getStateDefinition().getPossibleStates()) {
-			SoundType ours = state.getSoundType();
+			var ours = state.getSounds(level);
 			boolean differs = false;
 			for (BlockState shown : List.of(clientState(state), breakEventClientState(polymer, state))) {
-				if (!sameSounds(shown.getSoundType(), ours)) {
-					convert(shown.getSoundType());
+				if (!sameSounds(shown.getSounds(level), ours)) {
+					convert(shown.getSounds(level));
 					differs = true;
 				}
 			}
@@ -55,20 +59,26 @@ public final class PolymerBlockSounds {
 		return PolymerBlockUtils.getPolymerBlockState(sent, null);
 	}
 
-	private static boolean sameSounds(SoundType a, SoundType b) {
-		return a == b || events(a).equals(events(b));
+	private static boolean sameSounds(BlockSoundSet a, BlockSoundSet b) {
+		return a == b || eventIds(a).equals(eventIds(b));
 	}
 
-	private static List<Identifier> events(SoundType type) {
-		return List.of(type.getStepSound().location(), type.getHitSound().location(), type.getFallSound().location(),
-				type.getBreakSound().location(), type.getPlaceSound().location());
+	private static List<Optional<Holder<SoundEvent>>> events(BlockSoundSet type) {
+		return List.of(
+			type.stepSound(), type.hitSound(), type.fallSound(),
+			type.breakSound(), type.placeSound()
+		);
 	}
 
-	private static void convert(SoundType type) {
-		for (SoundEvent event : List.of(type.getStepSound(), type.getHitSound(), type.getFallSound(), type.getBreakSound(), type.getPlaceSound())) {
+	private static List<Optional<Identifier>> eventIds(BlockSoundSet type) {
+		return events(type).stream().map(e -> e.flatMap(Holder::unwrapKey).map(ResourceKey::identifier)).toList();
+	}
+
+	private static void convert(BlockSoundSet type) {
+		for (Optional<Holder<SoundEvent>> event : List.of(type.stepSound(), type.hitSound(), type.fallSound(), type.breakSound(), type.placeSound())) {
 			// the patcher only moves vanilla sounds; a modded one is never predicted by the client anyway
-			if (event.location().getNamespace().equals(Identifier.DEFAULT_NAMESPACE)) {
-				SoundPatcher.convertIntoServerSound(event);
+			if (event.isPresent() && event.get().value().location().getNamespace().equals(Identifier.DEFAULT_NAMESPACE)) {
+				SoundPatcher.convertIntoServerSound(event.get().value());
 			}
 		}
 	}

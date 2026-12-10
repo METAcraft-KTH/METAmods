@@ -1,7 +1,7 @@
 package se.metacraft.core.commands;
 
 import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.arguments.IntegerArgumentType;
+import net.minecraft.commands.arguments.IntegerArgument;
 import net.fabricmc.fabric.api.permission.v1.PermissionPredicates;
 import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
@@ -41,13 +41,13 @@ public class InhabitedTimeCommand {
 							return 1;
 						})
 						.then(
-							argument("chunkX", IntegerArgumentType.integer())
+							argument("chunkX", IntegerArgument.integer())
 								.then(
-									argument("chunkY", IntegerArgumentType.integer())
+									argument("chunkY", IntegerArgument.integer())
 										.executes(ctx -> {
 											CommandSourceStack source = ctx.getSource();
-											int chunkX = IntegerArgumentType.getInteger(ctx, "chunkX");
-											int chunkZ = IntegerArgumentType.getInteger(ctx, "chunkY");
+											int chunkX = IntegerArgument.getInteger(ctx, "chunkX");
+											int chunkZ = IntegerArgument.getInteger(ctx, "chunkY");
 											ChunkAccess chunk = source.getLevel().getChunk(chunkX, chunkZ);
 											source.sendSystemMessage(Component.literal("Inhabited time for chunk at " + chunk.getPos() + " is " + chunk.getInhabitedTime() + " ticks."));
 											return 1;

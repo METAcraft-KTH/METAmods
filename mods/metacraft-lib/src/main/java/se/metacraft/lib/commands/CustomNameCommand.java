@@ -1,7 +1,7 @@
 package se.metacraft.lib.commands;
 
 import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.arguments.StringArgumentType;
+import net.minecraft.commands.arguments.StringArgument;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import net.fabricmc.fabric.api.permission.v1.PermissionPredicates;
@@ -24,14 +24,14 @@ public class CustomNameCommand {
 		dispatcher.register(
 				literal("custom-name").requires(PermissionPredicates.require(METAcraftLib.getID("custom-name"), PermissionLevel.ADMINS)).then(
 						literal("set").then(
-								argument("name", StringArgumentType.string()).executes(ctx -> {
-									return changeName(ctx, StringArgumentType.getString(ctx, "name"), true);
+								argument("name", StringArgument.string()).executes(ctx -> {
+									return changeName(ctx, StringArgument.getString(ctx, "name"), true);
 								})
 						)
 				).then(
 						literal("set-gui-hidden").then(
-								argument("name", StringArgumentType.string()).executes(ctx -> {
-									return changeName(ctx, StringArgumentType.getString(ctx, "name"), false);
+								argument("name", StringArgument.string()).executes(ctx -> {
+									return changeName(ctx, StringArgument.getString(ctx, "name"), false);
 								})
 						)
 				).then(

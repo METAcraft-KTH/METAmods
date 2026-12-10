@@ -14,8 +14,8 @@ import net.minecraft.core.Position;
 import net.minecraft.core.Registry;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.dispenser.BlockSource;
-import net.minecraft.core.dispenser.DefaultDispenseItemBehavior;
-import net.minecraft.core.dispenser.DispenseItemBehavior;
+import net.minecraft.core.dispenser.DispenseBehavior;
+import net.minecraft.core.dispenser.DropItemDispenseBehavior;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
@@ -37,6 +37,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.pattern.BlockInWorld;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplateManager;
+import org.jspecify.annotations.NonNull;
 import se.metacraft.lib.compat.IsLoaded;
 import se.metacraft.lib.util.helper.StructureTemplateHelper;
 import se.metacraft.simplecustomfeatures.ObjectContainer;
@@ -215,13 +216,27 @@ public class PortalBlockObject implements BaseBlock {
 	public static void spitOut(BlockSource pointer, ItemStack item) {
 		Direction direction = pointer.state().getValue(DispenserBlock.FACING);
 		Position position = DispenserBlock.getDispensePosition(pointer);
-		DefaultDispenseItemBehavior.spawnItem(pointer.level(), item, 6, direction, position);
+		DropItemDispenseBehavior.spawnItem(pointer.level(), item, 6, direction, position);
 	}
 
-	public DispenseItemBehavior getDispenserBehaviour(DispenseItemBehavior otherwise) {
-		return (pointer, stack) -> {
+	public static class ActivatePortalBehaviour implements DispenseBehavior {
+
+		private final PortalBlockObject portal;
+
+		public static final MapCodec<ActivatePortalBehaviour> REGISTRY_CODEC = RecordCodecBuilder.mapCodec(
+			instance -> instance.group(
+				PortalBlockObject.CODEC.forGetter(b -> b.portal)
+			).apply(instance, ActivatePortalBehaviour::new)
+		);
+
+		public ActivatePortalBehaviour(PortalBlockObject portal) {
+			this.portal = portal;
+		}
+
+		@Override
+		public @NonNull DispenseResult execute(@NonNull BlockSource pointer, @NonNull ItemStack stack) {
 			Direction facing = pointer.state().getValue(DispenserBlock.FACING);
-			return findPortalShape(pointer.level(), pointer.pos().relative(facing)).map(
+			return portal.findPortalShape(pointer.level(), pointer.pos().relative(facing)).map(
 				portal -> {
 					portal.activate(pointer.level());
 					if (stack.isDamageableItem()) {
@@ -229,17 +244,30 @@ public class PortalBlockObject implements BaseBlock {
 					} else {
 						int c = stack.getCount();
 						stack.shrink(1);
-						var useRemainder = this.getUseRemainderOverride().orElse(stack.get(DataComponents.USE_REMAINDER));
+						var useRemainder = this.portal.getUseRemainderOverride().orElse(stack.get(DataComponents.USE_REMAINDER));
 						if (useRemainder != null) {
-							return useRemainder.convertIntoRemainder(
+							return DispenseResult.success(
+								useRemainder.convertIntoRemainder(
 									stack, c, false, extra -> spitOut(pointer, extra)
+								)
 							);
 						}
 					}
-					return stack.isEmpty() ? ItemStack.EMPTY : stack.copy();
+					return (DispenseResult) DispenseResult.success(stack.isEmpty() ? ItemStack.EMPTY : stack.copy());
 				}
-			).orElseGet(() -> otherwise.dispense(pointer, stack));
-		};
+			).orElse(DispenseResult.failure());
+		}
+
+		@Override
+		public @NonNull MapCodec<? extends DispenseBehavior> codec() {
+			return REGISTRY_CODEC;
+		}
+	}
+
+	public List<DispenseBehavior> getDispenserBehaviour(List<DispenseBehavior> otherwise) {
+		return new ImmutableList.Builder<DispenseBehavior>().add(
+			new ActivatePortalBehaviour(this)
+		).addAll(otherwise).build();
 	}
 
 	@Override
@@ -365,7 +393,7 @@ public class PortalBlockObject implements BaseBlock {
 			if (defaultBlocks.isEmpty()) {
 				defaultBlocks = List.of(Blocks.AIR.defaultBlockState());
 			}
-			StructureTemplate structure = new StructureTemplate();
+			StructureTemplate structure = StructureTemplateHelper.createEmpty();
 			final int endX = 3;
 			final int endY = 4;
 			List<StructureTemplate.StructureBlockInfo> fullBlocks = new ArrayList<>();
@@ -393,8 +421,7 @@ public class PortalBlockObject implements BaseBlock {
 		}
 
 		public ValidStructureWithOffset addPlatformIfNecessary(Level world, PortalBlockObject portal) {
-			var structure = new StructureTemplate();
-			structure.load(
+			var structure = StructureTemplate.load(
 					world.registryAccess().lookupOrThrow(Registries.BLOCK),
 					structure().save(new CompoundTag())
 			);

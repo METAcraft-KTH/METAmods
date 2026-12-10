@@ -1,8 +1,8 @@
 package se.metacraft.ovvar;
 
-import com.mojang.brigadier.arguments.BoolArgumentType;
-import com.mojang.brigadier.arguments.IntegerArgumentType;
-import com.mojang.brigadier.arguments.StringArgumentType;
+import net.minecraft.commands.arguments.BooleanArgument;
+import net.minecraft.commands.arguments.IntegerArgument;
+import net.minecraft.commands.arguments.StringArgument;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.DynamicCommandExceptionType;
@@ -19,7 +19,7 @@ import net.fabricmc.fabric.api.permission.v1.PermissionPredicates;
 import net.minecraft.util.Prediction;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
-import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.suggestions.SuggestionContext;
 import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.commands.arguments.GameProfileArgument;
 import net.minecraft.server.players.NameAndId;
@@ -135,27 +135,27 @@ public final class ModCommands {
 						.then(Commands.literal("patch").requires(GAMEMASTER)
 								.then(Commands.literal("give")
 										.then(Commands.argument("targets", EntityArgument.players())
-												.then(Commands.argument("patch", StringArgumentType.word())
-														.suggests((ctx, builder) -> SharedSuggestionProvider.suggest(Patches.all().stream().map(Patches.Patch::id), builder))
+												.then(Commands.argument("patch", StringArgument.word())
+														.suggests((ctx, builder) -> SuggestionContext.suggest(Patches.all().stream().map(Patches.Patch::id), builder))
 														.executes(ctx -> patchGive(ctx, 1))
-														.then(Commands.argument("count", IntegerArgumentType.integer(1, 64))
-																.executes(ctx -> patchGive(ctx, IntegerArgumentType.getInteger(ctx, "count"))))))))
+														.then(Commands.argument("count", IntegerArgument.integer(1, 64))
+																.executes(ctx -> patchGive(ctx, IntegerArgument.getInteger(ctx, "count"))))))))
 						.then(Commands.literal("give").requires(GAMEMASTER)
 								.then(chapterArg()
 										.executes(ctx -> give(ctx, ctx.getSource().getPlayerOrException(), ""))
 										.then(patchesArg().executes(ctx -> give(ctx, ctx.getSource().getPlayerOrException(),
-												StringArgumentType.getString(ctx, "patches")))))
+												StringArgument.getString(ctx, "patches")))))
 								.then(Commands.argument("player", EntityArgument.player())
 										.then(chapterArg()
 												.executes(ctx -> give(ctx, EntityArgument.getPlayer(ctx, "player"), ""))
 												.then(patchesArg().executes(ctx -> give(ctx, EntityArgument.getPlayer(ctx, "player"),
-														StringArgumentType.getString(ctx, "patches")))))))
+														StringArgument.getString(ctx, "patches")))))))
 						.then(Commands.literal("patches").requires(GAMEMASTER)
 								.then(patchesArg().executes(ModCommands::resew)))
 						.then(Commands.literal("showcase").requires(GAMEMASTER)
 								.then(chapterArg().executes(ctx -> showcase(ctx, true))
-										.then(Commands.argument("mannequin", BoolArgumentType.bool())
-												.executes(ctx -> showcase(ctx, BoolArgumentType.getBool(ctx, "mannequin"))))))
+										.then(Commands.argument("mannequin", BooleanArgument.bool())
+												.executes(ctx -> showcase(ctx, BooleanArgument.getBool(ctx, "mannequin"))))))
 						.then(Commands.literal("mob").requires(GAMEMASTER)
 								.executes(ctx -> mob(ctx, EquipmentSlot.LEGS))
 								.then(Commands.literal("ovve").executes(ctx -> mob(ctx, EquipmentSlot.LEGS)))
@@ -165,11 +165,11 @@ public final class ModCommands {
 						.then(Commands.literal("minigame").requires(GAMEMASTER)
 								.executes(ctx -> minigame(ctx, null, 0))
 								.then(Commands.literal("on").executes(ctx -> minigame(ctx, true, 0))
-										.then(Commands.argument("stitches", IntegerArgumentType.integer(OvvarConfig.MIN_STITCHES, OvvarConfig.MAX_STITCHES))
-												.executes(ctx -> minigame(ctx, true, IntegerArgumentType.getInteger(ctx, "stitches")))))
+										.then(Commands.argument("stitches", IntegerArgument.integer(OvvarConfig.MIN_STITCHES, OvvarConfig.MAX_STITCHES))
+												.executes(ctx -> minigame(ctx, true, IntegerArgument.getInteger(ctx, "stitches")))))
 								.then(Commands.literal("off").executes(ctx -> minigame(ctx, false, 0))))
 						.then(Commands.literal("stitch").requires(GAMEMASTER)
-								.then(Commands.argument("placement", StringArgumentType.word()).executes(ModCommands::stitch)))
+								.then(Commands.argument("placement", StringArgument.word()).executes(ModCommands::stitch)))
 						.then(Commands.literal("aimlog").requires(GAMEMASTER)
 								.then(Commands.literal("on").executes(ctx -> aimLog(ctx, true)))
 								.then(Commands.literal("off").executes(ctx -> aimLog(ctx, false))))
@@ -186,25 +186,25 @@ public final class ModCommands {
 								.then(Commands.literal("reconnect").executes(ModCommands::storeReconnect))
 								.then(Commands.literal("import")
 										.executes(ctx -> storeImport(ctx, Wardrobes.defaultFileDirectory(ctx.getSource().getServer())))
-										.then(Commands.argument("directory", StringArgumentType.greedyString())
-												.executes(ctx -> storeImport(ctx, Path.of(StringArgumentType.getString(ctx, "directory")))))))));
+										.then(Commands.argument("directory", StringArgument.greedyString())
+												.executes(ctx -> storeImport(ctx, Path.of(StringArgument.getString(ctx, "directory")))))))));
 	}
 
 	private static com.mojang.brigadier.builder.RequiredArgumentBuilder<CommandSourceStack, String> chapterArg() {
-		return Commands.argument("chapter", StringArgumentType.word())
-				.suggests((ctx, builder) -> SharedSuggestionProvider.suggest(Arrays.stream(Chapter.values()).map(c -> c.id), builder));
+		return Commands.argument("chapter", StringArgument.word())
+				.suggests((ctx, builder) -> SuggestionContext.suggest(Arrays.stream(Chapter.values()).map(c -> c.id), builder));
 	}
 
 	private static com.mojang.brigadier.builder.RequiredArgumentBuilder<CommandSourceStack, String> patchesArg() {
-		return Commands.argument("patches", StringArgumentType.greedyString())
-				.suggests((ctx, builder) -> SharedSuggestionProvider.suggest(Stream.concat(Stream.of("all", "none"),
+		return Commands.argument("patches", StringArgument.greedyString())
+				.suggests((ctx, builder) -> SuggestionContext.suggest(Stream.concat(Stream.of("all", "none"),
 						Stream.concat(Patches.all().stream().map(Patches.Patch::id),
 								Arrays.stream(Spot.values()).flatMap(spot -> Patches.all().stream().filter(p -> p.fits(spot))
 										.map(p -> new Placement(spot, p).key())))), builder));
 	}
 
 	private static Chapter chapter(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
-		String name = StringArgumentType.getString(ctx, "chapter");
+		String name = StringArgument.getString(ctx, "chapter");
 		return Arrays.stream(Chapter.values()).filter(c -> c.id.equals(name)).findFirst().orElseThrow(() -> UNKNOWN_CHAPTER.create(name));
 	}
 
@@ -279,7 +279,7 @@ public final class ModCommands {
 	/** Opens the stitching dialog for a placement on the nearest stand wearing an ovve, aim or no aim — for looking at the dialog. */
 	private static int stitch(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
 		ServerPlayer player = ctx.getSource().getPlayerOrException();
-		String key = StringArgumentType.getString(ctx, "placement");
+		String key = StringArgument.getString(ctx, "placement");
 		if (!Placement.isKey(key)) throw UNKNOWN_PATCH.create(key + " (want cell.patch)");
 		Placement placement = Placement.parse(key);
 		ArmorStand stand = player.level().getEntitiesOfClass(ArmorStand.class, player.getBoundingBox().inflate(8)).stream()
@@ -331,7 +331,7 @@ public final class ModCommands {
 		ServerPlayer player = ctx.getSource().getPlayerOrException();
 		ItemStack held = player.getMainHandItem();
 		if (!(held.getItem() instanceof OvveItem)) throw NOT_AN_OVVE.create(held.getItem().toString());
-		List<Placement> patches = patches(StringArgumentType.getString(ctx, "patches"));
+		List<Placement> patches = patches(StringArgument.getString(ctx, "patches"));
 		SpotPlacements design = fromList(patches);
 		UUID owner = OvveItem.owner(held);
 		if (owner != null && held.getItem() instanceof OvveItem item) {
@@ -529,7 +529,7 @@ public final class ModCommands {
 
 	/** {@code patch give <targets> <patch> [count]}: into each player's stash, with the flourish. */
 	private static int patchGive(CommandContext<CommandSourceStack> ctx, int count) throws CommandSyntaxException {
-		String id = StringArgumentType.getString(ctx, "patch");
+		String id = StringArgument.getString(ctx, "patch");
 		if (!Patches.exists(id)) throw UNKNOWN_PATCH.create(id);
 		Patches.Patch patch = Patches.get(id);
 		var targets = EntityArgument.getPlayers(ctx, "targets");

@@ -1,6 +1,7 @@
 package se.metacraft.trample_rules;
 
-import com.mojang.brigadier.arguments.BoolArgumentType;
+import net.fabricmc.fabric.api.gamerule.v1.GameRuleBuilder;
+import net.minecraft.commands.arguments.BooleanArgument;
 import com.mojang.serialization.Codec;
 import net.fabricmc.api.ModInitializer;
 import net.minecraft.core.Registry;
@@ -35,11 +36,7 @@ public class TrampleRules implements ModInitializer {
 	private static GameRule<@NotNull Boolean> registerBoolean(String id, GameRuleCategory category) {
 		return Registry.register(
 				BuiltInRegistries.GAME_RULE, Identifier.fromNamespaceAndPath(NAMESPACE, id),
-				new GameRule<>(
-						category, GameRuleType.BOOL, BoolArgumentType.bool(),
-						GameRuleTypeVisitor::visitBoolean, Codec.BOOL,
-						(b) -> b ? 1 : 0, true, FeatureFlagSet.of()
-				)
+				GameRuleBuilder.forBoolean(true).category(category).build()
 		);
 	}
 

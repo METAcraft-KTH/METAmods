@@ -1,6 +1,7 @@
 package se.metacraft.weather.rainseason;
 
-import com.mojang.brigadier.arguments.DoubleArgumentType;
+import net.minecraft.commands.CommandPermissionLevels;
+import net.minecraft.commands.arguments.DoubleArgument;
 import com.mojang.brigadier.context.CommandContext;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.minecraft.commands.CommandSourceStack;
@@ -15,7 +16,7 @@ public class RainSeasonCommand {
 		CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) ->
 			dispatcher.register(
 				Commands.literal("rainseason")
-					.requires(ctx -> ctx.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER))
+					.requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
 					.then(
 						Commands.literal("info")
 							.executes(RainSeasonCommand::info)
@@ -32,9 +33,9 @@ public class RainSeasonCommand {
 						Commands.literal("percentage")
 							.executes(RainSeasonCommand::getPercentage)
 							.then(
-								Commands.argument("percentage", DoubleArgumentType.doubleArg(0.01, 1.0))
+								Commands.argument("percentage", DoubleArgument.doubleArg(0.01, 1.0))
 									.executes(ctx -> {
-										double percentage = DoubleArgumentType.getDouble(ctx, "percentage");
+										double percentage = DoubleArgument.getDouble(ctx, "percentage");
 										return RainSeasonCommand.setPercentage(ctx, percentage);
 									})
 							)

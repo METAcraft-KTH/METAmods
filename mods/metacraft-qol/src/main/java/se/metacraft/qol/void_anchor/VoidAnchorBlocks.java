@@ -1,5 +1,6 @@
 package se.metacraft.qol.void_anchor;
 
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import se.metacraft.qol.Qol;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
@@ -28,7 +29,9 @@ public class VoidAnchorBlocks {
 		var key = ResourceKey.create(Registries.BLOCK, Qol.getID(id));
 		var block = Registry.registerForHolder(BuiltInRegistries.BLOCK, key, creator.apply(settings.setId(key)));
 		// shown as a note block, which would make it sound like wood
-		PolymerBlockSounds.patch(block.value());
+		ServerLifecycleEvents.SERVER_STARTED.register(server -> {
+			PolymerBlockSounds.patch(block.value(), server.overworld());
+		});
 		return block;
 	}
 

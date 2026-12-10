@@ -1,6 +1,7 @@
 package se.metacraft.lib.condition.conditions;
 
 import com.mojang.serialization.MapCodec;
+import org.jspecify.annotations.Nullable;
 import se.metacraft.lib.condition.METAcraftConditions;
 import se.metacraft.lib.condition.METAcraftContextParameters;
 
@@ -28,6 +29,11 @@ public class IsNearGround implements LootItemCondition {
 	@Override
 	public MapCodec<? extends LootItemCondition> codec() {
 		return METAcraftConditions.IS_NEAR_GROUND;
+	}
+
+	@Override
+	public @Nullable Boolean constantValue(ConstantConditionEvaluationContext context) {
+		return null;
 	}
 
 	@Override
@@ -59,12 +65,6 @@ public class IsNearGround implements LootItemCondition {
 
 	@Override
 	public void validate(ValidationContext reporter) {
-		LootItemCondition.super.validate(reporter);
 		METAcraftContextParameters.validateEntityOrBlockEntity(reporter, METAcraftContextParameters.BOUNDING_BOX);
-	}
-
-	@Override
-	public Set<ContextKey<?>> getReferencedContextParams() {
-		return Set.of(LootContextParams.ORIGIN);
 	}
 }

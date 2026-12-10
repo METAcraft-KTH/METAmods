@@ -1,5 +1,7 @@
 package se.metacraft.fake_players;
 
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import net.minecraft.commands.ParseContext;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.dedicated.DedicatedServer;
 
@@ -45,7 +47,14 @@ public final class Playback {
 
 	/** Whether Carpet's {@code /player} command is installed. */
 	public static boolean hasCarpet(MinecraftServer server) {
-		return server.getCommands().getDispatcher().getRoot().getChild("player") != null;
+		try {
+			server.getCommands().parseBox().parse(
+				"player", ParseContext.of(server.createCommandSourceStack())
+			).unpack();
+			return true;
+		} catch (CommandSyntaxException err) {
+			return false;
+		}
 	}
 
 	/** Starts a run and returns its number. */

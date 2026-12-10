@@ -1,9 +1,10 @@
 package se.metacraft.moredyes;
 
-import com.mojang.brigadier.arguments.StringArgumentType;
+import net.minecraft.commands.arguments.StringArgument;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
+import net.minecraft.commands.suggestions.SuggestionProviders;
 import se.metacraft.moredyes.color.ModColor;
 import se.metacraft.moredyes.color.ModColors;
 import se.metacraft.moredyes.content.Family;
@@ -14,7 +15,7 @@ import net.fabricmc.fabric.api.permission.v1.PermissionPredicates;
 import net.minecraft.util.Prediction;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
-import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.suggestions.SuggestionContext;
 import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.commands.arguments.coordinates.BlockPosArgument;
 import net.minecraft.core.BlockPos;
@@ -68,9 +69,12 @@ public final class ModCommands {
 						.requires(PermissionPredicates.require(Identifier.fromNamespaceAndPath(MoreDyes.MOD_ID, "command"), PermissionLevel.GAMEMASTERS))
 						.then(Commands.literal("dye")
 								.then(Commands.argument("targets", EntityArgument.entities())
-										.then(Commands.argument("color", StringArgumentType.word())
-												.suggests((ctx, builder) -> SharedSuggestionProvider.suggest(
-														ModColors.all().stream().map(ModColor::id), builder))
+										.then(Commands.argument("color", StringArgument.word())
+												.suggests(SuggestionProviders.serverOnly(
+													(server, ctx, builder) -> SuggestionContext.suggest(
+														ModColors.all().stream().map(ModColor::id), builder
+													)
+												))
 												.executes(ModCommands::dye))))
 						.then(Commands.literal("give")
 								.executes(ctx -> give(ctx, ctx.getSource().getPlayerOrException()))
@@ -99,7 +103,7 @@ public final class ModCommands {
 	}
 
 	private static int dye(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
-		ModColor color = ModColors.getOrNull(StringArgumentType.getString(ctx, "color"));
+		ModColor color = ModColors.getOrNull(StringArgument.getString(ctx, "color"));
 		if (color == null) throw UNKNOWN_COLOR.create();
 		int n = 0;
 		for (Entity e : EntityArgument.getEntities(ctx, "targets")) {

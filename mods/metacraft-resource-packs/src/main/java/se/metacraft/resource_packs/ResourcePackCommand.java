@@ -4,10 +4,12 @@ import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.suggestion.SuggestionProvider;
 import net.fabricmc.fabric.api.permission.v1.PermissionPredicates;
+import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
-import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.suggestions.SuggestionContext;
 import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.commands.arguments.UuidArgument;
+import net.minecraft.commands.suggestions.SuggestionProviders;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
@@ -22,19 +24,21 @@ import static net.minecraft.commands.Commands.literal;
 
 public class ResourcePackCommand {
 
-	public static final SuggestionProvider<CommandSourceStack> PACKS = (ctx, builder) -> {
-		return SharedSuggestionProvider.suggest(
+	public static final SuggestionProvider<CommandSourceStack> PACKS = SuggestionProviders.serverOnly(
+		(server, ctx, builder) -> {
+			return SuggestionContext.suggest(
 				ResourcePackConfig.getConfig().getResourcePacks().stream().filter(
-						e -> !e.getValue().isGlobal()
+					e -> !e.getValue().isGlobal()
 				).map(e -> e.getKey().toString()),
 				builder
-		);
-	};
+			);
+		}
+	);
 
 	private static final Component RELOADED = Component.literal("Reloaded resource packs");
 
 	public static void register(
-			CommandDispatcher<CommandSourceStack> dispatcher, HolderLookup.Provider lookup
+			CommandDispatcher<CommandSourceStack> dispatcher, CommandBuildContext buildContext
 	) {
 		dispatcher.register(
 				literal("metacraft-resource-pack").requires(

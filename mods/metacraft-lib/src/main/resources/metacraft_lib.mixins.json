@@ -37,7 +37,6 @@
 		"RegistryLayerAccessor",
 		"RegistryLoadTaskPendingRegistrationMixin",
 		"RegistryOpsAccessor",
-		"RegistryOpsAccessor$HolderLookupAdapter",
 		"ServerCommonPacketListenerImplMixin",
 		"ServerGamePacketListenerImplMixin",
 		"ServerLevelMixin",

@@ -5,6 +5,7 @@ import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.*;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
+import se.metacraft.lib.util.helper.StructureTemplateHelper;
 
 public record SerialisedStructure(CompoundTag data) {
 	public static final Codec<SerialisedStructure> CODEC = CompoundTag.CODEC.xmap(
@@ -24,7 +25,7 @@ public record SerialisedStructure(CompoundTag data) {
 	}
 
 	public StructureTemplate parse(HolderLookup.Provider lookup) {
-		StructureTemplate template = new StructureTemplate();
+		StructureTemplate template = StructureTemplateHelper.createEmpty();
 		//StructureTemplate#readNbt only accepts an int list, but codecs sometimes like to replace it with an int array.
 		var size = data.get(StructureTemplate.SIZE_TAG);
 		if (size instanceof IntArrayTag array) {

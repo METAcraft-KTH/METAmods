@@ -81,7 +81,7 @@ public class BedrockDrillItem extends Item implements PolymerItem {
 				int progressTicks = totalDuration - remainingUseDuration;
 				int progress = Mth.floor(progressTicks * 10.0f / totalDuration);
 				int prevProgress = Mth.floor((progressTicks-1) * 10.0f / totalDuration);
-				level.playSound(null, p, SoundEvents.STONE_BREAK, SoundSource.PLAYERS);
+				level.playSound(null, p, SoundEvents.STONE.breakSound().orElseThrow(), SoundSource.PLAYERS);
 				if (level instanceof ServerLevel sl) {
 					sl.sendParticles(
 							new BlockParticleOption(ParticleTypes.BLOCK, Blocks.BEDROCK.defaultBlockState()),

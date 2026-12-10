@@ -344,13 +344,8 @@ public class WorldCache implements WorldGenLevel {
 	}
 
 	@Override
-	public BiomeManager getBiomeManager() {
-		return world.getBiomeManager();
-	}
-
-	@Override
-	public Holder<Biome> getUncachedNoiseBiome(int biomeX, int biomeY, int biomeZ) {
-		return world.getUncachedNoiseBiome(biomeX, biomeY, biomeZ);
+	public Holder<Biome> getUncachedBiome(int biomeX, int biomeY, int biomeZ) {
+		return world.getUncachedBiome(biomeX, biomeY, biomeZ);
 	}
 
 	@Override

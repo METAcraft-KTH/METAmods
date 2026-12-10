@@ -7,6 +7,7 @@ import eu.pb4.polymer.core.api.entity.PolymerEntity;
 import net.fabricmc.fabric.api.networking.v1.context.PacketContext;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.core.dispenser.DispenseBehavior;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.server.level.ServerLevel;
@@ -33,6 +34,7 @@ import se.metacraft.bosses.boss.attacks.SpawnEntityAttackBase;
 import se.metacraft.bosses.entity.BossEntities;
 import se.metacraft.bosses.mixin.OminousItemSpawnerAccessor;
 
+import java.util.List;
 import java.util.Optional;
 
 public class ItemSpawnerWithTarget extends OminousItemSpawner implements PolymerEntity, EntityTarget.CanSetOwner, EntityTarget.CanSetTarget {
@@ -185,7 +187,7 @@ public class ItemSpawnerWithTarget extends OminousItemSpawner implements Polymer
 	}
 
 	@Override
-	public Optional<Vec3> metacraft_bosses$getDirection(Projectile projectile, ProjectileItem.DispenseConfig settings) {
+	public Optional<Vec3> metacraft_bosses$getDirection(Projectile projectile, List<DispenseBehavior> settings) {
 		owner.getEntity().ifPresent(projectile::setOwner);
 		return target.getEntity().map(
 				entity -> EntityAIHelper.getDirection(projectile, entity)

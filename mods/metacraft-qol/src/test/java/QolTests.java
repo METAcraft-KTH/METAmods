@@ -1,4 +1,4 @@
-import com.mojang.brigadier.arguments.BoolArgumentType;
+import net.minecraft.commands.arguments.BooleanArgument;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.serialization.JsonOps;
 import io.netty.channel.embedded.EmbeddedChannel;
@@ -87,8 +87,8 @@ public class QolTests {
 	}
 
 	private static LiteralArgumentBuilder<CommandSourceStack> toggle(String feature, BiFunction<QolConfig, Boolean, QolConfig> withEnabled) {
-		return Commands.literal(feature).then(Commands.argument("enabled", BoolArgumentType.bool()).executes(ctx -> {
-			var changed = withEnabled.apply(QolConfig.getInstance(), BoolArgumentType.getBool(ctx, "enabled"));
+		return Commands.literal(feature).then(Commands.argument("enabled", BooleanArgument.bool()).executes(ctx -> {
+			var changed = withEnabled.apply(QolConfig.getInstance(), BooleanArgument.getBool(ctx, "enabled"));
 			var json = QolConfig.CODEC.codec().encodeStart(JsonOps.INSTANCE, changed).getOrThrow();
 			try {
 				Files.writeString(QolConfig.PATH, json.toString());

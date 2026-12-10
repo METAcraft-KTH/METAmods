@@ -1,6 +1,6 @@
 package se.metacraft.cutscenes;
 
-import com.mojang.brigadier.arguments.StringArgumentType;
+import net.minecraft.commands.arguments.StringArgument;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.DynamicCommandExceptionType;
@@ -8,8 +8,9 @@ import com.mojang.brigadier.suggestion.SuggestionProvider;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.permission.v1.PermissionPredicates;
 import net.minecraft.commands.CommandSourceStack;
-import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.suggestions.SuggestionContext;
 import net.minecraft.commands.arguments.EntityArgument;
+import net.minecraft.commands.suggestions.SuggestionProviders;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
@@ -38,12 +39,16 @@ public class Commands {
 			o -> () -> "Another cutscene is already playing with the name " + o
 	);
 
-	private static final SuggestionProvider<CommandSourceStack> SUGGEST_CUTSCENES = (ctx, builder) -> SharedSuggestionProvider.suggest(
-			CutscenesConfig.getOrCreateConfig(ctx.getSource().getServer()).getCutsceneNames(), builder
+	private static final SuggestionProvider<CommandSourceStack> SUGGEST_CUTSCENES = SuggestionProviders.serverOnly(
+		(server, ctx, builder) -> SuggestionContext.suggest(
+			CutscenesConfig.getOrCreateConfig(server).getCutsceneNames(), builder
+		)
 	);
 
-	private static final SuggestionProvider<CommandSourceStack> SUGGEST_MULTIPLAYER_CUTSCENES = (ctx, builder) -> SharedSuggestionProvider.suggest(
-			MultiplayerCutsceneManager.getInstance(ctx.getSource().getServer()).getCutsceneNames(), builder
+	private static final SuggestionProvider<CommandSourceStack> SUGGEST_MULTIPLAYER_CUTSCENES = SuggestionProviders.serverOnly(
+		(server, ctx, builder) -> SuggestionContext.suggest(
+			MultiplayerCutsceneManager.getInstance(server).getCutsceneNames(), builder
+		)
 	);
 
 	private static int playCutscene(CommandContext<CommandSourceStack> ctx, String cutscene, ServerPlayer player) throws CommandSyntaxException {
@@ -231,15 +236,15 @@ public class Commands {
 				dispatcher.register(
 					literal("cutscene").then(
 						literal("play").requires(PermissionPredicates.require(Cutscenes.getID("cutscenes.play"), PermissionLevel.GAMEMASTERS)).then(
-							argument("cutscene", StringArgumentType.word()).suggests(SUGGEST_CUTSCENES).executes(
+							argument("cutscene", StringArgument.word()).suggests(SUGGEST_CUTSCENES).executes(
 								ctx -> playCutscene(
-										ctx, StringArgumentType.getString(ctx, "cutscene"),
+										ctx, StringArgument.getString(ctx, "cutscene"),
 										ctx.getSource().getPlayerOrException()
 								)
 							).then(
 								argument("player", EntityArgument.player()).executes(
 									ctx -> playCutscene(
-											ctx, StringArgumentType.getString(ctx, "cutscene"),
+											ctx, StringArgument.getString(ctx, "cutscene"),
 											EntityArgument.getPlayer(ctx, "player")
 									)
 								)
@@ -293,17 +298,17 @@ public class Commands {
 					).then(
 						literal("multiplayer").then(
 							literal("setup").requires(PermissionPredicates.require(Cutscenes.getID("cutscenes.multiplayer.setup"), PermissionLevel.GAMEMASTERS)).then(
-								argument("cutscene", StringArgumentType.word()).suggests(SUGGEST_CUTSCENES).then(
-									argument("name", StringArgumentType.word()).executes(
+								argument("cutscene", StringArgument.word()).suggests(SUGGEST_CUTSCENES).then(
+									argument("name", StringArgument.word()).executes(
 										ctx -> playMultiplayerCutscene(
-											ctx, StringArgumentType.getString(ctx, "cutscene"),
-											StringArgumentType.getString(ctx, "name"), List.of()
+											ctx, StringArgument.getString(ctx, "cutscene"),
+											StringArgument.getString(ctx, "name"), List.of()
 										)
 									).then(
 										argument("players", EntityArgument.players()).executes(
 											ctx -> playMultiplayerCutscene(
-													ctx, StringArgumentType.getString(ctx, "cutscene"),
-													StringArgumentType.getString(ctx, "name"),
+													ctx, StringArgument.getString(ctx, "cutscene"),
+													StringArgument.getString(ctx, "name"),
 													EntityArgument.getPlayers(ctx, "players")
 											)
 										)
@@ -314,9 +319,9 @@ public class Commands {
 							literal("join").requires(
 								PermissionPredicates.require(Cutscenes.getID("cutscenes.multiplayer.join"), PermissionLevel.ALL)
 							).then(
-								argument("name", StringArgumentType.word()).suggests(SUGGEST_MULTIPLAYER_CUTSCENES).executes(
+								argument("name", StringArgument.word()).suggests(SUGGEST_MULTIPLAYER_CUTSCENES).executes(
 										ctx -> joinMultiplayerCutscene(
-												ctx, StringArgumentType.getString(ctx, "name"),
+												ctx, StringArgument.getString(ctx, "name"),
 												List.of(ctx.getSource().getPlayerOrException())
 										)
 								).then(
@@ -324,7 +329,7 @@ public class Commands {
 										PermissionPredicates.require(Cutscenes.getID("cutscenes.multiplayer.join.others"), PermissionLevel.GAMEMASTERS)
 									).executes(
 										ctx -> joinMultiplayerCutscene(
-												ctx, StringArgumentType.getString(ctx, "name"),
+												ctx, StringArgument.getString(ctx, "name"),
 												EntityArgument.getPlayers(ctx, "players")
 										)
 									)
@@ -334,8 +339,8 @@ public class Commands {
 							literal("stop").requires(
 								PermissionPredicates.require(Cutscenes.getID("cutscenes.multiplayer.stop"), PermissionLevel.GAMEMASTERS)
 							).then(
-								argument("name", StringArgumentType.string()).suggests(SUGGEST_MULTIPLAYER_CUTSCENES).executes(
-										ctx -> endMultiplayerCutscene(ctx, StringArgumentType.getString(ctx, "name"))
+								argument("name", StringArgument.string()).suggests(SUGGEST_MULTIPLAYER_CUTSCENES).executes(
+										ctx -> endMultiplayerCutscene(ctx, StringArgument.getString(ctx, "name"))
 								)
 							)
 						).then(

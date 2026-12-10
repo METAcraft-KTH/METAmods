@@ -1,5 +1,6 @@
 package se.metacraft.relay.blocks.block;
 
+import com.mojang.serialization.MapCodec;
 import eu.pb4.polymer.blocks.api.BlockModelType;
 import eu.pb4.polymer.blocks.api.PolymerBlockModel;
 import eu.pb4.polymer.blocks.api.PolymerBlockResourceUtils;
@@ -17,8 +18,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponentPatch;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.dispenser.BlockSource;
-import net.minecraft.core.dispenser.DispenseItemBehavior;
-import net.minecraft.core.dispenser.OptionalDispenseItemBehavior;
+import net.minecraft.core.dispenser.DispenseBehavior;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.Identifier;
@@ -52,6 +52,7 @@ import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.NonNull;
 import se.metacraft.relay.Relay;
 import se.metacraft.relay.blocks.entity.RelayBlockEntity;
 import se.metacraft.relay.items.RelayComponents;
@@ -268,16 +269,20 @@ public class RelayBlock extends Block implements PolymerTexturedBlock, EntityBlo
 		return super.useItemOn(stack, state, world, pos, player, hand, hit);
 	}
 
-	public static class RefillBehaviour extends OptionalDispenseItemBehavior {
+	public static class RefillBehaviour implements DispenseBehavior {
 
-		private final DispenseItemBehavior fallback;
+		private static final RefillBehaviour INSTANCE = new RefillBehaviour();
 
-		public RefillBehaviour(DispenseItemBehavior fallback) {
-			this.fallback = fallback;
+		public static final MapCodec<RefillBehaviour> CODEC = MapCodec.unit(INSTANCE);
+
+		public static RefillBehaviour getInstance() {
+			return INSTANCE;
 		}
 
+		private RefillBehaviour() {}
+
 		@Override
-		protected ItemStack execute(BlockSource pointer, ItemStack stack) {
+		public @NonNull DispenseResult execute(BlockSource pointer, @NonNull ItemStack stack) {
 			Direction direction = pointer.state().getValue(DispenserBlock.FACING);
 			BlockPos targetPos = pointer.pos().relative(direction);
 			var targetState = pointer.level().getBlockState(targetPos);
@@ -285,14 +290,17 @@ public class RelayBlock extends Block implements PolymerTexturedBlock, EntityBlo
 				if (canCharge(targetState)) {
 					charge(pointer.level(), targetPos, targetState, null);
 					stack.shrink(1);
-					setSuccess(true);
+					return DispenseResult.success(stack);
 				} else {
-					setSuccess(false);
+					return DispenseResult.stoppingFailure();
 				}
-
-				return stack;
 			}
-			return fallback.dispense(pointer, stack);
+			return DispenseResult.failure();
+		}
+
+		@Override
+		public @NonNull MapCodec<? extends DispenseBehavior> codec() {
+			return CODEC;
 		}
 	}
 

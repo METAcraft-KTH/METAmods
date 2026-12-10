@@ -227,13 +227,13 @@ public final class OvveFeet {
 		if (base == null) return;
 		GameProfile profile = context == null ? null : context.get(PacketContext.GAME_PROFILE);
 		Looks.Look look = Looks.look(garment, Piece.BOTTOM, profile == null ? null : profile.id());
-		client.set(DataComponents.EQUIPPABLE, Equippable.builder(EquipmentSlot.FEET)
-				.setEquipSound(base.equipSound())
-				.setAsset(EquipmentJson.feetAsset(material == null ? NONE : material))
-				.setDamageOnHurt(base.damageOnHurt())
-				.setSwappable(material != null && base.swappable())
-				.setDispensable(material != null && base.dispensable())
-				.build());
+		var builder = Equippable.builder(EquipmentSlot.FEET)
+			.setAsset(EquipmentJson.feetAsset(material == null ? NONE : material))
+			.setDamageOnHurt(base.damageOnHurt())
+			.setSwappable(material != null && base.swappable())
+			.setDispensable(material != null && base.dispensable());
+		base.equipSound().ifPresent(builder::setEquipSound);
+		client.set(DataComponents.EQUIPPABLE, builder.build());
 		TooltipDisplay display = client.getOrDefault(DataComponents.TOOLTIP_DISPLAY, TooltipDisplay.DEFAULT);
 		if (look.feetDye() != 0) {
 			client.set(DataComponents.DYED_COLOR, new DyedItemColor(look.feetDye()));

@@ -3,6 +3,7 @@ package se.metacraft.bundles.gametest;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.Items;
@@ -81,7 +82,7 @@ public final class BundlesGameTests {
 	public void transferFromASlotUsesTheFactor(GameTestHelper helper) {
 		BundleContents.Mutable m = mutable(bundle(2));
 		m.tryInsert(new ItemStack(Items.DIAMOND, 64));
-		var slot = new net.minecraft.world.inventory.Slot(new net.minecraft.world.SimpleContainer(1), 0, 0, 0);
+		var slot = new net.minecraft.world.inventory.Slot(new net.minecraft.world.SimpleContainer(1), 0, 0, 0, Slot.Section.INVENTORY);
 		slot.set(new ItemStack(Items.DIAMOND, 64));
 		int moved = m.tryTransfer(slot, helper.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL));
 		if (moved != 64) helper.fail("a half-full ×2 bundle took " + moved + " of 64 diamonds from a slot");

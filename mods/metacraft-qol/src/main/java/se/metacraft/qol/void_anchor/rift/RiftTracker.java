@@ -9,7 +9,6 @@ import net.minecraft.network.protocol.game.ClientboundPlayerRotationPacket;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.util.Mth;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.portal.TeleportTransition;
 import net.minecraft.world.phys.Vec3;
@@ -207,8 +206,8 @@ public final class RiftTracker {
 		if (player.isPassenger()) {
 			player.stopRiding();
 		}
-		double dx = Mth.clamp((centre.x - player.getX()) * 0.25, -0.5, 0.5);
-		double dz = Mth.clamp((centre.z - player.getZ()) * 0.25, -0.5, 0.5);
+		double dx = Math.clamp((centre.x - player.getX()) * 0.25, -0.5, 0.5);
+		double dz = Math.clamp((centre.z - player.getZ()) * 0.25, -0.5, 0.5);
 		player.setDeltaMovement(dx, -sink, dz);
 		player.syncVelocity = true;
 		player.resetFallDistance();
@@ -228,7 +227,7 @@ public final class RiftTracker {
 
 	/** How far along the tilt is after `tick` ticks, 0..1, slowing into the end. */
 	private static float eased(int tick) {
-		float t = Mth.clamp(tick / (float) LOOK_TICKS, 0, 1);
+		float t = Math.clamp(tick / (float) LOOK_TICKS, 0, 1);
 		return 1 - (1 - t) * (1 - t);
 	}
 

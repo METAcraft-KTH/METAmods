@@ -4,6 +4,7 @@ import com.google.common.collect.Lists;
 import com.mojang.serialization.*;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.advancements.predicates.ItemPredicate;
+import net.minecraft.commands.suggestions.SuggestionContext;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.core.component.DataComponentType;
@@ -106,8 +107,22 @@ public class PlayerOwnedProtectorate extends ZoneData {
 		return isOwner(player.getUUID());
 	}
 
+	public boolean isOwner(SuggestionContext context) {
+		if (context.entity() instanceof Player p) {
+			return isOwner(p);
+		}
+		return false;
+	}
+
 	public boolean isAdmin(Player player) {
 		return isAdmin(player.getUUID());
+	}
+
+	public boolean isAdmin(SuggestionContext context) {
+		if (context.entity() instanceof Player p) {
+			return isAdmin(p);
+		}
+		return false;
 	}
 
 	public boolean isAdmin(UUID player) {

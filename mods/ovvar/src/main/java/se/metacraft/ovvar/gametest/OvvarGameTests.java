@@ -1,5 +1,6 @@
 package se.metacraft.ovvar.gametest;
 
+import org.apache.commons.lang3.mutable.MutableInt;
 import se.metacraft.ovvar.OvvarConfig;
 import se.metacraft.ovvar.content.Chapter;
 import se.metacraft.ovvar.content.Looks;
@@ -376,13 +377,14 @@ public final class OvvarGameTests {
 			return null;
 		}
 		channel.outboundMessages().clear();
-		try {
-			int ran = server.getCommands().getDispatcher().execute("ovvar shaders", player.createCommandSourceStack());
-			if (ran != 1) { helper.fail("/ovvar shaders returned " + ran); return null; }
-		} catch (com.mojang.brigadier.exceptions.CommandSyntaxException e) {
-			helper.fail("/ovvar shaders did not run: " + e.getMessage());
-			return null;
-		}
+		MutableInt ran = new MutableInt(0);
+		server.getCommands().performPrefixedCommand(
+			player.createCommandSourceStack().withCallback((success, result) -> ran.setValue(result)).withSource(
+				server
+			),
+			"/ovvar shaders"
+		);
+		if (ran.intValue() != 1) { helper.fail("/ovvar shaders returned " + ran); return null; }
 		channel.runPendingTasks();
 		Object sent;
 		while ((sent = channel.readOutbound()) != null) {

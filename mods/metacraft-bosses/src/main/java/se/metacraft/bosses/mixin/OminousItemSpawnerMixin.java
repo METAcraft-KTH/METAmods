@@ -4,6 +4,7 @@ import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
 import com.llamalad7.mixinextras.sugar.ref.LocalRef;
+import net.minecraft.core.dispenser.DispenseBehavior;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.OminousItemSpawner;
@@ -15,6 +16,8 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.ModifyArgs;
 import org.spongepowered.asm.mixin.injection.invoke.arg.Args;
 import se.metacraft.bosses.extensions.OminousItemSpawnerExtension;
+
+import java.util.List;
 
 @Mixin(OminousItemSpawner.class)
 public abstract class OminousItemSpawnerMixin implements OminousItemSpawnerExtension {
@@ -59,7 +62,7 @@ public abstract class OminousItemSpawnerMixin implements OminousItemSpawnerExten
 					target = "Lnet/minecraft/world/entity/projectile/Projectile;spawnProjectileUsingShoot(Lnet/minecraft/world/entity/projectile/Projectile;Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/item/ItemStack;DDDFF)Lnet/minecraft/world/entity/projectile/Projectile;"
 			)
 	)
-	private void spawnProjectile(Args args, @Local ProjectileItem.DispenseConfig settings) {
+	private void spawnProjectile(Args args, @Local(name = "dispenseBehaviors") List<DispenseBehavior> settings) {
 		Vec3 direction = metacraft_bosses$getDirection(args.get(0), settings).orElse(new Vec3(args.get(3), args.get(4), args.get(5)));
 		args.set(3, direction.x);
 		args.set(4, direction.y);

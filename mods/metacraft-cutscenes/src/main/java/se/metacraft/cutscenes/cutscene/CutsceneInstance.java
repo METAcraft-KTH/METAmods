@@ -135,7 +135,7 @@ public class CutsceneInstance {
 	}
 
 	public LevelEntityGetter<Entity> getEntityLookup() {
-		return world.getEntityManager().getLookup();
+		return world.getCutsceneEntityManager().getLookup();
 	}
 
 	public boolean hasPlayers() {
@@ -545,19 +545,19 @@ public class CutsceneInstance {
 	}
 
 	public void addEntity(String id, Entity entity) {
-		world.getEntityManager().addEntity(id, entity);
+		world.getCutsceneEntityManager().addEntity(id, entity);
 	}
 
 	public Optional<Entity> getRootEntity(String id) {
-		return world.getEntityManager().getRootEntity(id);
+		return world.getCutsceneEntityManager().getRootEntity(id);
 	}
 
 	public Stream<Entity> getEntities(String id) {
-		return world.getEntityManager().getEntities(id);
+		return world.getCutsceneEntityManager().getEntities(id);
 	}
 
 	public Optional<String> getIDForEntity(Entity entity) {
-		return world.getEntityManager().getIDForEntity(entity);
+		return world.getCutsceneEntityManager().getIDForEntity(entity);
 	}
 
 	public IntervalMap<Transition> getTransitions() {

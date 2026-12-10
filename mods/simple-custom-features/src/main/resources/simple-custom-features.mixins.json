@@ -6,7 +6,6 @@
 	"mixins": [
 		"BlockInWorldAccessor",
 		"BlockStateBaseMixin",
-		"BuiltInRegistriesMixin",
 		"DataComponentInitializersAccessor",
 		"DataComponentInitializersAccessor$InitializerEntry",
 		"DataComponentInitializersMixin",

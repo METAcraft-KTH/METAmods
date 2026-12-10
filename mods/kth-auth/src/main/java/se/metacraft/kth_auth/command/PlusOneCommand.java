@@ -1,14 +1,17 @@
 package se.metacraft.kth_auth.command;
 
 import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.arguments.StringArgumentType;
+import net.minecraft.commands.arguments.StringArgument;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.suggestion.Suggestions;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
+import net.minecraft.commands.suggestions.SuggestionContext;
+import net.minecraft.commands.suggestions.SuggestionProviders;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import se.metacraft.kth_auth.KTHAuthTask;
 import se.metacraft.kth_auth.verify.Verifier;
@@ -28,10 +31,10 @@ public class PlusOneCommand {
 		dispatcher.register(
 			Commands.literal("+1")
 				.then(
-					Commands.argument("name", StringArgumentType.greedyString())
-						.suggests(this::suggestUnverifiedPlayers)
+					Commands.argument("name", StringArgument.greedyString())
+						.suggests(SuggestionProviders.serverOnly(this::suggestUnverifiedPlayers))
 						.executes(ctx -> {
-							String name = StringArgumentType.getString(ctx, "name");
+							String name = StringArgument.getString(ctx, "name");
 							return this.run(ctx, name);
 						})
 				)
@@ -71,7 +74,7 @@ public class PlusOneCommand {
 		return 1;
 	}
 
-	private CompletableFuture<Suggestions> suggestUnverifiedPlayers(CommandContext<CommandSourceStack> ctx, SuggestionsBuilder builder) {
+	private CompletableFuture<Suggestions> suggestUnverifiedPlayers(MinecraftServer server, CommandContext<? extends SuggestionContext> ctx, SuggestionsBuilder builder) {
 		String query = builder.getRemainingLowerCase();
 		for (KTHAuthTask task : this.verifier.getUnverifiedPlayers()) {
 			String name = task.getPlayerName().toLowerCase(Locale.ROOT);

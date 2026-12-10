@@ -75,7 +75,7 @@ public class WrappingRecordBuilderWithComments<T> implements RecordBuilderWithCo
 		if (message.getContents() instanceof TranslatableContents translatable) {
 			var translatableAccessor = (TranslatableContentsAccessor) translatable;
 			if (translatableAccessor.getDecomposedParts().size() == 1) {
-				var string = translatableAccessor.getDecomposedParts().getFirst().getString();
+				var string = translatableAccessor.getDecomposedParts().getFirst().getString(Component.STRING_SIZE_LIMIT);
 				if (string.equals(translatable.getFallback()) || string.equals(translatable.getKey())) {
 					translatableAccessor.setDecomposedWith(null);
 					translatableAccessor.callDecompose();

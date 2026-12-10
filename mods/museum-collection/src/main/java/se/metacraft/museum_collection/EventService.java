@@ -289,7 +289,7 @@ public final class EventService {
 				if (rewarded) {
 					player.sendSystemMessage(Component.literal("You have registered " + result.playerItems() + " items and earned the participation reward!")
 							.withStyle(ChatFormatting.GOLD));
-					play(player, SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, 0.7f);
+					play(player, SoundEvents.UI_TOAST_CHALLENGE_COMPLETE.value(), 0.7f);
 				}
 			}
 		}

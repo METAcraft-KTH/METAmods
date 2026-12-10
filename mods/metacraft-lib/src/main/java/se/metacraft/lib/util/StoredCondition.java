@@ -61,7 +61,7 @@ public interface StoredCondition {
 			LootParams lootParams = new LootParams.Builder(serverLevel)
 					.withParameter(LootContextParams.ORIGIN, source.getPosition())
 					.withOptionalParameter(LootContextParams.THIS_ENTITY, source.getEntity())
-					.create(LootContextParamSets.COMMAND);
+					.create(LootContextParamSets.COMMAND_PREDICATE);
 			LootContext lootContext = new LootContext.Builder(lootParams).create(Optional.empty());
 			lootContext.pushVisitedElement(LootContext.createVisitedEntry(condition));
 			return condition.test(lootContext);
@@ -116,8 +116,7 @@ public interface StoredCondition {
 			function.getFunctions(source.getServer()).forEach(function -> {
 				try {
 					var actualFunction = function.instantiate(
-							macroArgs.size() > index.intValue() ? macroArgs.get(index.getAndIncrement()) : lastTag,
-							source.getServer().getFunctions().getDispatcher()
+							macroArgs.size() > index.intValue() ? macroArgs.get(index.getAndIncrement()) : lastTag
 					);
 					Commands.executeCommandInContext(
 							source,

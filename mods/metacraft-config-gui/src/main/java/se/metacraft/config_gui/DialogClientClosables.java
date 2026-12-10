@@ -95,7 +95,7 @@ public class DialogClientClosables {
 				return Optional.of(Unit.INSTANCE);
 			}
 			return Optional.empty();
-		}, Style.EMPTY).isPresent();
+		}, Unit.INSTANCE, Style.EMPTY).isPresent();
 	}
 
 	public static boolean clientClosable(List<DialogBody> body, CommonDialogData commonData) {

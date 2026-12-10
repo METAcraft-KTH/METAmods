@@ -51,7 +51,7 @@ public final class RiftItems {
 
 	private static Item spawnEgg(String name, EntityType<?> type, Item look) {
 		var key = ResourceKey.create(Registries.ITEM, NetherRifts.getID(name));
-		return Registry.register(BuiltInRegistries.ITEM, key, new PolymerSpawnEggItem(look, new Item.Properties().setId(key).spawnEgg(type)));
+		return Registry.register(BuiltInRegistries.ITEM, key, new PolymerSpawnEggItem(look, new Item.Properties().setId(key).spawns(type)));
 	}
 
 	/**

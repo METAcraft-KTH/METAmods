@@ -6,6 +6,7 @@
 	"mixins": [
 		"ConcretePowderBlockAccessor",
 		"DispenserBlockMixin",
+		"ItemsMixin",
 		"LayeredCauldronBlockMixin"
 	],
 	"client": [

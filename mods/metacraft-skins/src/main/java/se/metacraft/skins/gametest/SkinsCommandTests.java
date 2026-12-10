@@ -1,11 +1,26 @@
 package se.metacraft.skins.gametest;
 
+import com.mojang.brigadier.context.CommandContext;
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.suggestion.Suggestion;
+import com.mojang.brigadier.suggestion.Suggestions;
+import com.mojang.brigadier.suggestion.SuggestionsBuilder;
 import com.mojang.datafixers.util.Pair;
 import com.mojang.util.UndashedUuid;
 import eu.pb4.polymer.core.api.entity.PolymerEntityUtils;
 import io.netty.buffer.ByteBuf;
 import io.netty.buffer.Unpooled;
+import net.minecraft.commands.ParseContext;
+import net.minecraft.commands.suggestions.SuggestionContext;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.core.Registry;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.permissions.PermissionSet;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.flag.FeatureFlagSet;
+import net.minecraft.world.level.Level;
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 import se.metacraft.skins.BoxSummary;
 import se.metacraft.skins.ItemLocation;
 import se.metacraft.skins.MetacraftSkins;
@@ -69,13 +84,10 @@ import java.net.http.HttpResponse;
 import java.nio.file.Files;
 import java.time.LocalDate;
 import java.time.ZoneOffset;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.List;
-import java.util.Optional;
-import java.util.Set;
-import java.util.UUID;
+import java.util.*;
 import java.util.concurrent.CompletableFuture;
+import java.util.function.Predicate;
+import java.util.stream.Stream;
 
 import static se.metacraft.skins.gametest.SkinFixtures.assertThat;
 
@@ -734,6 +746,15 @@ public final class SkinsCommandTests {
 		return player;
 	}
 
+	private static boolean checkCommand(String command, MinecraftServer server, CommandSourceStack source) {
+		try {
+			server.getCommands().parseBox().parse(command, ParseContext.of(source)).unpack();
+			return true;
+		} catch (CommandSyntaxException e) {
+			return false;
+		}
+	}
+
 	/**
 	 * There's no {@code extract} for anyone (the Skin Menu's Extract button replaced it), and
 	 * {@code list} is for admins only. Read off the command tree, since tab-completion doesn't
@@ -741,12 +762,11 @@ public final class SkinsCommandTests {
 	 */
 	private static void extractAndListAreNotPlayerCommands(GameTestHelper helper) {
 		MinecraftServer server = helper.getLevel().getServer();
-		var itemskins = server.getCommands().getDispatcher().getRoot().getChild("itemskins");
-		assertThat(itemskins.getChild("extract") == null, "/itemskins extract is still a command");
-		var list = itemskins.getChild("list");
-		assertThat(!list.canUse(server.createCommandSourceStack().withPermission(LevelBasedPermissionSet.ALL))
-				&& !list.canUse(server.createCommandSourceStack().withPermission(LevelBasedPermissionSet.GAMEMASTER))
-				&& list.canUse(server.createCommandSourceStack().withPermission(LevelBasedPermissionSet.ADMIN)), "/itemskins list isn't for admins only");
+		assertThat(!checkCommand("/itemskins extract", server, server.createCommandSourceStack()), "/itemskins extract is still a command");
+		var list = "/itemskins list";
+		assertThat(!checkCommand(list, server, server.createCommandSourceStack().withPermission(LevelBasedPermissionSet.ALL))
+				&& !checkCommand(list, server, server.createCommandSourceStack().withPermission(LevelBasedPermissionSet.GAMEMASTER))
+				&& checkCommand(list, server, server.createCommandSourceStack().withPermission(LevelBasedPermissionSet.ADMIN)), "/itemskins list isn't for admins only");
 	}
 
 	/**
@@ -765,8 +785,89 @@ public final class SkinsCommandTests {
 	}
 
 	private static List<String> suggestions(CommandSourceStack source, String command) {
-		var dispatcher = source.getServer().getCommands().getDispatcher();
-		return dispatcher.getCompletionSuggestions(dispatcher.parse(command, source)).join().getList().stream().map(Suggestion::getText).toList();
+		var suggestions = source.getServer().getCommands().suggestionBox().parse(command, new SuggestionContext() {
+			@Override
+			public @NonNull Collection<String> onlinePlayerNames() {
+				return List.of();
+			}
+
+			@Override
+			public @NonNull Collection<String> allTeams() {
+				return List.of();
+			}
+
+			@Override
+			public @NonNull Stream<Identifier> availableSounds() {
+				return Stream.empty();
+			}
+
+			@Override
+			public @NonNull Stream<Identifier> availablePostEffects() {
+				return Stream.empty();
+			}
+
+			@Override
+			public @NonNull MinecraftServer server() {
+				return source.getServer();
+			}
+
+			@Override
+			public @NonNull Level level() {
+				return source.getLevel();
+			}
+
+			@Override
+			public @NonNull Set<ResourceKey<Level>> levels() {
+				return source.getServer().levelKeys();
+			}
+
+			@Override
+			public @Nullable Entity entity() {
+				return source.getEntity();
+			}
+
+			@Override
+			public @NonNull Vec3 position() {
+				return source.getPosition();
+			}
+
+			@Override
+			public HolderLookup.@NonNull Provider holderLookups() {
+				return source.getServer().registryAccess();
+			}
+
+			@Override
+			public @NonNull CompletableFuture<Suggestions> suggestObjectiveNames(@NonNull CommandContext<?> context, @NonNull SuggestionsBuilder builder) {
+				return SuggestionContext.suggest(server().getScoreboard().getObjectiveNames(), builder);
+			}
+
+			@Override
+			public @NonNull CompletableFuture<Suggestions> customSuggestion(@NonNull CommandContext<?> context) {
+				return Suggestions.empty();
+			}
+
+			@Override
+			public <E> @NonNull CompletableFuture<Suggestions> suggestRegistryElements(
+				@NonNull CommandContext<?> context, @NonNull ResourceKey<? extends Registry<? extends E>> key,
+				@NonNull ElementSuggestionType elements, @NonNull SuggestionsBuilder builder, @NonNull Predicate<E> filter
+			) {
+				return this.holderLookups().lookup(key).map(registry -> {
+					this.suggestRegistryElements(registry, elements, builder, filter);
+					return builder.buildFuture();
+				}).orElseGet(Suggestions::empty);
+			}
+
+			@Override
+			public @NonNull FeatureFlagSet enabledFeatures() {
+				return source.enabledFeatures();
+			}
+
+			@Override
+			public @NonNull PermissionSet permissions() {
+				return source.permissions();
+			}
+		});
+		return suggestions.computeSuggestions().join().getList().stream().map(Suggestion::getText).toList();
 	}
 
 	/** Runs a command as the console with these permissions; returns every line it answered with. */

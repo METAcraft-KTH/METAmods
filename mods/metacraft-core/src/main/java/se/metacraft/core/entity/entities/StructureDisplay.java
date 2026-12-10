@@ -54,7 +54,7 @@ public class StructureDisplay extends Entity implements PolymerEntity {
 	private final DisplayEntityDataContainer data = new DisplayEntityDataContainer();
 
 	private Identifier structureID;
-	private StructureTemplate structure = new StructureTemplate();
+	private StructureTemplate structure = StructureTemplate.EMPTY;
 
 	public StructureDisplay(EntityType<?> type, Level world) {
 		super(type, world);
@@ -81,8 +81,7 @@ public class StructureDisplay extends Entity implements PolymerEntity {
 		} else {
 			var data = nbt.read(STRUCTURE, CompoundTag.CODEC).orElse(null);
 			if (data != null) {
-				var s = new StructureTemplate();
-				s.load(this.registryAccess().lookupOrThrow(Registries.BLOCK), data);
+				var s = StructureTemplate.load(this.registryAccess().lookupOrThrow(Registries.BLOCK), data);
 				if (setFromStructure(s)) {
 					shouldFixDisplays = false;
 				}

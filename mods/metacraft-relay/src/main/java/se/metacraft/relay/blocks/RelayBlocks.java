@@ -1,13 +1,14 @@
 package se.metacraft.relay.blocks;
 
 import eu.pb4.polymer.soundpatcher.api.SoundPatcher;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.properties.NoteBlockInstrument;
 import net.minecraft.world.level.material.MapColor;
@@ -28,8 +29,12 @@ public class RelayBlocks {
 	);
 
 	public static void init() {
-		SoundPatcher.convertIntoServerSound(SoundType.WOOD);
-		SoundPatcher.convertIntoServerSound(SoundType.STONE.getBreakSound());
+		ServerLifecycleEvents.SERVER_STARTED.register(server -> {
+			server.registryAccess().get(BlockSoundSets.STONE).ifPresent(
+				wood -> wood.value().breakSound().ifPresent(s -> SoundPatcher.convertIntoServerSound(s.value()))
+			);
+		});
+		SoundPatcher.forceBlockSoundSetIntoServerSounds(BlockSoundSets.WOOD);
 	}
 
 	private static Holder.Reference<Block> register(String id, Function<BlockBehaviour.Properties, Block> creator, BlockBehaviour.Properties settings) {

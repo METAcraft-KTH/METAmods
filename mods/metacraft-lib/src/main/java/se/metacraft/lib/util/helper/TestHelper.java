@@ -3,6 +3,7 @@ package se.metacraft.lib.util.helper;
 import com.mojang.authlib.GameProfile;
 import io.netty.channel.embedded.EmbeddedChannel;
 import net.fabricmc.api.ModInitializer;
+import net.fabricmc.fabric.impl.biome.modification.data.BiomeModifiersImpl;
 import net.minecraft.SharedConstants;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -28,6 +29,7 @@ import net.minecraft.server.packs.repository.PackSource;
 import net.minecraft.server.packs.repository.RepositorySource;
 import net.minecraft.server.packs.repository.ServerPacksSource;
 import net.minecraft.server.players.NameAndId;
+import net.minecraft.util.DevUtil;
 import net.minecraft.world.flag.FeatureFlagSet;
 import net.minecraft.world.level.storage.LevelResource;
 import net.minecraft.world.level.storage.LevelStorageSource;
@@ -118,6 +120,7 @@ public class TestHelper {
 					}
 				}
 		);
+		new BiomeModifiersImpl().onInitialize(); // TODO Make this workaround not needed.
 		var server = MinecraftServer.spin(thread -> GameTestServer.create(
 				thread, session, manager,
 				Optional.of(testNamespace + ":" + testsPath), false, 1
@@ -165,7 +168,7 @@ public class TestHelper {
 			Supplier<? extends ModInitializer>... modsToLoad
 	) {
 		StructureUtils.testStructuresSourceDir = Path.of("./src/test/resources/structures");
-		SharedConstants.IS_RUNNING_IN_IDE = true;
+		DevUtil.IS_RUNNING_IN_IDE = true;
 		SharedConstants.tryDetectVersion();
 		Bootstrap.bootStrap();
 		for (Supplier<? extends ModInitializer> mod : modsToLoad) {

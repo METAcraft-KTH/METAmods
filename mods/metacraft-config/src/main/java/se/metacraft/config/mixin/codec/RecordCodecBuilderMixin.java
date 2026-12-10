@@ -90,7 +90,7 @@ public class RecordCodecBuilderMixin implements RecordCodecBuilderExtension {
 		}
 
 		@ModifyExpressionValue(
-			method = "lambda$lift1$2",
+			method = "lambda$lift1$0",
 			at = @At(
 				value = "NEW",
 				target = "(Ljava/util/function/Function;Ljava/util/function/Function;Lcom/mojang/serialization/MapDecoder;)Lcom/mojang/serialization/codecs/RecordCodecBuilder;"

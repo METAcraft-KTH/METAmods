@@ -7,9 +7,15 @@ import org.spongepowered.asm.mixin.gen.Invoker;
 import java.util.List;
 import net.minecraft.core.Vec3i;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
+import org.spongepowered.asm.mixin.throwables.MixinError;
 
 @Mixin(StructureTemplate.class)
 public interface StructureTemplateAccessor {
+
+	@Invoker("<init>")
+	static StructureTemplate init() {
+		throw new MixinError("");
+	}
 
 	@Accessor
 	void setSize(Vec3i size);

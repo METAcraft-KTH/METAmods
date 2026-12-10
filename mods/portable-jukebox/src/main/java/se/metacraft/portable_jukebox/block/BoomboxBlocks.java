@@ -8,8 +8,8 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import se.metacraft.portable_jukebox.Boombox;
 
@@ -21,7 +21,7 @@ public class BoomboxBlocks {
 			"portable_jukebox", BoomboxBlock::new,
 			BlockBehaviour.Properties.ofFullCopy(Blocks.PLAYER_HEAD)
 					.strength(0.8F)
-					.sound(SoundType.WOOD)
+					.sound(BlockSoundSets.WOOD)
 	);
 
 	public static void init() {

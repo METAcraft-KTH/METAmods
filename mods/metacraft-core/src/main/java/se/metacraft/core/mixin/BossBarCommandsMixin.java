@@ -56,7 +56,7 @@ public abstract class BossBarCommandsMixin {
 									var bossBar = (CommandBossBarExtension) getBossBar(ctx);
 									var musicData = CompoundTagArgument.getCompoundTag(ctx, "metacraft:music");
 									var music = PlayerMusic.EASY_CODEC.parse(
-											ctx.getSource().registryAccess().createSerializationContext(NbtOps.INSTANCE),
+											ctx.getSource().holderGetters().createSerializationContext(NbtOps.INSTANCE),
 											musicData
 									).getOrThrow(PASSTHROUGH::create);
 									bossBar.metacraft_core$getMusicHandler().setMusic(music);

@@ -224,7 +224,7 @@ public final class EnderPocketsTests {
 	/** Does any part of {@code line} draw with metacraft-bundles' bar font (the fill bar lore line)? */
 	private static boolean drawsABar(Component line) {
 		boolean[] bar = {false};
-		line.visit((style, text) -> {
+		line.visitWithoutResult((style, text) -> {
 			if (style.getFont() instanceof FontDescription.Resource font && font.id().getPath().equals("bundle_textures")) bar[0] = true;
 			return java.util.Optional.empty();
 		}, Style.EMPTY);

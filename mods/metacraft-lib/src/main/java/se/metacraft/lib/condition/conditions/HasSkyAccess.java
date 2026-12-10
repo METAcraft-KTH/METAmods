@@ -2,6 +2,9 @@ package se.metacraft.lib.condition.conditions;
 
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import net.minecraft.world.level.storage.loot.ValidationContext;
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 import se.metacraft.lib.condition.METAcraftConditions;
 
 import java.util.Set;
@@ -32,6 +35,11 @@ public class HasSkyAccess implements LootItemCondition {
 	}
 
 	@Override
+	public @Nullable Boolean constantValue(ConstantConditionEvaluationContext context) {
+		return null;
+	}
+
+	@Override
 	public boolean test(LootContext context) {
 		var pos = context.getOptional(LootContextParams.ORIGIN);
 		if (pos == null) return false;
@@ -39,7 +47,7 @@ public class HasSkyAccess implements LootItemCondition {
 	}
 
 	@Override
-	public Set<ContextKey<?>> getReferencedContextParams() {
-		return Set.of(LootContextParams.ORIGIN);
+	public void validate(@NonNull ValidationContext context) {
+
 	}
 }

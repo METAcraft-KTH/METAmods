@@ -17,7 +17,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.StandingAndWallBlockItem;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.sounds.BlockSoundSet;
 import se.metacraft.lib.util.helper.GameProfileHelper;
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
@@ -42,11 +42,11 @@ public class ShopItem extends StandingAndWallBlockItem implements PolymerItem {
 				var level = placeContext.getLevel();
 				var pos = placeContext.getClickedPos();
 				var placedState = level.getBlockState(pos);
-				SoundType soundType = placedState.getSoundType();
+				BlockSoundSet soundType = placedState.getSounds(placeContext.getLevel());
 				sp.connection.send(new ClientboundSoundPacket(
-					BuiltInRegistries.SOUND_EVENT.wrapAsHolder(this.getPlaceSound(placedState)),
+					BuiltInRegistries.SOUND_EVENT.wrapAsHolder(this.getPlaceSound(soundType).value()),
 					SoundSource.BLOCKS, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5,
-					(soundType.getVolume() + 1.0F) / 2.0F, soundType.getPitch() * 0.8F,
+					(soundType.volume() + 1.0F) / 2.0F, soundType.pitch() * 0.8F,
 					level.getRandom().nextInt()
 				));
 			}

@@ -2,7 +2,6 @@ package se.metacraft.season_5.mixin;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.portal.TeleportTransition;
@@ -52,9 +51,9 @@ public abstract class EntityMixin {
 		var entityBox = getBoundingBox().move(position.reverse());
 		var border = respawnDim.getWorldBorder();
 		return new Vec3(
-				Mth.clamp(target.x, border.getMinX() - entityBox.minX, border.getMaxX() - entityBox.maxX),
+				Math.clamp(target.x, border.getMinX() - entityBox.minX, border.getMaxX() - entityBox.maxX),
 				y,
-				Mth.clamp(target.z, border.getMinZ() - entityBox.minZ, border.getMaxZ() - entityBox.maxZ)
+				Math.clamp(target.z, border.getMinZ() - entityBox.minZ, border.getMaxZ() - entityBox.maxZ)
 		);
 	}
 

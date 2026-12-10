@@ -5,6 +5,7 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.JsonOps;
 import net.fabricmc.fabric.api.recipe.v1.ingredient.CustomIngredientSerializer;
 import net.minecraft.advancements.predicates.ItemPredicate;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
@@ -102,7 +103,7 @@ public class Recipes {
 		});
 	}
 
-	private static Optional<UnaryOperator<ItemStack>> parseMapping(JsonObject object, HolderLookup.Provider lookup) {
+	private static Optional<UnaryOperator<ItemStack>> parseMapping(JsonObject object, HolderGetter.Provider lookup) {
 		return Ingredient.CODEC.parse(lookup.createSerializationContext(JsonOps.INSTANCE), object.get(FROM)).resultOrPartial(
 				METAcraftLib.LOGGER::error
 		).flatMap(from -> {

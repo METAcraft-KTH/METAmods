@@ -1,6 +1,6 @@
 package se.metacraft.zones.zone.types;
 
-import com.mojang.brigadier.arguments.StringArgumentType;
+import net.minecraft.commands.arguments.StringArgument;
 import com.mojang.brigadier.builder.ArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.DynamicCommandExceptionType;
@@ -51,10 +51,10 @@ public class PolygonZone extends ZoneType {
 			ArgumentBuilder<CommandSourceStack, ?> builder, ZoneManagementCommand.ZoneAdder addZone
 	) {
 		int max = 10;
-		ArgumentBuilder<CommandSourceStack, ?> inside = argument("the_rest", StringArgumentType.greedyString()).executes(ctx -> {
+		ArgumentBuilder<CommandSourceStack, ?> inside = argument("the_rest", StringArgument.greedyString()).executes(ctx -> {
 			var args = getArgs(max, ctx);
 			try {
-				var elements = Arrays.stream(StringArgumentType.getString(ctx, "the_rest").split(" ")).mapToInt(
+				var elements = Arrays.stream(StringArgument.getString(ctx, "the_rest").split(" ")).mapToInt(
 						Integer::parseInt
 				).toArray();
 				if (elements.length % 2 == 1) throw ODD.create();

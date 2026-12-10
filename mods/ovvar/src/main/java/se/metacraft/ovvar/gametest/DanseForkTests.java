@@ -1,7 +1,9 @@
 package se.metacraft.ovvar.gametest;
 
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.ParseContext;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.ServerGamePacketListenerImpl;
@@ -18,14 +20,14 @@ public final class DanseForkTests {
 	@GameTest
 	public void anyPlayerCanAskWhereDansesSourceIs(GameTestHelper helper) {
 		if (!net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("danse")) { helper.succeed(); return; }
-		var root = helper.getLevel().getServer().getCommands().getDispatcher().getRoot();
-		var danse = root.getChild("danse");
-		if (danse == null || danse.getChild("source") == null) { helper.fail("no /danse source command"); return; }
+		var root = helper.getLevel().getServer().getCommands().parseBox();
 		CommandSourceStack player = helper.makeMockServerPlayerInLevel().createCommandSourceStack();
-		if (!danse.canUse(player) || !danse.getChild("source").canUse(player)) {
-			helper.fail("/danse source is not open to a plain player");
-			return;
+		try {
+			root.parse("danse source", ParseContext.of(player)).unpack();
+		} catch (CommandSyntaxException err) {
+			helper.fail("/danse source is not open to a plain player, " + err.getMessage());
 		}
+
 		helper.succeed();
 	}
 

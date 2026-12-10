@@ -62,7 +62,7 @@ public final class OvveTopItem extends Item implements PolymerItem {
 	public ItemStack getPolymerItemStack(ItemStack stack, TooltipFlag flag, PacketContext context, HolderLookup.Provider lookup) {
 		ItemStack out = PolymerItem.super.getPolymerItemStack(stack, flag, context, lookup);
 		OvveTop.dress(out, stack.get(DataComponents.EQUIPPABLE), stack, chapter, Piece.TOP, false, context, lookup);
-		out.set(DataComponents.TOOLTIP_DISPLAY, new TooltipDisplay(true, TooltipDisplay.DEFAULT.hiddenComponents()));   // no hover tooltip: the slot reads as empty
+		out.set(DataComponents.TOOLTIP_DISPLAY, new TooltipDisplay(false, true, TooltipDisplay.DEFAULT.hiddenComponents()));   // no hover tooltip: the slot reads as empty
 		if (Boolean.TRUE.equals(stack.get(ModComponents.GARMENT_GLINT))) out.set(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, true);   // an enchanted ovve's sleeves
 		return out;
 	}

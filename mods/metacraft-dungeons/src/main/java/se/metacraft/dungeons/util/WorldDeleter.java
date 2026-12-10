@@ -76,8 +76,6 @@ public class WorldDeleter {
 								world.dimension(),
 								server.registries().compositeAccess().lookupOrThrow(Registries.LEVEL_STEM)
 										.getValue(world.dimension().identifier()),
-								server.getWorldData().isDebugWorld(),
-								BiomeManager.obfuscateSeed(server.getWorldGenSettings().options().seed()),
 								ImmutableList.of(), false
 						);
 						((MinecraftServerAccessor) server).getLevels().put(

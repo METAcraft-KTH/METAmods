@@ -9,7 +9,6 @@ import se.metacraft.core.METAcraftCore;
 public class METAcraftEffects {
 
 	public static final Holder<MobEffect> FIRE = register("fire", new ApplyFire());
-	public static final Holder<MobEffect> FREEZE = register("freeze", new Freezing());
 
 	public static void init() {
 

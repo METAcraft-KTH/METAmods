@@ -26,14 +26,14 @@ public final class Feedback {
 	/** A Claim, or an admin's grant: the same message either way. */
 	public static void claimed(ServerPlayer player, String skinName) {
 		tell(player, Component.literal("✨ You now own " + skinName + "! Open /itemskins to apply it.").withStyle(ChatFormatting.GOLD));
-		sound(player, SoundEvents.UI_TOAST_CHALLENGE_COMPLETE);
+		sound(player, SoundEvents.UI_TOAST_CHALLENGE_COMPLETE.value());
 	}
 
 	/** An admin's grant of every skin: "✨ An admin gave you 12 skins! Open /itemskins to apply them." */
 	public static void grantedAll(ServerPlayer player, int count) {
 		tell(player, Component.literal("✨ An admin gave you " + count + " skin" + (count == 1 ? "" : "s") + "! Open /itemskins to apply "
 				+ (count == 1 ? "it" : "them") + ".").withStyle(ChatFormatting.GOLD));
-		sound(player, SoundEvents.UI_TOAST_CHALLENGE_COMPLETE);
+		sound(player, SoundEvents.UI_TOAST_CHALLENGE_COMPLETE.value());
 	}
 
 	/** An admin's revoke of every skin: "All 12 of your skins were removed by an admin." */
@@ -81,7 +81,7 @@ public final class Feedback {
 
 	/** The claim menu opening: the client shows nothing of a right-click with a token on its own. */
 	public static void pageTurn(ServerPlayer player) {
-		sound(player, SoundEvents.BOOK_PAGE_TURN);
+		sound(player, SoundEvents.BOOK_PAGE_TURN.value());
 	}
 
 	/** Whom a refusal is worded for. */

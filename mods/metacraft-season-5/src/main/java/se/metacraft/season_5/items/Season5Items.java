@@ -48,7 +48,7 @@ public class Season5Items {
 						new Consumable(
 								drill.getUseDuration(original) / 20.0f,
 								drill.getUseAnimation(original),
-								Holder.direct(new SoundEvent(METAcraftSeason5.getID("silence"), Optional.empty())),
+								Optional.empty(),
 								false, List.of()
 						)
 				);

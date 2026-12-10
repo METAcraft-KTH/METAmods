@@ -220,12 +220,12 @@ public abstract class AbstractMinecartMixin extends VehicleEntity implements Min
 		)
 	)
 	private static <T extends AbstractMinecart> void create(
-			Level world, double x, double y, double z, EntityType<T> type,
-			EntitySpawnReason reason, ItemStack stack, Player player, CallbackInfoReturnable<T> cir,
-			@Local AbstractMinecart minecart
+		Level level, double x, double y, double z, EntitySpawnReason reason,
+		ItemStack itemStack, Player player, CallbackInfoReturnable<AbstractMinecart> cir,
+		@Local(name = "entity") AbstractMinecart minecart
 	) {
-		if (!stack.isEmpty()) {
-			((MinecartExtensions) minecart).fasterMinecarts$setMinecartItem(Optional.of(stack.copyWithCount(1)));
+		if (!itemStack.isEmpty()) {
+			((MinecartExtensions) minecart).fasterMinecarts$setMinecartItem(Optional.of(itemStack.copyWithCount(1)));
 		}
 		if (player != null && Math.abs(player.getYRot()) > 90) {
 			((MinecartExtensions) minecart).fasterMinecarts$setInitialZ(Direction.AxisDirection.NEGATIVE);

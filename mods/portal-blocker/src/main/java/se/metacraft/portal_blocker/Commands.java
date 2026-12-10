@@ -1,6 +1,6 @@
 package se.metacraft.portal_blocker;
 
-import com.mojang.brigadier.arguments.StringArgumentType;
+import net.minecraft.commands.arguments.StringArgument;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.builder.RequiredArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
@@ -10,6 +10,7 @@ import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.permission.v1.PermissionPredicates;
 import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.suggestions.SuggestionProviders;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.permissions.PermissionLevel;
@@ -156,17 +157,19 @@ public class Commands {
 	}
 
 	public static RequiredArgumentBuilder<CommandSourceStack, String> allowBlockArgument(String name, boolean includeDefault) {
-		return net.minecraft.commands.Commands.argument(name, StringArgumentType.word()).suggests((context, builder) -> {
-			for (var key : PortalZoneData.BlockResult.values()) {
-				if (key == PortalZoneData.BlockResult.DEFAULT && !includeDefault) continue;
-				builder.suggest(key.getSerializedName());
+		return net.minecraft.commands.Commands.argument(name, StringArgument.word()).suggests(SuggestionProviders.serverOnly(
+			(server, context, builder) -> {
+				for (var key : PortalZoneData.BlockResult.values()) {
+					if (key == PortalZoneData.BlockResult.DEFAULT && !includeDefault) continue;
+					builder.suggest(key.getSerializedName());
+				}
+				return builder.buildFuture();
 			}
-			return builder.buildFuture();
-		});
+		));
 	}
 
 	public static PortalZoneData.BlockResult getAllowBlockArgument(CommandContext<CommandSourceStack> context, String name, boolean allowDefault) throws CommandSyntaxException {
-		var type = StringArgumentType.getString(context, name);
+		var type = StringArgument.getString(context, name);
 		var result = PortalZoneData.BlockResult.fromString(type).orElseThrow(BLOCK_OR_ALLOW::create);
 		if (!allowDefault && result == PortalZoneData.BlockResult.DEFAULT) throw BLOCK_OR_ALLOW.create();
 		return result;
@@ -194,12 +197,14 @@ public class Commands {
 		}
 
 		public static RequiredArgumentBuilder<CommandSourceStack, String> blockTypeArgument(String name) {
-			return net.minecraft.commands.Commands.argument(name, StringArgumentType.word()).suggests((context, builder) -> {
-				for (PortalBlockType type : PortalBlockType.values()) {
-					builder.suggest(type.name().toLowerCase(Locale.ROOT));
+			return net.minecraft.commands.Commands.argument(name, StringArgument.word()).suggests(SuggestionProviders.serverOnly(
+				(server, context, builder) -> {
+					for (PortalBlockType type : PortalBlockType.values()) {
+						builder.suggest(type.name().toLowerCase(Locale.ROOT));
+					}
+					return builder.buildFuture();
 				}
-				return builder.buildFuture();
-			});
+			));
 		}
 
 		@Override
@@ -208,7 +213,7 @@ public class Commands {
 		}
 
 		public static PortalBlockType getAllowBlockArgument(CommandContext<CommandSourceStack> context, String name) throws CommandSyntaxException {
-			var type = StringArgumentType.getString(context, name);
+			var type = StringArgument.getString(context, name);
 			try {
 				return PortalBlockType.valueOf(type.toUpperCase(Locale.ROOT));
 			} catch (IllegalArgumentException e) {

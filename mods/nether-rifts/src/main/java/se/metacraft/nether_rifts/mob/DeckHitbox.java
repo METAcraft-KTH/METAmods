@@ -51,7 +51,7 @@ public class DeckHitbox extends Entity implements PolymerEntity, GhastPart {
 	@Override
 	public boolean hurtServer(ServerLevel level, DamageSource source, float damage) {
 		if (source.getDirectEntity() instanceof Projectile projectile) {
-			level.playSound(null, projectile.getX(), projectile.getY(), projectile.getZ(), SoundEvents.WOOD_HIT, SoundSource.HOSTILE, 1.0f, 0.8f);
+			level.playSound(null, projectile.getX(), projectile.getY(), projectile.getZ(), SoundEvents.WOOD.hitSound().orElseThrow(), SoundSource.HOSTILE, 1.0f, 0.8f);
 		}
 		return false;
 	}

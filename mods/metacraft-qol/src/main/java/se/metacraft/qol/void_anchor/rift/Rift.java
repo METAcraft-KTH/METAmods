@@ -186,7 +186,7 @@ public final class Rift extends ElementHolder {
 		ChunkAttachment.ofTicking(rift, level, centre);
 		level.playSound(null, centre.x, centre.y, centre.z, SoundEvents.PORTAL_TRIGGER, SoundSource.PLAYERS, 0.5f, 1.6f);
 		if (style == RiftStyle.SHATTER) {
-			level.playSound(null, centre.x, centre.y, centre.z, SoundEvents.GLASS_BREAK, SoundSource.PLAYERS, 0.8f, 0.5f);
+			level.playSound(null, centre.x, centre.y, centre.z, SoundEvents.GLASS.breakSound().orElseThrow(), SoundSource.PLAYERS, 0.8f, 0.5f);
 		}
 		return rift;
 	}
@@ -230,7 +230,7 @@ public final class Rift extends ElementHolder {
 					scaleTo(piece.display, piece.run != null ? piece.run : piece.open, RUN_TICKS);
 					if (style == RiftStyle.SHATTER && piece.run == null && piece.start > 1 && attachment != null) {
 						var c = attachment.getPos();
-						attachment.getWorld().playSound(null, c.x, c.y, c.z, SoundEvents.AMETHYST_CLUSTER_BREAK, SoundSource.PLAYERS,
+						attachment.getWorld().playSound(null, c.x, c.y, c.z, SoundEvents.AMETHYST_CLUSTER.breakSound().orElseThrow(), SoundSource.PLAYERS,
 								0.7f, 0.6f + 0.25f * piece.start / 2);
 					}
 				} else if (piece.run != null && age == piece.start + RUN_TICKS) {

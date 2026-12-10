@@ -662,7 +662,7 @@ public class CodecDialog {
 				return Optional.of(Unit.INSTANCE);
 			}
 			return Optional.empty();
-		}, Style.EMPTY);
+		}, Unit.INSTANCE, Style.EMPTY);
 		if (visit.isPresent()) {
 			addBodyComment(label, tooltip, body);
 		}

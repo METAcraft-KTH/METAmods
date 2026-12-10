@@ -20,10 +20,12 @@ import org.spongepowered.asm.mixin.injection.At;
  */
 @Mixin(FlintAndSteelItem.class)
 public abstract class FlintAndSteelItemMixin {
-	@WrapOperation(method = "useOn", at = @At(value = "INVOKE", ordinal = 0,
+	@WrapOperation(method = "playSound", at = @At(value = "INVOKE", ordinal = 0,
 			target = "Lnet/minecraft/world/level/Level;playSound(Lnet/minecraft/world/entity/Entity;Lnet/minecraft/core/BlockPos;Lnet/minecraft/sounds/SoundEvent;Lnet/minecraft/sounds/SoundSource;FF)V"))
-	private void moredyes$lighterHearsIt(Level level, Entity source, BlockPos pos, SoundEvent sound, SoundSource category,
-			float volume, float pitch, Operation<Void> original) {
+	private static void moredyes$lighterHearsIt(
+		Level level, Entity source, BlockPos pos, SoundEvent sound, SoundSource category,
+		float volume, float pitch, Operation<Void> original
+	) {
 		Block block = level.getBlockState(pos).getBlock();
 		boolean ours = block instanceof ColoredBlocks.Candle || block instanceof ColoredBlocks.CandleCake;
 		original.call(level, ours ? null : source, pos, sound, category, volume, pitch);

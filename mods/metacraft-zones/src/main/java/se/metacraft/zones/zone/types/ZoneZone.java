@@ -33,7 +33,7 @@ public class ZoneZone extends ZoneType {
 	) {
 		return builder.then(
 			ZoneCommandUtils.zone("zone").executes(ctx -> {
-				String zone = ZoneCommandUtils.getZone(ctx, "zone").getName();
+				String zone = ZoneCommandUtils.getZone(ctx.getSource().getServer(), ctx, "zone").getName();
 				return addZone.add(() -> new ZoneZone(zone), ctx);
 			})
 		);

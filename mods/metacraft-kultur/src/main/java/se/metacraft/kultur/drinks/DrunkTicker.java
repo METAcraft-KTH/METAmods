@@ -4,6 +4,7 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.core.Holder;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.protocol.game.ClientboundAddEntityMotionPacket;
 import net.minecraft.network.protocol.game.ClientboundExplodePacket;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -110,8 +111,9 @@ public final class DrunkTicker {
 		double length = Alcohol.staggerLength(alcohol, random.nextDouble());
 		if (length <= 0 || direction.lengthSqr() == 0) return;
 		Vec3 push = direction.normalize().scale(length);
-		ToClient.send(player, new ClientboundExplodePacket(player.position().add(0, -99999, 0), 0, 0, Optional.of(push),
-				ParticleTypes.UNDERWATER, BuiltInRegistries.SOUND_EVENT.wrapAsHolder(SoundEvents.EMPTY), WeightedList.of(), false));
+		ToClient.send(player, new ClientboundAddEntityMotionPacket(player.getId(), push));
+		ToClient.send(player, new ClientboundExplodePacket(player.position().add(0, -99999, 0), 0, 0,
+				Optional.of(ParticleTypes.UNDERWATER), Optional.empty(), WeightedList.of()));
 	}
 
 	/**

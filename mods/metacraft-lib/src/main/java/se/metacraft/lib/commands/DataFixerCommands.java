@@ -2,8 +2,9 @@ package se.metacraft.lib.commands;
 
 import com.google.common.collect.Iterables;
 import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.arguments.IntegerArgumentType;
-import com.mojang.brigadier.arguments.StringArgumentType;
+import net.minecraft.commands.CommandPermissionLevels;
+import net.minecraft.commands.arguments.IntegerArgument;
+import net.minecraft.commands.arguments.StringArgument;
 import com.mojang.brigadier.builder.ArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
@@ -17,8 +18,9 @@ import net.minecraft.SharedConstants;
 import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
-import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.suggestions.SuggestionContext;
 import net.minecraft.commands.arguments.NbtPathArgument;
+import net.minecraft.commands.suggestions.SuggestionProviders;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.NumericTag;
@@ -77,15 +79,17 @@ public class DataFixerCommands {
 	}
 
 	private static ArgumentBuilder<CommandSourceStack, ?> typeReference(String name) {
-		return argument(name, StringArgumentType.string()).suggests(
-				(ctx, builder ) -> SharedSuggestionProvider.suggest(
-						TYPE_REFERENCES.keySet(), builder
+		return argument(name, StringArgument.string()).suggests(
+			SuggestionProviders.serverOnly(
+				(server, ctx, builder ) -> SuggestionContext.suggest(
+					TYPE_REFERENCES.keySet(), builder
 				)
+			)
 		);
 	}
 
 	private static DSL.TypeReference getTypeReference(CommandContext<CommandSourceStack> ctx, String name) throws CommandSyntaxException {
-		var key = StringArgumentType.getString(ctx, name);
+		var key = StringArgument.getString(ctx, name);
 		if (TYPE_REFERENCES.containsKey(key)) {
 			return TYPE_REFERENCES.get(key);
 		} else {
@@ -183,10 +187,10 @@ public class DataFixerCommands {
 		return root.then(
 				Commands.literal("insert")
 						.then(
-								Commands.argument("index", IntegerArgumentType.integer())
+								Commands.argument("index", IntegerArgument.integer())
 										.then(
 												decorator.create(
-														(commandContext, compoundTag, nbtPath, list) -> nbtPath.insert(IntegerArgumentType.getInteger(commandContext, "index"), compoundTag, list)
+														(commandContext, compoundTag, nbtPath, list) -> nbtPath.insert(IntegerArgument.getInteger(commandContext, "index"), compoundTag, list)
 												)
 										)
 						)
@@ -247,12 +251,12 @@ public class DataFixerCommands {
 					u -> {
 						u.then(
 							argument(pathName, NbtPathArgument.nbtPath()).then(
-									argument("from_version", IntegerArgumentType.integer()).executes(ctx -> {
+									argument("from_version", IntegerArgument.integer()).executes(ctx -> {
 										var path = NbtPathArgument.getPath(ctx, pathName);
 										return update(
 												ctx, target, target,
 												(c, t, p, tags) -> setFromListPerEntry(p, t, tags),
-												path, path, IntList.of(IntegerArgumentType.getInteger(ctx, fromVersionName)),
+												path, path, IntList.of(IntegerArgument.getInteger(ctx, fromVersionName)),
 												getTypeReference(ctx, typeRefName)
 										);
 									})
@@ -287,13 +291,13 @@ public class DataFixerCommands {
 										literal("from"),
 										v -> decorateArgs(
 											v, manipulator -> argument(targetPathName, NbtPathArgument.nbtPath()).then(
-												argument("from_version", IntegerArgumentType.integer()).executes(ctx -> {
+												argument("from_version", IntegerArgument.integer()).executes(ctx -> {
 													var targetPath = NbtPathArgument.getPath(ctx, targetPathName);
 													var sourceProvider = NbtPathArgument.getPath(ctx, sourcePathName);
 													return update(
 															ctx, target, source,
 															manipulator,
-															targetPath, sourceProvider, IntList.of(IntegerArgumentType.getInteger(ctx, "from_version")),
+															targetPath, sourceProvider, IntList.of(IntegerArgument.getInteger(ctx, "from_version")),
 															getTypeReference(ctx, typeRefName)
 													);
 												})
@@ -339,7 +343,7 @@ public class DataFixerCommands {
 			CommandBuildContext registryAccess
 	) {
 		dispatcher.register(
-				literal("datafixer").requires(p -> p.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER)).then(
+				literal("datafixer").requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS)).then(
 						literal("version").executes(ctx -> {
 							var dataVersion = SharedConstants.getCurrentVersion().dataVersion().version();
 							ctx.getSource().sendSuccess(() -> Component.literal("The current data version is " + dataVersion), false);

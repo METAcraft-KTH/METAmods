@@ -1,7 +1,7 @@
 package se.metacraft.lib.util.helper;
 
 import com.mojang.serialization.*;
-import net.minecraft.core.HolderLookup;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.resources.RegistryOps;
@@ -86,7 +86,7 @@ public class ViewHelper {
 		return (ValueInput.TypedInputList<T>) EMPTY_TYPED_LIST;
 	}
 
-	public static ValueInput empty(HolderLookup.Provider lookup) {
+	public static ValueInput empty(HolderGetter.Provider lookup) {
 		return new ValueInput() {
 			@Override
 			public <T> Optional<T> read(String key, Codec<T> codec) {
@@ -189,7 +189,7 @@ public class ViewHelper {
 			}
 
 			@Override
-			public HolderLookup.Provider lookup() {
+			public HolderGetter.Provider lookup() {
 				return lookup;
 			}
 		};
@@ -335,7 +335,7 @@ public class ViewHelper {
 		}
 
 		@Override
-		public HolderLookup.Provider lookup() {
+		public HolderGetter.Provider lookup() {
 			return view.lookup();
 		}
 

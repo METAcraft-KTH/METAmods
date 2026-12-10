@@ -1,5 +1,6 @@
 package se.metacraft.booklet.gametest;
 
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import eu.pb4.booklet.api.body.AlignedItemBody;
 import eu.pb4.booklet.api.body.AlignedMessage;
 import eu.pb4.booklet.api.body.HeaderMessage;
@@ -11,6 +12,7 @@ import eu.pb4.placeholders.api.ParserContext;
 import eu.pb4.placeholders.api.ServerPlaceholderContext;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.fabricmc.loader.api.FabricLoader;
+import net.minecraft.commands.ParseContext;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.chat.ClickEvent;
@@ -201,8 +203,10 @@ public final class GuideTests {
 			Component text = text(part);
 			if (text == null) continue;
 			if (intro < 0 && text.getString().contains(INTRO)) intro = i;
-			if (discord < 0 && text.toFlatList().stream().anyMatch(bit -> bit.getString().contains("Join our Discord")
-					&& bit.getStyle().getClickEvent() instanceof ClickEvent.OpenUrl url && url.uri().toString().equals(DISCORD))) {
+			if (
+				discord < 0 && text.getString().contains("Join our Discord")
+				&& text.getStyle().getClickEvent() instanceof ClickEvent.OpenUrl url && url.uri().toString().equals(DISCORD)
+			) {
 				discord = i;
 			}
 		}
@@ -386,12 +390,14 @@ public final class GuideTests {
 		if (!FabricLoader.getInstance().isModLoaded("polydex")) { helper.succeed(); return; }
 		ServerPlayer player = helper.makeMockServerPlayerInLevel();
 		var source = player.createCommandSourceStack();
-		var dispatcher = helper.getLevel().getServer().getCommands().getDispatcher();
+		var dispatcher = helper.getLevel().getServer().getCommands().parseBox();
 		for (String command : List.of("polydex", "polydex search patch",
 				"polydex hover style polydex:sidebar", "polydex hover style polydex:bossbar", "polydex hover style polydex:disabled")) {
-			var parse = dispatcher.parse(command, source);
-			if (parse.getReader().canRead() || !parse.getExceptions().isEmpty() || parse.getContext().getCommand() == null) {
-				helper.fail("/" + command + " does not parse for a player: " + parse.getExceptions());
+			var parse = dispatcher.parse(command, ParseContext.of(source));
+			try {
+				parse.unpack();
+			} catch (CommandSyntaxException err) {
+				helper.fail("/" + command + " does not parse for a player: " + err);
 			}
 		}
 		helper.succeed();

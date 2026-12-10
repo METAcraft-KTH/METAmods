@@ -96,13 +96,13 @@ public class BoomboxGui extends LayeredGui {
 		this.setTitle(Component.empty().append(fontMagic).append(Component.translatable("portable_jukebox.gui")));
 
 		var filler = icon(Items.STAINED_GLASS_PANE.gray(), Component.literal(""))
-				.set(DataComponents.TOOLTIP_DISPLAY, new TooltipDisplay(true, ReferenceSortedSets.emptySet()))
+				.set(DataComponents.TOOLTIP_DISPLAY, new TooltipDisplay(false, true, ReferenceSortedSets.emptySet()))
 				.build();
 		for (int i = 0; i < getSize(); i++) {
 			this.setSlot(i, filler);
 		}
 
-		controls.setSlot(DISC_ROW * WIDTH + DISC_COLUMN, new Slot(this.inventory, 0, 0, 0) {
+		controls.setSlot(DISC_ROW * WIDTH + DISC_COLUMN, new Slot(this.inventory, 0, 0, 0, Slot.Section.CONTAINER) {
 			@Override
 			public boolean mayPlace(ItemStack stack) {
 				return stack.has(DataComponents.JUKEBOX_PLAYABLE);
@@ -119,7 +119,7 @@ public class BoomboxGui extends LayeredGui {
 		if (unlockedSlots > 0) {
 			Layer storageLayer = new Layer((unlockedSlots + WIDTH - 1) / WIDTH, WIDTH);
 			for (int i = 0; i < unlockedSlots; i++) {
-				storageLayer.setSlot(i, new Slot(storage, i, 0, 0) {
+				storageLayer.setSlot(i, new Slot(storage, i, 0, 0, Slot.Section.CONTAINER) {
 					@Override
 					public boolean mayPlace(ItemStack stack) {
 						return stack.has(DataComponents.JUKEBOX_PLAYABLE);

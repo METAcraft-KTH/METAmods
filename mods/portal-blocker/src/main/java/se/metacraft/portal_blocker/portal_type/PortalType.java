@@ -6,6 +6,7 @@ import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.arguments.IdentifierArgument;
+import net.minecraft.commands.suggestions.SuggestionProviders;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
@@ -49,12 +50,14 @@ public class PortalType {
 	}
 
 	public static RequiredArgumentBuilder<CommandSourceStack, Identifier> argument(String name) {
-		return net.minecraft.commands.Commands.argument(name, IdentifierArgument.id()).suggests((context, builder) -> {
-			PortalTypeRegistry.REGISTRY.forEach(value -> {
-				builder.suggest(Commands.getIDAsString(value.getID()));
-			});
-			return builder.buildFuture();
-		});
+		return net.minecraft.commands.Commands.argument(name, IdentifierArgument.id()).suggests(SuggestionProviders.serverOnly(
+			(server, context, builder) -> {
+				PortalTypeRegistry.REGISTRY.forEach(value -> {
+					builder.suggest(Commands.getIDAsString(value.getID()));
+				});
+				return builder.buildFuture();
+			}
+		));
 	}
 
 	public static PortalType getArgument(CommandContext<CommandSourceStack> context, String name) throws CommandSyntaxException {

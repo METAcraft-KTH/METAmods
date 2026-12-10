@@ -46,7 +46,7 @@ public class PlayMusic {
 						ctx -> playMusic(
 							ctx, parse(
 									CompoundTagArgument.getCompoundTag(ctx, "music"),
-									ctx.getSource().registryAccess()
+									ctx.getSource().holderLookups()
 							),
 							List.of(ctx.getSource().getPlayerOrException()),
 							false
@@ -56,7 +56,7 @@ public class PlayMusic {
 						ctx -> playMusic(
 								ctx, parse(
 										CompoundTagArgument.getCompoundTag(ctx, "music"),
-										ctx.getSource().registryAccess()
+										ctx.getSource().holderLookups()
 								),
 								EntityArgument.getPlayers(ctx, "players"),
 								false
@@ -69,7 +69,7 @@ public class PlayMusic {
 							ctx -> playMusic(
 									ctx, parse(
 											CompoundTagArgument.getCompoundTag(ctx, "music"),
-											ctx.getSource().registryAccess()
+											ctx.getSource().holderLookups()
 									),
 									List.of(ctx.getSource().getPlayerOrException()),
 									true
@@ -79,7 +79,7 @@ public class PlayMusic {
 									ctx -> playMusic(
 											ctx, parse(
 													CompoundTagArgument.getCompoundTag(ctx, "music"),
-													ctx.getSource().registryAccess()
+													ctx.getSource().holderLookups()
 											),
 											EntityArgument.getPlayers(ctx, "players"),
 											true
@@ -110,7 +110,7 @@ public class PlayMusic {
 							ctx -> stopMusic(
 									ctx, Optional.of(parse(
 											CompoundTagArgument.getCompoundTag(ctx, "music"),
-											ctx.getSource().registryAccess()
+											ctx.getSource().holderLookups()
 									)),
 									EntityArgument.getPlayers(ctx, "players"),
 									false

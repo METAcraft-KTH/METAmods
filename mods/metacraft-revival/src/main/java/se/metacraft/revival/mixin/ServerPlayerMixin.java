@@ -12,7 +12,6 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.ServerGamePacketListenerImpl;
-import net.minecraft.util.Mth;
 import net.minecraft.world.MenuProvider;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -257,7 +256,7 @@ public abstract class ServerPlayerMixin extends Player implements ServerPlayerEx
 			float min = saturationRange.min().orElse((double) Float.MIN_VALUE).floatValue();
 			float max = saturationRange.max().orElse((double) Float.MAX_VALUE).floatValue();
 			foodData.setSaturation(
-					Mth.clamp(foodData.getSaturationLevel(), min, max)
+					Math.clamp(foodData.getSaturationLevel(), min, max)
 			);
 		}
 

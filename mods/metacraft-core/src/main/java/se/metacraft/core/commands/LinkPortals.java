@@ -1,7 +1,7 @@
 package se.metacraft.core.commands;
 
 import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.arguments.StringArgumentType;
+import net.minecraft.commands.arguments.StringArgument;
 import com.mojang.brigadier.builder.ArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
@@ -10,9 +10,10 @@ import com.mojang.serialization.*;
 import net.fabricmc.fabric.api.permission.v1.PermissionPredicates;
 import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
-import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.suggestions.SuggestionContext;
 import net.minecraft.commands.arguments.DimensionArgument;
 import net.minecraft.commands.arguments.coordinates.BlockPosArgument;
+import net.minecraft.commands.suggestions.SuggestionProviders;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.FrontAndTop;
@@ -107,13 +108,15 @@ public class LinkPortals {
 	private static final Decoder<FrontAndTop> DECODER = METACodecs.ORIENTATION_CODEC;
 
 	private static FrontAndTop getOrientation(CommandContext<CommandSourceStack> ctx, String name) throws CommandSyntaxException {
-		var orientationKey = StringArgumentType.getString(ctx, name);
+		var orientationKey = StringArgument.getString(ctx, name);
 		return DECODER.parse(JavaOps.INSTANCE, orientationKey).result().orElseThrow(() -> INVALID_ORIENTATION.create(orientationKey));
 	}
 
 	private static ArgumentBuilder<CommandSourceStack, ?> orientation(String name) {
-		return argument(name, StringArgumentType.word()).suggests((ctx, builder) -> SharedSuggestionProvider.suggest(
+		return argument(name, StringArgument.word()).suggests(SuggestionProviders.serverOnly(
+			(server, ctx, builder) -> SuggestionContext.suggest(
 				KEYS.keys(JavaOps.INSTANCE).map(Object::toString), builder)
+			)
 		);
 	}
 

@@ -107,7 +107,8 @@ public class TestPlayerData {
 					PlayerDataHelper.unloadAllPlayerConnectedEntities(player);
 					PlayerDataHelper.resetPlayerData(player);
 
-					player.connection.disconnect(Component.empty());
+					// Make sure the player data for our mock player is saved. Regular disconnect handles it during the tick loop only if the player is a real player.
+					player.connection.disconnectForShutdown();
 
 					ctx.runAtTickTime(1, () -> {
 						var playerRelogged = TestHelper.addMockPlayer(ctx, test, id);

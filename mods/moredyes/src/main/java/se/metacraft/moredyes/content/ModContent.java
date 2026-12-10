@@ -6,6 +6,9 @@ import eu.pb4.polymer.core.api.block.PolymerBlock;
 import eu.pb4.polymer.core.api.block.PolymerBlockUtils;
 import eu.pb4.polymer.core.api.item.PolymerCreativeModeTabUtils;
 import eu.pb4.polymer.soundpatcher.api.SoundPatcher;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
+import net.minecraft.core.Holder;
+import net.minecraft.world.level.block.sounds.BlockSoundSet;
 import se.metacraft.moredyes.MoreDyes;
 import se.metacraft.moredyes.banner.BannerPatterns;
 import se.metacraft.moredyes.color.ModColor;
@@ -39,7 +42,6 @@ import net.minecraft.world.item.equipment.Equippable;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.BundleContents;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import se.metacraft.moredyes.cushion.Cushions;
@@ -159,7 +161,7 @@ public final class ModContent {
 		Identifier harnessId = id(color.id() + "_harness");
 		requireAsset("items/" + harnessId.getPath() + ".json", harnessId);
 		HARNESSES.put(color, Registry.register(BuiltInRegistries.ITEM, harnessId, new ModHarnessItem(new Item.Properties()
-				.stacksTo(1).component(DataComponents.EQUIPPABLE, wornAs(Equippable.harness(DyeColor.WHITE), harnessId))
+				.stacksTo(1).delayedComponent(DataComponents.EQUIPPABLE, lookup -> wornAs(Equippable.harness(lookup, DyeColor.WHITE), harnessId))
 				.setId(ResourceKey.create(Registries.ITEM, harnessId)), harnessId)));
 
 		// Flower: a sniffer's find, crafted into the dye; a torchflower but for its look.
@@ -244,7 +246,7 @@ public final class ModContent {
 		PolymerCreativeModeTabUtils.registerPolymerCreativeModeTab(tabId, tab);
 	}
 
-	private static final Set<SoundType> SERVER_SOUNDS = new LinkedHashSet<>();
+	private static final Set<BlockState> BLOCKS_TO_PATCH = new LinkedHashSet<>();
 
 	/**
 	 * The client plays step, mining, fall, break and place sounds from the vanilla block it is shown
@@ -257,20 +259,8 @@ public final class ModContent {
 	 * gets it from the server as well (the same sound, a tick later).
 	 */
 	private static void collectDonorSounds(Block block) {
-		if (!(block instanceof PolymerBlock polymer)) return;
-		for (BlockState state : block.getStateDefinition().getPossibleStates()) {
-			SoundType ours = state.getSoundType();
-			boolean differs = false;
-			for (BlockState shown : List.of(clientState(state), breakEventClientState(polymer, state))) {
-				if (!sameSounds(shown.getSoundType(), ours)) {
-					if (SERVER_SOUNDS.add(shown.getSoundType())) {
-						MoreDyes.LOGGER.info("[{}] {} is shown as {} whose sounds differ", MoreDyes.MOD_ID, state, shown);
-					}
-					differs = true;
-				}
-			}
-			if (differs) SERVER_SOUNDS.add(ours);
-		}
+		if (!(block instanceof PolymerBlock)) return;
+		BLOCKS_TO_PATCH.addAll(block.getStateDefinition().getPossibleStates());
 	}
 
 	/** The vanilla state the client sees for {@code state}. */
@@ -284,25 +274,47 @@ public final class ModContent {
 		return PolymerBlockUtils.getPolymerBlockState(sent, null);
 	}
 
-	public static boolean sameSounds(SoundType a, SoundType b) {
-		return a == b || soundEvents(a).stream().map(SoundEvent::location).toList()
-				.equals(soundEvents(b).stream().map(SoundEvent::location).toList());
+	public static boolean sameSounds(BlockSoundSet a, BlockSoundSet b) {
+		return a == b || soundEvents(a).stream().map(sound -> sound.flatMap(Holder::unwrapKey).map(ResourceKey::identifier)).toList()
+				.equals(soundEvents(b).stream().map(sound -> sound.flatMap(Holder::unwrapKey).map(ResourceKey::identifier)).toList());
 	}
 
-	public static List<SoundEvent> soundEvents(SoundType type) {
-		return List.of(type.getStepSound(), type.getHitSound(), type.getFallSound(), type.getBreakSound(), type.getPlaceSound());
+	public static List<Optional<Holder<SoundEvent>>> soundEvents(BlockSoundSet type) {
+		return List.of(type.stepSound(), type.stepSound(), type.stepSound(), type.stepSound(), type.stepSound());
 	}
 
 	private static void patchDonorSounds() {
-		for (SoundType type : SERVER_SOUNDS) {
-			for (SoundEvent event : soundEvents(type)) {
-				// the patcher only moves vanilla sounds; a modded one is never predicted by the client anyway
-				if (event.location().getNamespace().equals(Identifier.DEFAULT_NAMESPACE)) {
-					SoundPatcher.convertIntoServerSound(event);
+		ServerLifecycleEvents.SERVER_STARTED.register(server -> {
+			Set<BlockSoundSet> serverSounds = new LinkedHashSet<>();
+			for (var state : BLOCKS_TO_PATCH) {
+				BlockSoundSet ours = state.getSounds(server.overworld());
+				boolean differs = false;
+				if (state.getBlock() instanceof PolymerBlock polymer) {
+					for (BlockState shown : List.of(clientState(state), breakEventClientState(polymer, state))) {
+						if (!sameSounds(shown.getSounds(server.overworld()), ours)) {
+							if (serverSounds.add(shown.getSounds(server.overworld()))) {
+								MoreDyes.LOGGER.info("[{}] {} is shown as {} whose sounds differ", MoreDyes.MOD_ID, state, shown);
+							}
+							differs = true;
+						}
+					}
+					if (differs) serverSounds.add(ours);
 				}
 			}
-			MoreDyes.LOGGER.info("[{}] sound type '{}' made server-driven", MoreDyes.MOD_ID, type.getBreakSound().location());
-		}
+			for (var type : serverSounds) {
+				for (var event : soundEvents(type)) {
+					// the patcher only moves vanilla sounds; a modded one is never predicted by the client anyway
+					if (event.flatMap(Holder::unwrapKey).map(r -> r.identifier().getNamespace().equals(Identifier.DEFAULT_NAMESPACE)).orElse(false)) {
+						SoundPatcher.convertIntoServerSound(event.get().value());
+					}
+				}
+				MoreDyes.LOGGER.info(
+					"[{}] sound type '{}' made server-driven",
+					MoreDyes.MOD_ID,
+					type.breakSound().flatMap(Holder::unwrapKey).map(ResourceKey::identifier).orElse(null)
+				);
+			}
+		});
 	}
 
 	/**

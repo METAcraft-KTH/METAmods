@@ -18,7 +18,6 @@ import net.minecraft.network.chat.TextColor;
 import net.minecraft.network.chat.contents.PlainTextContents;
 import net.minecraft.network.chat.contents.data.BlockDataSource;
 import net.minecraft.util.ExtraCodecs;
-import net.minecraft.util.Mth;
 import net.minecraft.util.random.Weighted;
 import se.metacraft.lib.util.helper.DataResultHelper;
 import org.pcollections.HashTreePMap;
@@ -391,7 +390,7 @@ public class BuiltinDefaults {
 				return Optional.of(
 					simple.parse(
 						ctx, element.metadata(MetadataKey.RANGE).map(
-							r -> Mth.clamp(0, r.min().doubleValue(), r.max().doubleValue())
+							r -> Math.clamp(0, r.min().doubleValue(), r.max().doubleValue())
 						).orElse(0.0)
 					)
 				);

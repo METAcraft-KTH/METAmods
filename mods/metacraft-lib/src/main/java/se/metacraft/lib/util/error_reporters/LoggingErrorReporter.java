@@ -22,7 +22,7 @@ public class LoggingErrorReporter extends ProblemReporter.Collector implements A
 
 	@Override
 	public void close() {
-		if (!this.isEmpty()) {
+		if (!this.hasAnyProblems()) {
 			this.logger.warn("[{}] Serialization errors:\n{}", this.logger.getName(), this.getTreeReport());
 		}
 	}

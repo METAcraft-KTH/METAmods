@@ -69,7 +69,7 @@ public class CutsceneChunkLoadingManager extends ChunkMap {
 				new PoiManager(
 						new RegionStorageInfo(session.getLevelId(), cutsceneLevel.dimension(), "poi"),
 						session.getDimensionPath(cutsceneLevel.dimension()).resolve("poi"), dataFixer, dsync,
-						cutsceneLevel.registryAccess(), cutsceneLevel.getServer(), cutsceneLevel.getActualWorld()
+						cutsceneLevel.registryAccess(), cutsceneLevel.getActualWorld()
 				) { //TODO Save this.
 
 					@Override
