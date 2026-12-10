@@ -9,6 +9,7 @@ import net.minecraft.core.NonNullList;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Containers;
@@ -29,13 +30,15 @@ import se.metacraft.lib.util.EntityRef;
 import se.metacraft.portable_jukebox.block.BoomboxBlocks;
 import se.metacraft.portable_jukebox.item.components.Autoplay;
 import se.metacraft.portable_jukebox.item.components.BoomboxComponents;
+import se.metacraft.portable_jukebox.item.components.BoomboxEntityEntry;
 import se.metacraft.portable_jukebox.EntityRefHelper;
 import se.metacraft.portable_jukebox.entity.BoomboxEntities;
 import se.metacraft.portable_jukebox.gui.BoomboxGui;
-import se.metacraft.portable_jukebox.item.components.BoomboxInvData;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
+import java.util.function.Predicate;
 import java.util.stream.Stream;
 import java.util.stream.StreamSupport;
 
@@ -75,6 +78,22 @@ public class BoomboxItem extends BlockItem implements PolymerItem {
 				entity.discard();
 			}
 		});
+		stack.remove(BoomboxComponents.BOOMBOX_ENTITY);
+	}
+
+	/**
+	 * Forgets a sound source that no longer exists, such as one a server restart cut off mid-song.
+	 * Left in place the boombox would count as playing forever and could not be played or stopped.
+	 */
+	public static boolean clearStale(ItemStack stack, MinecraftServer server) {
+		return clearStale(stack, id -> StreamSupport.stream(server.getAllLevels().spliterator(), false).anyMatch(level -> level.getEntity(id) != null));
+	}
+
+	public static boolean clearStale(ItemStack stack, Predicate<UUID> exists) {
+		var id = BoomboxEntityEntry.getWithoutInventories(stack);
+		if (id.isEmpty() || exists.test(id.get())) return false;
+		stack.remove(BoomboxComponents.BOOMBOX_ENTITY);
+		return true;
 	}
 
 	@Override
@@ -105,9 +124,7 @@ public class BoomboxItem extends BlockItem implements PolymerItem {
 	@Override
 	public void onDestroyed(ItemEntity entity) {
 		super.onDestroyed(entity);
-		Optional.ofNullable(entity.getItem().get(BoomboxComponents.BOOMBOX)).ifPresent(disc -> {
-			Containers.dropItemStack(entity.level(), entity.getX(), entity.getY(), entity.getZ(), disc.getItem());
-		});
+		Containers.dropItemStack(entity.level(), entity.getX(), entity.getY(), entity.getZ(), Autoplay.legacyDisc(entity.getItem()));
 		for (var stored : getStorage(entity.getItem()).nonEmptyItems()) {
 			Containers.dropItemStack(entity.level(), entity.getX(), entity.getY(), entity.getZ(), stored.create());
 		}
@@ -123,7 +140,8 @@ public class BoomboxItem extends BlockItem implements PolymerItem {
 	@Override
 	public void modifyClientTooltip(List<Component> tooltip, ItemStack stack, PacketContext context) {
 		var discs = Stream.concat(
-				getDiscFromBoombox(stack).stream(), reStream(getStorage(stack)).map(ItemStackTemplate::create)
+				Autoplay.legacyDisc(stack).isEmpty() ? Stream.<ItemStack>empty() : Stream.of(Autoplay.legacyDisc(stack)),
+				reStream(getStorage(stack)).map(ItemStackTemplate::create)
 		).toList();
 		for (var disc : discs.subList(0, Math.min(discs.size(), MAX_TOOLTIP_DISCS))) {
 			tooltip.add(discName(disc).copy().withStyle(ChatFormatting.GRAY));
@@ -145,7 +163,7 @@ public class BoomboxItem extends BlockItem implements PolymerItem {
 	}
 
 	public static boolean hasDiscs(ItemStack boombox) {
-		return getDiscFromBoombox(boombox).isPresent() || hasDiscsInStorage(boombox);
+		return !Autoplay.legacyDisc(boombox).isEmpty() || hasDiscsInStorage(boombox);
 	}
 
 	public static Stream<ItemStackTemplate> reStream(ItemContainerContents items) {
@@ -156,9 +174,13 @@ public class BoomboxItem extends BlockItem implements PolymerItem {
 		return boombox.getOrDefault(BoomboxComponents.BOOMBOX_STORAGE, ItemContainerContents.EMPTY);
 	}
 
+	public static int storageSize(ItemStack boombox) {
+		return boombox.getOrDefault(BoomboxComponents.STORAGE_SIZE, 1);
+	}
+
 	public static NonNullList<ItemStack> getStorageList(ItemStack boombox) {
 		NonNullList<ItemStack> list = NonNullList.withSize(
-			boombox.getOrDefault(BoomboxComponents.STORAGE_SIZE, 0),
+			storageSize(boombox),
 			ItemStack.EMPTY
 		);
 		getStorage(boombox).copyInto(list);
@@ -173,11 +195,15 @@ public class BoomboxItem extends BlockItem implements PolymerItem {
 		}
 	}
 
-	public static Optional<ItemStack> getDiscFromBoombox(ItemInstance stack) {
-		return stack.getOrDefault(BoomboxComponents.BOOMBOX, BoomboxInvData.EMPTY).getNonEmptyItem();
+	/** The disc in the current slot, the one that plays. */
+	public static Optional<ItemStack> getDiscFromBoombox(ItemStack boombox) {
+		var slot = boombox.get(BoomboxComponents.CURRENT_SLOT);
+		var storage = getStorageList(boombox);
+		if (slot == null || slot < 0 || slot >= storage.size() || storage.get(slot).isEmpty()) return Optional.empty();
+		return Optional.of(storage.get(slot));
 	}
 
-	public static Optional<Holder<JukeboxSong>> getSongFromBoombox(ItemInstance stack) {
+	public static Optional<Holder<JukeboxSong>> getSongFromBoombox(ItemStack stack) {
 		return getDiscFromBoombox(stack).flatMap(JukeboxSong::fromStack);
 	}
 
@@ -199,9 +225,13 @@ public class BoomboxItem extends BlockItem implements PolymerItem {
 
 	public static void updateRedstone(EntityRef entity, ItemStack stack) {
 		if (entity.isReceivingRedstonePower()) {
-			if (!stack.has(BoomboxComponents.BOOMBOX_ENTITY) && BoomboxItem.getDiscFromBoombox(stack).isPresent()) {
+			var pos = entity.getPos();
+			Containers.dropItemStack(entity.getWorld(), pos.x(), pos.y(), pos.z(), Autoplay.migrateLegacy(stack));
+			clearStale(stack, ((ServerLevel) entity.getWorld()).getServer());
+			if (stack.has(BoomboxComponents.BOOMBOX_ENTITY)) return;
+			if (getDiscFromBoombox(stack).isPresent()) {
 				play(stack, entity);
-			} else if (BoomboxItem.hasDiscsInStorage(stack)) {
+			} else {
 				Autoplay.playFromStorage(stack, entity, entity.getRandom());
 			}
 		}

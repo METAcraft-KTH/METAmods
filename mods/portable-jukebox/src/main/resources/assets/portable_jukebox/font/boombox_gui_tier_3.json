@@ -1,0 +1,56 @@
+{
+	"providers": [
+		{
+			"type": "space",
+			"advances": {
+				"a": -8,
+				"c": -169
+			}
+		},
+		{
+			"type": "bitmap",
+			"file": "portable_jukebox:gui/bg/tier_3/rows_2.png",
+			"ascent": 13,
+			"height": 53,
+			"chars": [
+				"b"
+			]
+		},
+		{
+			"type": "bitmap",
+			"file": "portable_jukebox:gui/bg/tier_3/rows_3.png",
+			"ascent": 13,
+			"height": 71,
+			"chars": [
+				"d"
+			]
+		},
+		{
+			"type": "bitmap",
+			"file": "portable_jukebox:gui/bg/tier_3/rows_4.png",
+			"ascent": 13,
+			"height": 89,
+			"chars": [
+				"e"
+			]
+		},
+		{
+			"type": "bitmap",
+			"file": "portable_jukebox:gui/bg/tier_3/rows_5.png",
+			"ascent": 13,
+			"height": 107,
+			"chars": [
+				"f"
+			]
+		},
+		{
+			"type": "bitmap",
+			"file": "portable_jukebox:gui/bg/tier_3/rows_6.png",
+			"ascent": 13,
+			"height": 125,
+			"chars": [
+				"g"
+			]
+		}
+	]
+}
