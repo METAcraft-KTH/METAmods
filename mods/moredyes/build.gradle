@@ -35,7 +35,7 @@ dependencies {
 	// run with it in dev and the game tests. Never a dependency.
 	compileOnly("Froosty11:polydecorations:${project.polydecorations_version}")
 	compileOnly("eu.pb4:map-canvas-api:${project.map_canvas_api_version}")
-	runtimeOnly("Froosty11:polydecorations:${project.polydecorations_version}")
+//	runtimeOnly("Froosty11:polydecorations:${project.polydecorations_version}")
 }
 
 processResources {
