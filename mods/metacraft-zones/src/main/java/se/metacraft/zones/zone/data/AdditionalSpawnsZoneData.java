@@ -22,7 +22,7 @@ import org.pcollections.PMap;
 import org.pcollections.PVector;
 import org.pcollections.TreePMap;
 import org.pcollections.TreePVector;
-import se.metacraft.lib.util.helper.EntityHelper;
+import se.metacraft.core.util.helper.CoreEntityHelper;
 import se.metacraft.lib.util.helper.ThreadHelper;
 import se.metacraft.zones.METAcraftZones;
 import se.metacraft.zones.spawns.BetterSpawnEntry;
@@ -120,7 +120,7 @@ public class AdditionalSpawnsZoneData extends ZoneData {
 		public boolean test(
 				EntityType<?> entityType, ServerLevelAccessor world, EntitySpawnReason reason, BlockPos pos, RandomSource random
 		) {
-			return EntityHelper.canSpawn(
+			return CoreEntityHelper.canSpawn(
 					world.getLevel(), random, entityType, condition, reason,
 					pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5
 			);

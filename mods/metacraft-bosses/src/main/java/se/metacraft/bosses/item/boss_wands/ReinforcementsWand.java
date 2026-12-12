@@ -13,7 +13,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
-import se.metacraft.lib.util.helper.EntityHelper;
+import se.metacraft.core.util.helper.CoreEntityHelper;
 import se.metacraft.bosses.item.components.BossComponents;
 
 public class ReinforcementsWand extends Item implements PolymerItem {
@@ -33,7 +33,7 @@ public class ReinforcementsWand extends Item implements PolymerItem {
 			int tryCount = stack.getOrDefault(BossComponents.TRY_COUNT, DEFAULT_TRY_COUNT).sample(user.getRandom());
 			for (int i = 0; i < tryCount; i++) {
 				pool.getRandom(user.getRandom()).ifPresent(data -> {
-					EntityHelper.spawnEntity(
+					CoreEntityHelper.spawnEntity(
 							data, e -> true, e -> true, user.position(),
 							(ServerLevel) user.level(), user.getRandom(), user
 					);

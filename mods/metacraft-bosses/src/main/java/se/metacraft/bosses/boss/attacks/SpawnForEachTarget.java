@@ -5,7 +5,7 @@ import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.advancements.predicates.entity.EntityPredicate;
 import net.minecraft.util.valueproviders.IntProviders;
-import se.metacraft.lib.condition.METAcraftContexTypes;
+import se.metacraft.core.condition.METAcraftContexTypes;
 import se.metacraft.lib.util.helper.EntityHelper;
 
 import java.util.List;

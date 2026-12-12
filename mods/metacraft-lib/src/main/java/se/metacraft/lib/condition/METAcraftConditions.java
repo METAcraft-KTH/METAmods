@@ -27,7 +27,6 @@ public class METAcraftConditions {
 
 	public static void init() {
 		METAcraftContextParameters.init();
-		METAcraftContexTypes.init();
 		EntitySubPredicates.init();
 	}
 

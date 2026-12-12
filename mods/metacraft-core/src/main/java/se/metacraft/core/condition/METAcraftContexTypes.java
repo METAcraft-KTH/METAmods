@@ -1,5 +1,6 @@
-package se.metacraft.lib.condition;
+package se.metacraft.core.condition;
 
+import eu.pb4.polymer.rsm.api.RegistrySyncUtils;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import se.metacraft.lib.METAcraftLib;
@@ -16,6 +17,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
+import se.metacraft.lib.condition.METAcraftContextParameters;
 
 public class METAcraftContexTypes {
 
@@ -64,7 +66,9 @@ public class METAcraftContexTypes {
 	private static ContextKeySet register(String id, Consumer<ContextKeySet.Builder> type) {
 		ContextKeySet.Builder builder = new ContextKeySet.Builder();
 		type.accept(builder);
-		return Registry.register(BuiltInRegistries.CONTEXT_KEY_SET, METAcraftLib.getID(id), builder.build());
+		var registered = Registry.register(BuiltInRegistries.CONTEXT_KEY_SET, METAcraftLib.getID(id), builder.build());
+		RegistrySyncUtils.setServerEntry(BuiltInRegistries.CONTEXT_KEY_SET, registered);
+		return registered;
 	}
 
 }

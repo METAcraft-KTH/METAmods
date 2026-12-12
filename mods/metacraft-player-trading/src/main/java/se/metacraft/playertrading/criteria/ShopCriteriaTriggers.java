@@ -1,5 +1,6 @@
 package se.metacraft.playertrading.criteria;
 
+import eu.pb4.polymer.rsm.api.RegistrySyncUtils;
 import net.minecraft.advancements.triggers.CriterionTrigger;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -42,6 +43,8 @@ public class ShopCriteriaTriggers {
 		consumer.accept(builder);
 		ContextKeySet contextKeySet = builder.build();
 		Identifier id = PlayerTrading.getID(string);
-		return Registry.register(BuiltInRegistries.CONTEXT_KEY_SET, id, contextKeySet);
+		contextKeySet = Registry.register(BuiltInRegistries.CONTEXT_KEY_SET, id, contextKeySet);
+		RegistrySyncUtils.setServerEntry(BuiltInRegistries.CONTEXT_KEY_SET, contextKeySet);
+		return contextKeySet;
 	}
 }

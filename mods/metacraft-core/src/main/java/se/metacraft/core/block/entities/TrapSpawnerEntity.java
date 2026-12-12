@@ -21,6 +21,7 @@ import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.Vec3;
 import se.metacraft.core.block.METAcraftBlockEntities;
+import se.metacraft.core.util.helper.CoreEntityHelper;
 import se.metacraft.lib.util.SoundEffect;
 import se.metacraft.lib.util.helper.EntityHelper;
 
@@ -72,7 +73,7 @@ public class TrapSpawnerEntity extends DisguisedBlockEntity {
 	public void spawnEntity(ServerLevel world, Vec3 pos, RandomSource random, Entity target) {
 		for (int i = 0; i < spawnCount; i++) {
 			entities.getRandom(random).ifPresent(entity -> {
-				EntityHelper.spawnEntity(
+				CoreEntityHelper.spawnEntity(
 						entity, e -> true, e -> true, pos,
 						world, random, null, e -> Optional.ofNullable(target)
 				);

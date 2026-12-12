@@ -44,6 +44,7 @@ import se.metacraft.core.music.PlayerMusic;
 import se.metacraft.core.position_ref.PositionRef;
 import se.metacraft.core.registry.PositionRefRegistry;
 import se.metacraft.core.util.RefContext;
+import se.metacraft.core.util.helper.CoreEntityHelper;
 import se.metacraft.lib.util.METACodecs;
 import se.metacraft.lib.util.helper.EntityHelper;
 import se.metacraft.lib.util.helper.PCollectionsHelper;
@@ -652,7 +653,7 @@ public record PlayerBossConfig(
 			var bPos = BlockPos.containing(pos);
 			level.getChunk(bPos);
 			level.waitForEntities(ChunkPos.containing(bPos), 0);
-			return EntityHelper.spawnEntity(
+			return CoreEntityHelper.spawnEntity(
 				entity, e -> true, e -> true, pos,
 				level, boss.getRandom(), boss
 			);

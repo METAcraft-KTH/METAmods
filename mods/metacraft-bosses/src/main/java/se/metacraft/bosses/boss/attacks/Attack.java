@@ -2,7 +2,7 @@ package se.metacraft.bosses.boss.attacks;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.JavaOps;
-import se.metacraft.lib.condition.METAcraftContexTypes;
+import se.metacraft.core.condition.METAcraftContexTypes;
 import se.metacraft.bosses.METAcraftBosses;
 import se.metacraft.bosses.boss.AutoAttackingBoss;
 

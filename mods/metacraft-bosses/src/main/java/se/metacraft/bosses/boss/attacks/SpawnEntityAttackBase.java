@@ -21,12 +21,13 @@ import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.level.storage.loot.predicates.AllOfCondition;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
 import net.minecraft.world.phys.Vec3;
+import se.metacraft.core.util.helper.CoreEntityHelper;
 import se.metacraft.lib.condition.conditions.NotInWall;
 import se.metacraft.lib.condition.conditions.ValidateSpawnPredicate;
 import se.metacraft.lib.condition.conditions.ValidateSpawnRestriction;
-import se.metacraft.lib.util.helper.EntityHelper;
 import se.metacraft.bosses.METAcraftBosses;
 import se.metacraft.bosses.mixin.LivingEntityAccessor;
+import se.metacraft.lib.util.helper.EntityHelper;
 
 import java.util.*;
 import java.util.function.*;
@@ -83,7 +84,7 @@ public abstract class SpawnEntityAttackBase extends InstantAttack {
 			Function<Entity, Optional<Entity>> getTarget
 	) {
 		var data = entities.getRandomOrThrow(ctx.random());
-		EntityHelper.spawnEntity(
+		CoreEntityHelper.spawnEntity(
 				data, e -> true, e -> true, around, ctx.getWorld(), ctx.random(), ctx.boss(), getTarget
 		);
 	}
@@ -94,7 +95,7 @@ public abstract class SpawnEntityAttackBase extends InstantAttack {
 			Function<Entity, Optional<Entity>> getTarget
 	) {
 		var data = entities.getRandomOrThrow(ctx.random());
-		EntityHelper.spawnEntity(
+		CoreEntityHelper.spawnEntity(
 				data, canSpawnCheck1, canSpawnCheck2, around, ctx.getWorld(), ctx.random(), ctx.boss(), getTarget
 		);
 	}

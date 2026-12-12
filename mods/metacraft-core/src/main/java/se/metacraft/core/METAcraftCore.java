@@ -3,6 +3,7 @@ package se.metacraft.core;
 import eu.pb4.polymer.resourcepack.api.PolymerResourcePackUtils;
 import net.fabricmc.api.ModInitializer;
 import net.minecraft.resources.Identifier;
+import se.metacraft.core.condition.METAcraftContexTypes;
 import se.metacraft.core.environment_attributes.METAcraftAttributeTypes;
 import se.metacraft.core.status_effects.METAcraftEffects;
 import org.apache.logging.log4j.LogManager;
@@ -31,6 +32,7 @@ public class METAcraftCore implements ModInitializer {
 
 	@Override
 	public void onInitialize() {
+		METAcraftContexTypes.init();
 		EntityRefRegistry.init();
 		PositionRefRegistry.init();
 		RotationRefRegistry.init();

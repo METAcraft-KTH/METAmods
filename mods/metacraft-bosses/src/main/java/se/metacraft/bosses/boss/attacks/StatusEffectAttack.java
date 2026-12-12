@@ -19,7 +19,7 @@ import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
 import net.minecraft.world.level.storage.loot.predicates.LootItemEntityPropertyCondition;
 import net.minecraft.world.level.storage.loot.predicates.LootItemRandomChanceCondition;
 import net.minecraft.world.level.storage.loot.providers.number.floats.ContextFloatProvider;
-import se.metacraft.lib.condition.METAcraftContexTypes;
+import se.metacraft.core.condition.METAcraftContexTypes;
 import se.metacraft.bosses.util.StatusEffectEntry;
 
 import java.util.Optional;
