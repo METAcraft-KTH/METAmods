@@ -1,6 +1,5 @@
 package se.metacraft.winter_dungeons.core.room;
 
-import se.metacraft.winter_dungeons.core.dungeon.DungeonStore;
 import se.metacraft.winter_dungeons.core.geometry.BlockBox;
 import se.metacraft.winter_dungeons.core.geometry.BlockLocation;
 import se.metacraft.winter_dungeons.core.geometry.BoxSize;
@@ -8,7 +7,7 @@ import se.metacraft.winter_dungeons.core.geometry.BoxSize;
 /**
  * One of several builds of a Room (SPEC.md section 16): where the admin builds it (corners and markers, unset parts
  * {@code null}), and what was last saved of it. Only the saved part is ever pasted; its blocks are in the template
- * file ({@link DungeonStore#variantFile}).
+ * file ({@code DungeonStore.variantFile}).
  *
  * @param markers where they are in the build
  * @param saved   {@code null} if never saved

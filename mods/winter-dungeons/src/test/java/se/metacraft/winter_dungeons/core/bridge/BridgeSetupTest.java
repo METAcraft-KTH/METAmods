@@ -4,7 +4,6 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import se.metacraft.winter_dungeons.core.dungeon.Dungeon;
 import se.metacraft.winter_dungeons.core.dungeon.DungeonException;
-import se.metacraft.winter_dungeons.core.dungeon.DungeonStore;
 import se.metacraft.winter_dungeons.core.geometry.BlockLocation;
 import se.metacraft.winter_dungeons.core.geometry.Point;
 import se.metacraft.winter_dungeons.core.room.Room;
@@ -14,6 +13,7 @@ import se.metacraft.winter_dungeons.core.setup.InfoLine;
 import se.metacraft.winter_dungeons.core.setup.OutlineDot;
 import se.metacraft.winter_dungeons.core.setup.OutlinePart;
 import se.metacraft.winter_dungeons.core.setup.SetupOutline;
+import se.metacraft.winter_dungeons.mc.dungeon.DungeonStore;
 
 import java.nio.file.Files;
 import java.nio.file.Path;

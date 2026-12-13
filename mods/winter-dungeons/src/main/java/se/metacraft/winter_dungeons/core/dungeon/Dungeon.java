@@ -68,6 +68,36 @@ public final class Dungeon {
 		this.name = name;
 	}
 
+	/** A Dungeon as it was saved; refused if a value isn't allowed. */
+	public static Dungeon restore(DungeonSetup setup) throws DungeonException {
+		Dungeon dungeon = new Dungeon(setup.name());
+		dungeon.open = setup.open();
+		dungeon.setBaseTimeMinutes(setup.baseTimeMinutes());
+		dungeon.setMaxPlayers(setup.maxPlayers());
+		dungeon.scheme = setup.scheme();
+		if (setup.displayName().isPresent()) {
+			dungeon.setDisplayName(setup.displayName().get());
+		}
+		dungeon.queuePos1 = setup.queuePos1();
+		dungeon.queuePos2 = setup.queuePos2();
+		dungeon.start = setup.start();
+		dungeon.exit = setup.exit();
+		dungeon.board = setup.board();
+		setup.triggers().forEach(trigger -> dungeon.triggers.put(Trigger.key(trigger.name()), trigger));
+		dungeon.spawnPoints.addAll(setup.spawnPoints());
+		dungeon.spawnPoints.sort(Comparator.comparingInt(SpawnPoint::number));
+		dungeon.bossPoint = setup.boss();
+		dungeon.rooms.putAll(setup.rooms());
+		dungeon.rooms.values().removeIf(RoomSettings.NONE::equals);
+		return dungeon;
+	}
+
+	/** What is saved; {@link #restore} makes the same Dungeon of it. */
+	public DungeonSetup setup() {
+		return new DungeonSetup(name, open, baseTimeMinutes, maxPlayers, scheme, customDisplayName(), queuePos1, queuePos2,
+				start, exit, board, triggers(), spawnPoints(), bossPoint, roomSettings());
+	}
+
 	public String name() {
 		return name;
 	}
@@ -175,11 +205,6 @@ public final class Dungeon {
 		return BlockBox.of(queuePos1, queuePos2);
 	}
 
-	/** Restores the saved open/closed state when loading; admins use open/close. */
-	void restoreOpen(boolean open) {
-		this.open = open;
-	}
-
 	public int baseTimeMinutes() {
 		return baseTimeMinutes;
 	}
@@ -203,11 +228,6 @@ public final class Dungeon {
 					+ String.join(", ", schemes.names()) + ")");
 		}
 		this.scheme = name.toLowerCase(java.util.Locale.ROOT);
-	}
-
-	/** Loading: kept as saved, even if the config no longer has it (it then shows in the default colours). */
-	void restoreScheme(String name) {
-		this.scheme = name;
 	}
 
 	/** The name players see (SPEC.md section 13 "Display name"): the display name if set, else the Dungeon name. */
@@ -355,11 +375,6 @@ public final class Dungeon {
 	/** Unsets the Boss point (tests and loading only; admins replace it). */
 	public void clearBossPoint() {
 		this.bossPoint = null;
-	}
-
-	/** Restores the Boss point as saved. */
-	void restoreBossPoint(BossPoint point) {
-		this.bossPoint = point;
 	}
 
 	/** {@code start}, an existing Trigger's spelling, or a new valid name. */
@@ -765,13 +780,6 @@ public final class Dungeon {
 		rooms.putAll(settings);
 	}
 
-	/** Restores a Room's setup when loading. */
-	void restoreRoom(Room room, RoomSettings settings) {
-		if (!settings.equals(RoomSettings.NONE)) {
-			rooms.put(room, settings);
-		}
-	}
-
 	/** Spawn points, by number. */
 	public List<SpawnPoint> spawnPoints() {
 		return List.copyOf(spawnPoints);
@@ -815,17 +823,6 @@ public final class Dungeon {
 	public SpawnPoint nearestSpawnPoint(Point where) throws DungeonException {
 		return SpawnPoint.nearest(spawnPoints, where)
 				.orElseThrow(() -> new DungeonException(name + " has no spawn points in this dimension"));
-	}
-
-	/** Restores a spawn point with its saved number when loading. */
-	void restoreSpawnPoint(SpawnPoint point) {
-		spawnPoints.add(point);
-		spawnPoints.sort(Comparator.comparingInt(SpawnPoint::number));
-	}
-
-	/** Restores a Trigger when loading. */
-	void restoreTrigger(Trigger trigger) {
-		triggers.put(Trigger.key(trigger.name()), trigger);
 	}
 
 	/**

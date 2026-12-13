@@ -1,7 +1,10 @@
-package se.metacraft.winter_dungeons.core.dungeon;
+package se.metacraft.winter_dungeons.mc.dungeon;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import se.metacraft.winter_dungeons.core.dungeon.BossPoint;
+import se.metacraft.winter_dungeons.core.dungeon.Dungeon;
+import se.metacraft.winter_dungeons.core.dungeon.DungeonException;
 import se.metacraft.winter_dungeons.core.geometry.BlockLocation;
 import se.metacraft.winter_dungeons.core.geometry.Point;
 import se.metacraft.winter_dungeons.core.setup.DungeonInfo;

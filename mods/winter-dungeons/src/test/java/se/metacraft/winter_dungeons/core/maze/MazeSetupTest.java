@@ -3,7 +3,6 @@ package se.metacraft.winter_dungeons.core.maze;
 import org.junit.jupiter.api.Test;
 import se.metacraft.winter_dungeons.core.dungeon.Dungeon;
 import se.metacraft.winter_dungeons.core.dungeon.DungeonException;
-import se.metacraft.winter_dungeons.core.dungeon.DungeonJson;
 import se.metacraft.winter_dungeons.core.geometry.BlockBox;
 import se.metacraft.winter_dungeons.core.geometry.BlockLocation;
 import se.metacraft.winter_dungeons.core.geometry.Point;
@@ -147,7 +146,7 @@ public class MazeSetupTest {
 		setParts(winter);
 		winter.setMazeMobCount(7);
 
-		Dungeon read = DungeonJson.fromJson(DungeonJson.toJson(winter));
+		Dungeon read = Dungeon.restore(winter.setup());
 
 		assertEquals(winter.room(Room.MAZE).maze(), read.room(Room.MAZE).maze());
 	}

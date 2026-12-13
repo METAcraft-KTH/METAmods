@@ -1,6 +1,7 @@
 package se.metacraft.winter_dungeons.mc.util;
 
 import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import se.metacraft.winter_dungeons.core.dungeon.Difficulty;
 import se.metacraft.winter_dungeons.core.geometry.BlockBox;
@@ -12,6 +13,7 @@ import se.metacraft.winter_dungeons.core.room.VariantPicks;
 import se.metacraft.winter_dungeons.core.run.EndCause;
 import se.metacraft.winter_dungeons.core.run.ParticipantState;
 import se.metacraft.winter_dungeons.core.run.PlayerMode;
+import se.metacraft.winter_dungeons.core.setup.DungeonInfo;
 import net.minecraft.core.UUIDUtil;
 
 import java.util.Locale;
@@ -28,13 +30,17 @@ public final class Codecs {
 	public static final Codec<Difficulty> DIFFICULTY = Codec.STRING.xmap(
 			Difficulty::fromSavedKey, Difficulty::configKey);
 
-	static final Codec<Point> POINT = RecordCodecBuilder.create(i -> i.group(
-			Codec.STRING.fieldOf("dimension").forGetter(Point::dimension),
+	/** Files written by hand may leave it out. */
+	public static final MapCodec<String> DIMENSION = Codec.STRING.optionalFieldOf("dimension")
+			.xmap(id -> id.orElse(DungeonInfo.DEFAULT_DIMENSION), Optional::of);
+
+	public static final Codec<Point> POINT = RecordCodecBuilder.create(i -> i.group(
+			DIMENSION.forGetter(Point::dimension),
 			Codec.DOUBLE.fieldOf("x").forGetter(Point::x),
 			Codec.DOUBLE.fieldOf("y").forGetter(Point::y),
 			Codec.DOUBLE.fieldOf("z").forGetter(Point::z),
-			Codec.FLOAT.fieldOf("yaw").forGetter(Point::yaw),
-			Codec.FLOAT.fieldOf("pitch").forGetter(Point::pitch)
+			Codec.FLOAT.optionalFieldOf("yaw", 0f).forGetter(Point::yaw),
+			Codec.FLOAT.optionalFieldOf("pitch", 0f).forGetter(Point::pitch)
 	).apply(i, Point::new));
 
 	static final Codec<BlockBox> BOX = RecordCodecBuilder.create(i -> i.group(

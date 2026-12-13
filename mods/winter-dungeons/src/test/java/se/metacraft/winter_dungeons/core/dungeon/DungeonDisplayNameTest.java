@@ -6,6 +6,7 @@ import se.metacraft.winter_dungeons.core.board.BoardSign;
 import se.metacraft.winter_dungeons.core.geometry.BlockLocation;
 import se.metacraft.winter_dungeons.core.setup.DungeonInfo;
 import se.metacraft.winter_dungeons.core.setup.InfoLine;
+import se.metacraft.winter_dungeons.mc.dungeon.DungeonStore;
 
 import java.nio.file.Files;
 import java.nio.file.Path;

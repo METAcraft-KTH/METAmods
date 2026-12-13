@@ -1,0 +1,24 @@
+{
+  "formatVersion": 1,
+  "name": "Old",
+  "open": true,
+  "maxPlayers": null,
+  "boss": null,
+  "start": {"x": 1.5, "y": 64, "z": -2.5},
+  "spawnPoints": null,
+  "rooms": {
+    "parkour": {"gatePos1": {"x": 1, "y": 2, "z": 3}},
+    "maze": {
+      "gatePos1": {"x": 1, "y": 2, "z": 3},
+      "variants": null,
+      "maze": {
+        "boxPos1": {"x": 0, "y": 60, "z": 0},
+        "boxPos2": {"x": 50, "y": 70, "z": 50},
+        "palette": ["minecraft:spruce_leaves"],
+        "starter": {"side": "up", "index": 2},
+        "loops": 0.1,
+        "mobs": [{"type": "minecraft:zombie"}, {"type": "minecraft:husk", "weight": 0}]
+      }
+    }
+  }
+}

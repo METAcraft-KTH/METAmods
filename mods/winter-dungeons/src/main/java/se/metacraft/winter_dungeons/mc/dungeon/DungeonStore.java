@@ -1,14 +1,13 @@
-package se.metacraft.winter_dungeons.core.dungeon;
+package se.metacraft.winter_dungeons.mc.dungeon;
 
-import com.google.gson.Gson;
-import com.google.gson.GsonBuilder;
-import com.google.gson.JsonObject;
+import com.mojang.serialization.DataResult;
+import se.metacraft.lib.util.helper.JsonHelper;
+import se.metacraft.winter_dungeons.core.dungeon.Dungeon;
 import se.metacraft.winter_dungeons.core.geometry.BlockBox;
 import se.metacraft.winter_dungeons.core.room.Room;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;
-import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
@@ -20,11 +19,9 @@ import java.util.stream.Stream;
 
 /**
  * Stores each Dungeon's setup as its own JSON file, {@code <dir>/<name>.json}
- * (the Minecraft layer passes {@code <world>/dungeons}). Files are hand-editable while the server is stopped.
+ * in {@code <world>/dungeons} ({@link DungeonCodecs}). Files are hand-editable while the server is stopped.
  */
 public final class DungeonStore {
-	private static final Gson GSON = new GsonBuilder().setPrettyPrinting().serializeNulls().create();
-
 	private final Path dir;
 
 	public DungeonStore(Path dir) {
@@ -40,7 +37,7 @@ public final class DungeonStore {
 			Files.createDirectories(dir);
 			Path target = file(dungeon.name());
 			Path temp = dir.resolve(dungeon.name() + ".json.tmp");
-			Files.writeString(temp, GSON.toJson(DungeonJson.toJson(dungeon)), StandardCharsets.UTF_8);
+			JsonHelper.saveUnsafely(temp, DungeonCodecs.DUNGEON, dungeon, ops -> ops);
 			Files.move(temp, target, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
 		} catch (IOException e) {
 			throw new UncheckedIOException("Could not save Dungeon " + dungeon.name(), e);
@@ -108,12 +105,9 @@ public final class DungeonStore {
 		}
 		try (Stream<Path> files = Files.list(dir)) {
 			for (Path file : files.filter(f -> f.getFileName().toString().endsWith(".json")).sorted().toList()) {
-				try {
-					JsonObject json = GSON.fromJson(Files.readString(file, StandardCharsets.UTF_8), JsonObject.class);
-					dungeons.add(DungeonJson.fromJson(json));
-				} catch (RuntimeException | DungeonException | IOException e) {
-					problems.add(file.getFileName() + ": " + e.getMessage());
-				}
+				DataResult<Dungeon> loaded = JsonHelper.load(file, DungeonCodecs.DUNGEON);
+				loaded.result().ifPresent(dungeons::add);
+				loaded.error().ifPresent(error -> problems.add(file.getFileName() + ": " + error.message()));
 			}
 		} catch (IOException e) {
 			problems.add(dir + ": " + e.getMessage());
