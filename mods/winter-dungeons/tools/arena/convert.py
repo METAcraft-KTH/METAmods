@@ -7,7 +7,7 @@ arena"). Its entrance porch is on the south side; the corridor behind it is clos
 stay: players wait there until all have come, and are brought in after a cut scene. The porch's floor gets one more
 row under its arch, so it meets the maze's doorway.
 
-Output: arena.nbt and arena.json (read by se.metacraft.winter_dungeons.core.ArenaDesign).
+Output: arena.nbt and arena.json (read by se.metacraft.winter_dungeons.core.boss.ArenaDesign).
 """
 import json
 import os

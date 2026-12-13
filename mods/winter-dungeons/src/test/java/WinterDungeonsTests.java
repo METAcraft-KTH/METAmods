@@ -20,11 +20,11 @@ import se.metacraft.lib.METAcraftLib;
 import se.metacraft.lib.util.helper.TestHelper;
 import se.metacraft.skins.MetacraftSkins;
 import se.metacraft.skins.item.SkinToken;
-import se.metacraft.winter_dungeons.core.Cooldowns;
-import se.metacraft.winter_dungeons.core.SkinLoot;
-import se.metacraft.winter_dungeons.mc.CooldownsData;
+import se.metacraft.winter_dungeons.core.loot.SkinLoot;
+import se.metacraft.winter_dungeons.core.queue.Cooldowns;
 import se.metacraft.winter_dungeons.mc.DungeonsMod;
-import se.metacraft.winter_dungeons.mc.SkinTokens;
+import se.metacraft.winter_dungeons.mc.loot.SkinTokens;
+import se.metacraft.winter_dungeons.mc.queue.CooldownsData;
 
 import java.nio.file.Files;
 import java.nio.file.Path;

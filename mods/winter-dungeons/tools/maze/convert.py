@@ -3,7 +3,7 @@
     python -I tools/maze/convert.py <ss2.litematic> <output dir>
 
 Output: <id>.nbt for every piece, the grid's frame, the globe and the after tree, and pieces.json (read by
-se.metacraft.winter_dungeons.mc.MazePieces). Everything is in the schematic's orientation; the mod rotates pieces itself.
+se.metacraft.winter_dungeons.mc.maze.MazePieces). Everything is in the schematic's orientation; the mod rotates pieces itself.
 
 Common height frame ("maze y"): 0 is one below the walking floor's block (floor block at y 1, feet at y 2).
 Pieces: maze y = schematic y. Grid seams: maze y = schematic y - 1. Globe: maze y = schematic y - 5.

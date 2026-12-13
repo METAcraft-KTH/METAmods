@@ -1,6 +1,6 @@
 package se.metacraft.winter_dungeons.mc.mixin;
 
-import se.metacraft.winter_dungeons.mc.ResourcePack;
+import se.metacraft.winter_dungeons.mc.util.ResourcePack;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.dedicated.DedicatedServer;
 import org.spongepowered.asm.mixin.Mixin;

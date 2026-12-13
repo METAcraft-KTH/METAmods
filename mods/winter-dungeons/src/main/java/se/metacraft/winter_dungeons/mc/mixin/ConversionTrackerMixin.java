@@ -1,6 +1,6 @@
 package se.metacraft.winter_dungeons.mc.mixin;
 
-import se.metacraft.winter_dungeons.core.RunMobTag;
+import se.metacraft.winter_dungeons.core.run.RunMobTag;
 import net.minecraft.world.entity.ConversionTracker;
 import net.minecraft.world.entity.Mob;
 import org.spongepowered.asm.mixin.Final;

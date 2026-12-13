@@ -1,8 +1,8 @@
 package se.metacraft.winter_dungeons.mc.mixin;
 
-import se.metacraft.winter_dungeons.mc.Jigsaws;
-import se.metacraft.winter_dungeons.mc.LootCeremony;
-import se.metacraft.winter_dungeons.mc.Spectating;
+import se.metacraft.winter_dungeons.mc.jigsaw.Jigsaws;
+import se.metacraft.winter_dungeons.mc.loot.LootCeremony;
+import se.metacraft.winter_dungeons.mc.run.Spectating;
 import net.minecraft.network.protocol.game.ServerboundClientTickEndPacket;
 import net.minecraft.network.protocol.game.ServerboundPlayerActionPacket;
 import net.minecraft.network.protocol.game.ServerboundPunchPacket;

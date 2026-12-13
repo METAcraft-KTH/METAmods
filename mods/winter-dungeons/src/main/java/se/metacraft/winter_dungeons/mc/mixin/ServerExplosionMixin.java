@@ -1,7 +1,7 @@
 package se.metacraft.winter_dungeons.mc.mixin;
 
-import se.metacraft.winter_dungeons.mc.Maze;
-import se.metacraft.winter_dungeons.mc.Rails;
+import se.metacraft.winter_dungeons.mc.maze.Maze;
+import se.metacraft.winter_dungeons.mc.rails.Rails;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.ServerExplosion;

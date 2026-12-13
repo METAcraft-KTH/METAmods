@@ -19,8 +19,8 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LeavesBlock;
 import se.metacraft.lib.util.helper.TestHelper;
-import se.metacraft.winter_dungeons.core.MythicLoot;
-import se.metacraft.winter_dungeons.mc.DungeonItems;
+import se.metacraft.winter_dungeons.core.loot.MythicLoot;
+import se.metacraft.winter_dungeons.mc.item.DungeonItems;
 
 /** The custom items (SPEC.md section 23) in a player's hand on a real server. */
 final class CustomItemTests {

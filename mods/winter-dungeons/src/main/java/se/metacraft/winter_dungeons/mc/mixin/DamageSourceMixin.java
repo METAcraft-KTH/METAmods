@@ -1,6 +1,6 @@
 package se.metacraft.winter_dungeons.mc.mixin;
 
-import se.metacraft.winter_dungeons.mc.ServerDifficulty;
+import se.metacraft.winter_dungeons.mc.boss.ServerDifficulty;
 import net.minecraft.world.damagesource.DamageSource;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;

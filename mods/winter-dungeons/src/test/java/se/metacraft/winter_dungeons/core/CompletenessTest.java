@@ -1,6 +1,10 @@
 package se.metacraft.winter_dungeons.core;
 
 import org.junit.jupiter.api.Test;
+import se.metacraft.winter_dungeons.core.dungeon.Dungeon;
+import se.metacraft.winter_dungeons.core.dungeon.DungeonException;
+import se.metacraft.winter_dungeons.core.geometry.BlockLocation;
+import se.metacraft.winter_dungeons.core.geometry.Point;
 
 import java.util.List;
 

@@ -1,6 +1,6 @@
 package se.metacraft.winter_dungeons.mc.mixin;
 
-import se.metacraft.winter_dungeons.mc.Rails;
+import se.metacraft.winter_dungeons.mc.rails.Rails;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;

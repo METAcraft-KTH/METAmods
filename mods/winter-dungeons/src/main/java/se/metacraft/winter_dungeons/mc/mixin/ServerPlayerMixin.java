@@ -2,8 +2,8 @@ package se.metacraft.winter_dungeons.mc.mixin;
 
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
-import se.metacraft.winter_dungeons.mc.LootCeremony;
-import se.metacraft.winter_dungeons.mc.Spectating;
+import se.metacraft.winter_dungeons.mc.loot.LootCeremony;
+import se.metacraft.winter_dungeons.mc.run.Spectating;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.MenuProvider;
 import org.spongepowered.asm.mixin.Mixin;

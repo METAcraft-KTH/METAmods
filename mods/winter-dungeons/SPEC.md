@@ -608,7 +608,7 @@ Added 2026-12-11 from the user's design and map. **[user]** unless marked.
 - **Basements:** empty space inside a village piece that has the piece's own blocks below and above it (the `small_wood` houses' basement) stays empty. The map's snow ground is no longer put there.
 
 ## 20. Rank at the end of a Run [user, 2026-12-12]
-When a Run ends (Victory, Time's up or Defeated; not Cancelled) every online Participant gets one chat line: `Winter · Rank S+ · 312 points [Details]`. Clicking `[Details]` runs `/dungeonrank` (any player; shows their latest rank, kept until restart). That command shows the breakdown between two divider lines: a 10-piece bar (green ≥ 80%, yellow ≥ 50%, red below) with the points for each category, Rails and Jigsaws indented under Puzzles, then Subtotal × Difficulty, Presents and Total. Hovering any line explains how its points came about and lists each player: kills (plus "other causes"), deaths, rails mined, jigsaw swaps, presents found. Rules in `core/RunScore`, counting in `core/RunTally` and `mc/RunScores`.
+When a Run ends (Victory, Time's up or Defeated; not Cancelled) every online Participant gets one chat line: `Winter · Rank S+ · 312 points [Details]`. Clicking `[Details]` runs `/dungeonrank` (any player; shows their latest rank, kept until restart). That command shows the breakdown between two divider lines: a 10-piece bar (green ≥ 80%, yellow ≥ 50%, red below) with the points for each category, Rails and Jigsaws indented under Puzzles, then Subtotal × Difficulty, Presents and Total. Hovering any line explains how its points came about and lists each player: kills (plus "other causes"), deaths, rails mined, jigsaw swaps, presents found. Rules in `core/score/RunScore`, counting in `core/score/RunTally` and `mc/run/RunScores`.
 
 | Rank | D | C | B | A | S | S+ |
 |---|---|---|---|---|---|---|
@@ -619,21 +619,21 @@ When a Run ends (Victory, Time's up or Defeated; not Cancelled) every online Par
 - **Deaths, 0–100:** every fall takes 20% of what is left: 100, 80, 64...
 - **Puzzles, 0–75:** the average of rails and jigsaws (each 0–75), or the one the Dungeon has (75 if neither).
   - Rails: 75 − 3 per rail broken with the Rail Pickaxe, at least 0; 0 if Room 1 wasn't done. [proposed: 0 when not done]
-  - Jigsaws: the average of the Run's puzzles. A puzzle's fewest swaps are worked out exactly from how it lay at the start (`core/JigsawSolver`, off the server thread). Allowed = fewest + 15%, rounded up. Each move over that takes off (extra / allowed) of the puzzle's share, so twice the allowed moves is 0. An unsolved puzzle is 0, and jigsaws that never appeared are 0. All players' swaps count together. [proposed: the share formula]
+  - Jigsaws: the average of the Run's puzzles. A puzzle's fewest swaps are worked out exactly from how it lay at the start (`core/jigsaw/JigsawSolver`, off the server thread). Allowed = fewest + 15%, rounded up. Each move over that takes off (extra / allowed) of the puzzle's share, so twice the allowed moves is 0. An unsolved puzzle is 0, and jigsaws that never appeared are 0. All players' swaps count together. [proposed: the share formula]
 - **Total:** (time + mobs + deaths + puzzles) × Easy 0.8 / Normal 1.0 / Hard 1.2, then **+3 per present turned in** at the tree (carried ones don't count) [proposed], then **−5 every time the cart is sent back to its start** (`/dungeoncart reset`, the chat button) [user]. Never below 0. Rounded to one decimal; the rank is read from that.
 - **Cursed Caroler** sounds: ambient note-block chime, hurt note-block bit, death bell (were zombie-villager sounds) [user, 2026-12-12].
 - **Arbalists** (§18 castle guards) hit harder: base damage 10 (was 8): bolt 10, charged shot 16, bash 8, then × the Difficulty's mob damage. [user asked for a buff; the amount is proposed]
 
 ## 21. Loot ceremony after the Boss [user, 2026-12-13]
-In the Snowy Valley the party isn't sent out when Krampus dies. Rules in `core/LootTurns`, the rest in `mc/LootCeremony`, places in `ValleyLayout` (`LOOT_CHESTS`, `LOOT_CHOOSER`, `LOOT_CAMERA`).
+In the Snowy Valley the party isn't sent out when Krampus dies. Rules in `core/loot/LootTurns`, the rest in `mc/loot/LootCeremony`, places in `ValleyLayout` (`LOOT_CHESTS`, `LOOT_CHOOSER`, `LOOT_CAMERA`).
 
 - **Start:** the Victory title and sound come at his death; the Run's time stands and the Run can't be lost any more. 6 s later five chests appear in the arena (8, 10, 12, 14 and 16 88 -502, fronts south). They are only there for the ceremony. Fallen Participants come back to life and get a turn too.
 - **Turns [user]:** one Participant at a time chooses 2 of the 5 chests. All others watch from above (12 91 -497) as spectators, through a camera they can't leave; it sways a little [proposed]. Order: random [proposed]. Every turn has five new chests.
 - **Rank first [user]:** the party's rank is worked out at Krampus' death and shown before the first turn: the chat line of section 20, and `Your rank: A · 245 points` in the action bar. It isn't shown again at the end.
 - **Choosing:** the action bar (no title [user]) says `Choose 2 chests: right-click the ones you want to keep · 0:54`, then `Choose 1 more: …`; the others see `Alex is choosing their rewards`. A spark circles the first one; a choice can't be taken back [proposed]. Nothing opens before both are chosen. Whoever chooses stands in front of them in Adventure mode, takes no damage and can't go further than 5 blocks. After 1 min [user] the missing ones are chosen at random [proposed].
 - **Opening [user]:** a 3 s build-up (the lid jumps ever faster, rising notes, circling sparks); both chosen chests open together and the items float out with their names over them, glowing gold. They go straight into the player's inventory, and chat tells everybody. **2 s later the other three open** and show what it could have been. After 4 s they close and it is the next one's turn.
-- **Custom items [user]:** the highest tier, above the top skins: the four items of section 23, only for rank S (7% per chest) and S+ (15% per chest), all four equally likely (`core/MythicLoot`). Every chest rolls for this first, also without METAcraft Skins.
-- **Skins by rank [user]:** each other chest rolls for a winter skin of METAcraft Skins, given as its Skin Token (what floats out of the chest is the skin itself, with its name); the better the party's rank, the likelier and the rarer (`core/SkinLoot`). No limit per day. Without that mod, or if it lacks the skins, a chest holds normal loot.
+- **Custom items [user]:** the highest tier, above the top skins: the four items of section 23, only for rank S (7% per chest) and S+ (15% per chest), all four equally likely (`core/loot/MythicLoot`). Every chest rolls for this first, also without METAcraft Skins.
+- **Skins by rank [user]:** each other chest rolls for a winter skin of METAcraft Skins, given as its Skin Token (what floats out of the chest is the skin itself, with its name); the better the party's rank, the likelier and the rarer (`core/loot/SkinLoot`). No limit per day. Without that mod, or if it lacks the skins, a chest holds normal loot.
 
 | Rank | Skin | of those: common / rare / top |
 |---|---|---|
@@ -668,7 +668,7 @@ In the Snowy Valley the party isn't sent out when Krampus dies. Rules in `core/L
 - **Spectating a living player:** the fallen player's action bar also shows that player's health: `Spectating Sam · ❤ 14/20 · respawn in 0:25 · 5:10 left` (absorption as `+4`).
 
 ## 23. Custom items [user, 2026-12-13]
-Polymer items (`mc/DungeonItems`), from `/give` or the METAcraft creative tab; no recipe. They are the highest tier of the loot ceremony (section 21). Models by the user, in `assets/dungeons/*/item/tools`. Rules in `core/ToolAbility` and `core/SnowballLauncher`.
+Polymer items (`mc/item/DungeonItems`), from `/give` or the METAcraft creative tab; no recipe. They are the highest tier of the loot ceremony (section 21). Models by the user, in `assets/dungeons/*/item/tools`. Rules in `core/item/ToolAbility` and `core/item/SnowballLauncher`.
 
 | Item | Like | Right-click | Lasts | Cooldown after it |
 |---|---|---|---|---|

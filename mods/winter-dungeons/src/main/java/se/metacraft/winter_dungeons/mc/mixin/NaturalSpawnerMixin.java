@@ -1,6 +1,6 @@
 package se.metacraft.winter_dungeons.mc.mixin;
 
-import se.metacraft.winter_dungeons.mc.ValleyMap;
+import se.metacraft.winter_dungeons.mc.valley.ValleyMap;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;

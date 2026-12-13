@@ -1,24 +1,34 @@
 package se.metacraft.winter_dungeons.mc;
 
-import se.metacraft.winter_dungeons.core.ConfigFile;
-import se.metacraft.winter_dungeons.core.Difficulty;
-import se.metacraft.winter_dungeons.core.DifficultyBoard;
-import se.metacraft.winter_dungeons.core.Dungeon;
-import se.metacraft.winter_dungeons.core.DungeonException;
-import se.metacraft.winter_dungeons.core.DungeonStore;
-import se.metacraft.winter_dungeons.core.Dungeons;
-import se.metacraft.winter_dungeons.core.IncompleteRooms;
-import se.metacraft.winter_dungeons.core.DungeonsConfig;
-import se.metacraft.winter_dungeons.core.LeftOverRun;
-import se.metacraft.winter_dungeons.core.QueueCountdown;
-import se.metacraft.winter_dungeons.core.QueueSounds;
-import se.metacraft.winter_dungeons.core.RestartCancels;
-import se.metacraft.winter_dungeons.core.RunRooms;
-import se.metacraft.winter_dungeons.core.Selection;
-import se.metacraft.winter_dungeons.core.ShowToggles;
-import se.metacraft.winter_dungeons.core.Runs;
-import se.metacraft.winter_dungeons.core.Respawns;
-import se.metacraft.winter_dungeons.core.Spectators;
+import se.metacraft.winter_dungeons.core.board.DifficultyBoard;
+import se.metacraft.winter_dungeons.core.config.ConfigFile;
+import se.metacraft.winter_dungeons.core.config.DungeonsConfig;
+import se.metacraft.winter_dungeons.core.dungeon.Difficulty;
+import se.metacraft.winter_dungeons.core.dungeon.Dungeon;
+import se.metacraft.winter_dungeons.core.dungeon.DungeonException;
+import se.metacraft.winter_dungeons.core.dungeon.DungeonStore;
+import se.metacraft.winter_dungeons.core.dungeon.Dungeons;
+import se.metacraft.winter_dungeons.core.queue.QueueCountdown;
+import se.metacraft.winter_dungeons.core.queue.QueueSounds;
+import se.metacraft.winter_dungeons.core.run.LeftOverRun;
+import se.metacraft.winter_dungeons.core.run.Respawns;
+import se.metacraft.winter_dungeons.core.run.RestartCancels;
+import se.metacraft.winter_dungeons.core.run.RunRooms;
+import se.metacraft.winter_dungeons.core.run.Runs;
+import se.metacraft.winter_dungeons.core.run.Spectators;
+import se.metacraft.winter_dungeons.core.setup.IncompleteRooms;
+import se.metacraft.winter_dungeons.core.setup.Selection;
+import se.metacraft.winter_dungeons.core.setup.ShowToggles;
+import se.metacraft.winter_dungeons.mc.boss.KrampusBoss;
+import se.metacraft.winter_dungeons.mc.bridge.Bridge;
+import se.metacraft.winter_dungeons.mc.maze.Maze;
+import se.metacraft.winter_dungeons.mc.presents.Presents;
+import se.metacraft.winter_dungeons.mc.rails.Rails;
+import se.metacraft.winter_dungeons.mc.room.RoomPreparation;
+import se.metacraft.winter_dungeons.mc.run.ActiveRunsData;
+import se.metacraft.winter_dungeons.mc.run.RestartCancelsData;
+import se.metacraft.winter_dungeons.mc.run.RunSpawns;
+import se.metacraft.winter_dungeons.mc.sound.Sounds;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.entity.Entity;
@@ -83,13 +93,13 @@ public final class DungeonsServer {
 	}
 
 	/** The current board sign text display of each Dungeon, by lower-case name (not saved; see BoardSigns). */
-	Map<String, UUID> boardSigns() {
+	public Map<String, UUID> boardSigns() {
 		return boardSigns;
 	}
 
 	/** Who has {@code /dungeon <name> show} on (not saved). */
 	/** What admins have selected with the selector tool. */
-	Map<UUID, Selection> selections() {
+	public Map<UUID, Selection> selections() {
 		return selections;
 	}
 
@@ -102,7 +112,7 @@ public final class DungeonsServer {
 	}
 
 	/** The state of the running server, or {@code null} outside server start and stop. */
-	static DungeonsServer current() {
+	public static DungeonsServer current() {
 		return current;
 	}
 
@@ -152,7 +162,7 @@ public final class DungeonsServer {
 	}
 
 	/** The Boss of each active Run that has one, by Run ID (not saved). */
-	Map<UUID, KrampusBoss> bosses() {
+	public Map<UUID, KrampusBoss> bosses() {
 		return bosses;
 	}
 
@@ -162,47 +172,47 @@ public final class DungeonsServer {
 	}
 
 	/** Room 1 of each active Run that has it, by Run ID (not saved). */
-	Map<UUID, Rails> rails() {
+	public Map<UUID, Rails> rails() {
 		return rails;
 	}
 
 	/** Room 2 of each active Run that has it, by Run ID (not saved). */
-	Map<UUID, Bridge> bridges() {
+	public Map<UUID, Bridge> bridges() {
 		return bridges;
 	}
 
 	/** Room 3 of each active Run that has it, by Run ID (not saved). */
-	Map<UUID, Maze> mazes() {
+	public Map<UUID, Maze> mazes() {
 		return mazes;
 	}
 
 	/** The presents of each active Run that has some, by Run ID (the count is saved, see PresentsData). */
-	Map<UUID, Presents> presents() {
+	public Map<UUID, Presents> presents() {
 		return presents;
 	}
 
 	/** Which ops know of Dungeons that let nobody in (not saved). */
-	IncompleteRooms incompleteRooms() {
+	public IncompleteRooms incompleteRooms() {
 		return incompleteRooms;
 	}
 
 	/** Getting the Rooms ready for the next Run (not saved). */
-	RoomPreparation preparation() {
+	public RoomPreparation preparation() {
 		return preparation;
 	}
 
 	/** Where Dungeon setups and Variant templates are kept. */
-	DungeonStore store() {
+	public DungeonStore store() {
 		return store;
 	}
 
 	/** The loaded Run items lying on the ground (not saved; see RunItems). */
-	Set<ItemEntity> runItemsOnGround() {
+	public Set<ItemEntity> runItemsOnGround() {
 		return runItemsOnGround;
 	}
 
 	/** Entities of ended Runs found while loading, to be removed next tick (see RunEntities). */
-	List<Entity> leftOverEntities() {
+	public List<Entity> leftOverEntities() {
 		return leftOverEntities;
 	}
 
@@ -224,7 +234,7 @@ public final class DungeonsServer {
 		return restartCancels;
 	}
 
-	void saveRestartCancels(MinecraftServer server) {
+	public void saveRestartCancels(MinecraftServer server) {
 		RestartCancelsData.get(server).set(restartCancels);
 	}
 
