@@ -175,4 +175,25 @@ class DungeonFilesTest {
 		assertEquals(6, loaded.problems().size());
 		assertEquals("A.json: Time limit must be at least 1 minute", loaded.problems().getFirst());
 	}
+
+	/** Each of these used to load and then throw while the server ticked. */
+	@Test
+	void unusableMarkersAreReported() throws Exception {
+		String at = "\"pos1\": {\"x\": 1, \"y\": 2, \"z\": 3}";
+		String point = "\"point\": {\"x\": 1, \"y\": 2, \"z\": 3}";
+		List<String> markers = List.of("{\"kind\": \"cart start\", " + at + "}",
+				"{\"kind\": \"cart start\", " + at + ", \"data\": {\"facing\": \"up\"}}", "{\"kind\": \"station\"}",
+				"{\"kind\": \"entrance\", " + at + "}", "{\"kind\": \"trigger\", " + at + "}",
+				"{\"kind\": \"spawn point\", " + point + ", \"data\": {\"trigger\": \"start\", \"type\": \"minecraft:husk\","
+						+ " \"count\": \"many\"}}");
+		for (String marker : markers) {
+			Files.writeString(dir.resolve("A.json"), "{\"name\": \"A\", \"rooms\": {\"rails\": {\"rails\": {\"markers\": ["
+					+ marker + "]}}}}");
+
+			DungeonStore.LoadResult loaded = new DungeonStore(dir).loadAll();
+
+			assertEquals(List.of(), loaded.dungeons(), marker);
+			assertTrue(loaded.problems().getFirst().contains("needs"), loaded.problems().toString());
+		}
+	}
 }

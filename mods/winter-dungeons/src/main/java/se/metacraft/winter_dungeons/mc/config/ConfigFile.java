@@ -9,7 +9,6 @@ import se.metacraft.winter_dungeons.core.config.DungeonsConfig;
 import se.metacraft.winter_dungeons.core.dungeon.DungeonException;
 
 import java.io.IOException;
-import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Optional;
@@ -47,26 +46,29 @@ public final class ConfigFile {
 	 * Reads the file, writing it with the defaults first if it doesn't exist. Keys missing from it fall back to the
 	 * defaults.
 	 *
-	 * @throws DungeonException if the file is invalid (the message says why); the settings stay as they were, or are the
+	 * @throws DungeonException if the file is invalid or can't be written (the message says why); the settings stay as they were, or are the
 	 *                          defaults if there were none
 	 */
 	public DungeonsConfig load() throws DungeonException {
-		if (!Files.exists(path)) {
-			writeDefaults();
-		}
+		Optional<String> unwritten = Files.exists(path) ? Optional.empty() : writeDefaults();
 		container.reload();
+		if (unwritten.isPresent()) {
+			throw new DungeonException(path.getFileName() + " can't be written: " + unwritten.get());
+		}
 		if (refusal != null) {
 			throw refusal;
 		}
 		return container.get();
 	}
 
-	private void writeDefaults() {
+	/** Returns why it couldn't. */
+	private Optional<String> writeDefaults() {
 		try {
 			Files.createDirectories(path.toAbsolutePath().getParent());
 			JanksonHelper.saveUnsafely(path, container.codec(), DungeonsConfig.defaults(), ops -> ops);
+			return Optional.empty();
 		} catch (IOException e) {
-			throw new UncheckedIOException("Could not write " + path, e);
+			return Optional.of(e.toString());
 		}
 	}
 

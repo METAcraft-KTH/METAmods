@@ -4,6 +4,7 @@ import com.mojang.serialization.DataResult;
 import se.metacraft.winter_dungeons.core.boss.BossParty;
 import se.metacraft.winter_dungeons.core.boss.BossSettings;
 import se.metacraft.winter_dungeons.core.bridge.BridgeConfig;
+import se.metacraft.winter_dungeons.core.config.DifficultySettings;
 import se.metacraft.winter_dungeons.core.config.DungeonsConfig;
 import se.metacraft.winter_dungeons.core.config.ResourcePackSettings;
 import se.metacraft.winter_dungeons.core.dungeon.Difficulty;
@@ -15,8 +16,18 @@ import se.metacraft.winter_dungeons.core.rails.RailsConfig;
 import se.metacraft.winter_dungeons.core.room.RoomParty;
 import se.metacraft.winter_dungeons.core.room.RoomsConfig;
 
-/** What {@link ConfigCodecs} refuses, with the reason the admin is shown. */
+/**
+ * What {@link ConfigCodecs} refuses, with the reason the admin is shown. The upper limits are far beyond anything
+ * playable: they catch typos that would stall the server, such as 150 instead of 1.5 times the mobs.
+ */
 final class ConfigChecks {
+	private static final int MOST_SECONDS = 24 * 60 * 60;
+	private static final int MOST_MINUTES = 365 * 24 * 60;
+	private static final double MOST_TIMES = 100;
+	private static final double MOST_MOB_TIMES = 10;
+	private static final double MOST_HEALTH_TIMES = 1000;
+	private static final int MOST_THINGS = 100;
+
 	private ConfigChecks() {
 	}
 
@@ -28,14 +39,39 @@ final class ConfigChecks {
 		if (config.countdownSeconds() < 1) {
 			return refuse("countdownSeconds must be at least 1");
 		}
+		if (config.countdownSeconds() > MOST_SECONDS) {
+			return refuse("countdownSeconds must be at most " + MOST_SECONDS);
+		}
 		if (config.cooldownMinutes() < 0) {
 			return refuse("cooldownMinutes can't be negative");
+		}
+		if (config.cooldownMinutes() > MOST_MINUTES) {
+			return refuse("cooldownMinutes must be at most " + MOST_MINUTES);
+		}
+		if (!isIn(config.extraPlayerBonus(), 0, MOST_MOB_TIMES)) {
+			return refuse("extraPlayerBonus must be 0 to 10");
+		}
+		for (Difficulty difficulty : Difficulty.values()) {
+			DifficultySettings settings = config.difficulty(difficulty);
+			String where = "difficulties." + difficulty.configKey();
+			if (!isIn(settings.mobHealth(), 0.01, MOST_TIMES) || !isIn(settings.timeLimit(), 0.01, MOST_TIMES)) {
+				return refuse(where + ": mobHealth and timeLimit must be 0.01 to 100");
+			}
+			if (!isIn(settings.mobDamage(), 0, MOST_TIMES)) {
+				return refuse(where + ": mobDamage must be 0 to 100");
+			}
+			if (!isIn(settings.mobCount(), 0, MOST_MOB_TIMES)) {
+				return refuse(where + ": mobCount must be 0 to 10");
+			}
 		}
 		return DataResult.success(config);
 	}
 
 	/** Its {@code players}: one row for 1 player, one for 2, ... */
 	static DataResult<BossSettings> boss(BossSettings boss) {
+		if (!isIn(boss.healthMultiplier(), 0.01, MOST_HEALTH_TIMES) || !isIn(boss.damageMultiplier(), 0, MOST_TIMES)) {
+			return refuse("boss: healthMultiplier must be 0.01 to 1000 and damageMultiplier 0 to 100");
+		}
 		if (boss.players().isEmpty()) {
 			return refuse("boss.players needs at least one row");
 		}
@@ -44,6 +80,10 @@ final class ConfigChecks {
 			if (!(party.health() > 0) || party.minions() < 1 || !(party.damage() >= 0)) {
 				return refuse("boss.players row " + (row + 1)
 						+ ": health must be above 0, minions at least 1 and damage not negative");
+			}
+			if (party.health() > MOST_HEALTH_TIMES || party.minions() > MOST_THINGS || party.damage() > MOST_TIMES) {
+				return refuse("boss.players row " + (row + 1)
+						+ ": health must be at most 1000, minions and damage at most 100");
 			}
 		}
 		return DataResult.success(boss);
@@ -149,8 +189,17 @@ final class ConfigChecks {
 				return refuse("rooms.players row " + (row + 1) + ": chests and ornaments must be at least 1, snowmanHealth"
 						+ " above 0, farthestOrnament above 0 and at most 1, and presents not negative");
 			}
+			if (party.chests() > MOST_THINGS || party.ornaments() > MOST_THINGS || party.presents() > MOST_THINGS
+					|| party.snowmanHealth() > MOST_HEALTH_TIMES) {
+				return refuse("rooms.players row " + (row + 1)
+						+ ": chests, ornaments and presents must be at most 100, snowmanHealth at most 1000");
+			}
 		}
 		return DataResult.success(rooms);
+	}
+
+	private static boolean isIn(double value, double least, double most) {
+		return value >= least && value <= most;
 	}
 
 	private static boolean canShuffle(int distance, int size) {

@@ -23,6 +23,20 @@ public final class MobMarkers {
 	private MobMarkers() {
 	}
 
+	/** What makes one of these markers unusable, e.g. after an edit by hand; empty if nothing. */
+	public static String problem(Marker marker) {
+		Map<String, String> data = marker.data();
+		if (marker.kind().equals(TRIGGER)) {
+			return data.containsKey(NAME) ? "" : "needs a name";
+		}
+		if (marker.kind().equals(SPAWN_POINT)) {
+			return marker.point() != null && data.containsKey(TRIGGER) && data.containsKey(TYPE)
+					&& data.getOrDefault(COUNT, "").matches("[1-9][0-9]{0,3}") ? ""
+					: "needs a point, a trigger, a type and a count of 1 to 9999";
+		}
+		return "";
+	}
+
 	/** In the order they were created; {@code start} isn't listed. */
 	public static List<Trigger> triggers(VariantMarkers markers) {
 		return markers.of(TRIGGER).stream().map(m -> new Trigger(m.data().get(NAME), m.pos1(), m.pos2())).toList();

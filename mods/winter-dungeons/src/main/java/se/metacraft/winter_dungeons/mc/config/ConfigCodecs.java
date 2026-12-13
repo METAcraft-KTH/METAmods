@@ -49,16 +49,20 @@ import static se.metacraft.winter_dungeons.mc.util.Codecs.withDefault;
 final class ConfigCodecs {
 	private static final DungeonsConfig DEFAULTS = DungeonsConfig.defaults();
 
+	/** No infinity ({@code 1e999}) or NaN: what is calculated from them fails much later, in the middle of a tick. */
+	private static final Codec<Double> NUMBER = Codec.DOUBLE.validate(number -> Double.isFinite(number)
+			? DataResult.success(number) : ConfigChecks.refuse("Not a usable number: " + number));
+
 	private static final Codec<BossParty> BOSS_PARTY = RecordCodecBuilder.create(i -> i.group(
-			required(Codec.DOUBLE, "health", "boss.players").forGetter(BossParty::health),
+			required(NUMBER, "health", "boss.players").forGetter(BossParty::health),
 			required(Codec.INT, "minions", "boss.players").forGetter(BossParty::minions),
-			required(Codec.DOUBLE, "damage", "boss.players").forGetter(BossParty::damage)
+			required(NUMBER, "damage", "boss.players").forGetter(BossParty::damage)
 	).apply(i, BossParty::new));
 
 	private static final Codec<BossSettings> BOSS = RecordCodecBuilder.<BossSettings>create(i -> i.group(
-			withDefault(Codec.DOUBLE, "healthMultiplier", DEFAULTS.boss().healthMultiplier())
+			withDefault(NUMBER, "healthMultiplier", DEFAULTS.boss().healthMultiplier())
 					.forGetter(BossSettings::healthMultiplier),
-			withDefault(Codec.DOUBLE, "damageMultiplier", DEFAULTS.boss().damageMultiplier())
+			withDefault(NUMBER, "damageMultiplier", DEFAULTS.boss().damageMultiplier())
 					.forGetter(BossSettings::damageMultiplier),
 			withDefault(BOSS_PARTY.listOf(), "players", DEFAULTS.boss().players()).forGetter(BossSettings::players)
 	).apply(i, BossSettings::new)).validate(ConfigChecks::boss);
@@ -121,8 +125,8 @@ final class ConfigCodecs {
 	private record SoundEntry(Optional<String> sound, Optional<Double> volume, Optional<Double> pitch, boolean enabled) {
 		private static final Codec<SoundEntry> CODEC = RecordCodecBuilder.create(i -> i.group(
 				Codec.STRING.optionalFieldOf("sound").forGetter(SoundEntry::sound),
-				Codec.DOUBLE.optionalFieldOf("volume").forGetter(SoundEntry::volume),
-				Codec.DOUBLE.optionalFieldOf("pitch").forGetter(SoundEntry::pitch),
+				NUMBER.optionalFieldOf("volume").forGetter(SoundEntry::volume),
+				NUMBER.optionalFieldOf("pitch").forGetter(SoundEntry::pitch),
 				withDefault(Codec.BOOL, "enabled", true).forGetter(SoundEntry::enabled)
 		).apply(i, SoundEntry::new));
 
@@ -166,7 +170,7 @@ final class ConfigCodecs {
 						.forGetter(DungeonsConfig::countdownSeconds),
 				withDefault(Codec.INT, "cooldownMinutes", DEFAULTS.cooldownMinutes())
 						.forGetter(DungeonsConfig::cooldownMinutes),
-				withDefault(Codec.DOUBLE, "extraPlayerBonus", DEFAULTS.extraPlayerBonus())
+				withDefault(NUMBER, "extraPlayerBonus", DEFAULTS.extraPlayerBonus())
 						.forGetter(DungeonsConfig::extraPlayerBonus),
 				byDifficulty("difficulties", DEFAULTS.difficulties(), ConfigCodecs::difficulty)
 						.forGetter(DungeonsConfig::difficulties),
@@ -225,10 +229,10 @@ final class ConfigCodecs {
 
 	private static Codec<DifficultySettings> difficulty(DifficultySettings defaults) {
 		return RecordCodecBuilder.create(i -> i.group(
-				withDefault(Codec.DOUBLE, "mobHealth", defaults.mobHealth()).forGetter(DifficultySettings::mobHealth),
-				withDefault(Codec.DOUBLE, "mobDamage", defaults.mobDamage()).forGetter(DifficultySettings::mobDamage),
-				withDefault(Codec.DOUBLE, "mobCount", defaults.mobCount()).forGetter(DifficultySettings::mobCount),
-				withDefault(Codec.DOUBLE, "timeLimit", defaults.timeLimit()).forGetter(DifficultySettings::timeLimit)
+				withDefault(NUMBER, "mobHealth", defaults.mobHealth()).forGetter(DifficultySettings::mobHealth),
+				withDefault(NUMBER, "mobDamage", defaults.mobDamage()).forGetter(DifficultySettings::mobDamage),
+				withDefault(NUMBER, "mobCount", defaults.mobCount()).forGetter(DifficultySettings::mobCount),
+				withDefault(NUMBER, "timeLimit", defaults.timeLimit()).forGetter(DifficultySettings::timeLimit)
 		).apply(i, DifficultySettings::new));
 	}
 
@@ -253,11 +257,11 @@ final class ConfigCodecs {
 
 	private static Codec<RailsConfig> rails(RailsConfig defaults) {
 		return RecordCodecBuilder.<RailsConfig>create(i -> i.group(
-				byDifficulty("fuel", defaults.fuel(), fuel -> Codec.DOUBLE).forGetter(RailsConfig::fuel),
-				withDefault(Codec.DOUBLE, "rails", defaults.rails()).forGetter(RailsConfig::rails),
-				withDefault(Codec.DOUBLE, "cartSpeed", defaults.cartSpeed()).forGetter(RailsConfig::cartSpeed),
+				byDifficulty("fuel", defaults.fuel(), fuel -> NUMBER).forGetter(RailsConfig::fuel),
+				withDefault(NUMBER, "rails", defaults.rails()).forGetter(RailsConfig::rails),
+				withDefault(NUMBER, "cartSpeed", defaults.cartSpeed()).forGetter(RailsConfig::cartSpeed),
 				withDefault(Codec.INT, "returnSeconds", defaults.returnSeconds()).forGetter(RailsConfig::returnSeconds),
-				withDefault(Codec.DOUBLE, "chestSpacing", defaults.chestSpacing()).forGetter(RailsConfig::chestSpacing)
+				withDefault(NUMBER, "chestSpacing", defaults.chestSpacing()).forGetter(RailsConfig::chestSpacing)
 		).apply(i, RailsConfig::new)).validate(ConfigChecks::rails);
 	}
 
@@ -271,22 +275,22 @@ final class ConfigCodecs {
 				withDefault(Codec.INT, "shortestBarrageTicks", defaults.shortestBarrageTicks()).forGetter(Barrage::shortestTicks)
 		).apply(i, Barrage::new));
 		return RecordCodecBuilder.<BridgeConfig>create(i -> i.group(
-				withDefault(Codec.DOUBLE, "health", defaults.health()).forGetter(BridgeConfig::health),
-				withDefault(Codec.DOUBLE, "damage", defaults.damage()).forGetter(BridgeConfig::damage),
-				withDefault(Codec.DOUBLE, "clawDamage", defaults.clawDamage()).forGetter(BridgeConfig::clawDamage),
-				withDefault(Codec.DOUBLE, "clawReach", defaults.clawReach()).forGetter(BridgeConfig::clawReach),
-				withDefault(Codec.DOUBLE, "clawFrom", defaults.clawFrom()).forGetter(BridgeConfig::clawFrom),
-				withDefault(Codec.DOUBLE, "knockback", defaults.knockback()).forGetter(BridgeConfig::knockback),
-				withDefault(Codec.DOUBLE, "knockbackUp", defaults.knockbackUp()).forGetter(BridgeConfig::knockbackUp),
-				withDefault(Codec.DOUBLE, "hitboxScale", defaults.hitboxScale()).forGetter(BridgeConfig::hitboxScale),
-				withDefault(Codec.DOUBLE, "reach", defaults.reach()).forGetter(BridgeConfig::reach),
-				withDefault(Codec.DOUBLE, "aimHeight", defaults.aimHeight()).forGetter(BridgeConfig::aimHeight),
-				withDefault(Codec.DOUBLE, "throwSpeed", defaults.throwSpeed()).forGetter(BridgeConfig::throwSpeed),
-				withDefault(Codec.DOUBLE, "gravity", defaults.gravity()).forGetter(BridgeConfig::gravity),
-				withDefault(Codec.DOUBLE, "spread", defaults.spread()).forGetter(BridgeConfig::spread),
-				withDefault(Codec.DOUBLE, "mostSpread", defaults.mostSpread()).forGetter(BridgeConfig::mostSpread),
+				withDefault(NUMBER, "health", defaults.health()).forGetter(BridgeConfig::health),
+				withDefault(NUMBER, "damage", defaults.damage()).forGetter(BridgeConfig::damage),
+				withDefault(NUMBER, "clawDamage", defaults.clawDamage()).forGetter(BridgeConfig::clawDamage),
+				withDefault(NUMBER, "clawReach", defaults.clawReach()).forGetter(BridgeConfig::clawReach),
+				withDefault(NUMBER, "clawFrom", defaults.clawFrom()).forGetter(BridgeConfig::clawFrom),
+				withDefault(NUMBER, "knockback", defaults.knockback()).forGetter(BridgeConfig::knockback),
+				withDefault(NUMBER, "knockbackUp", defaults.knockbackUp()).forGetter(BridgeConfig::knockbackUp),
+				withDefault(NUMBER, "hitboxScale", defaults.hitboxScale()).forGetter(BridgeConfig::hitboxScale),
+				withDefault(NUMBER, "reach", defaults.reach()).forGetter(BridgeConfig::reach),
+				withDefault(NUMBER, "aimHeight", defaults.aimHeight()).forGetter(BridgeConfig::aimHeight),
+				withDefault(NUMBER, "throwSpeed", defaults.throwSpeed()).forGetter(BridgeConfig::throwSpeed),
+				withDefault(NUMBER, "gravity", defaults.gravity()).forGetter(BridgeConfig::gravity),
+				withDefault(NUMBER, "spread", defaults.spread()).forGetter(BridgeConfig::spread),
+				withDefault(NUMBER, "mostSpread", defaults.mostSpread()).forGetter(BridgeConfig::mostSpread),
 				barrage.forGetter(bridge -> new Barrage(bridge.barrageTicks(), bridge.shortestBarrageTicks())),
-				withDefault(Codec.DOUBLE, "wakeDistance", defaults.wakeDistance()).forGetter(BridgeConfig::wakeDistance)
+				withDefault(NUMBER, "wakeDistance", defaults.wakeDistance()).forGetter(BridgeConfig::wakeDistance)
 		).apply(i, (health, damage, clawDamage, clawReach, clawFrom, knockback, knockbackUp, hitboxScale, reach, aimHeight,
 				throwSpeed, gravity, spread, mostSpread, ticks, wakeDistance) -> new BridgeConfig(health, damage, clawDamage,
 				clawReach, clawFrom, knockback, knockbackUp, hitboxScale, reach, aimHeight, throwSpeed, gravity, spread,
@@ -295,8 +299,8 @@ final class ConfigCodecs {
 
 	private static Codec<MazeDifficulty> mazeDifficulty(MazeDifficulty defaults) {
 		return RecordCodecBuilder.create(i -> i.group(
-				withDefault(Codec.DOUBLE, "loops", defaults.loops()).forGetter(MazeDifficulty::loops),
-				withDefault(Codec.DOUBLE, "ornamentReach", defaults.ornamentReach()).forGetter(MazeDifficulty::ornamentReach),
+				withDefault(NUMBER, "loops", defaults.loops()).forGetter(MazeDifficulty::loops),
+				withDefault(NUMBER, "ornamentReach", defaults.ornamentReach()).forGetter(MazeDifficulty::ornamentReach),
 				withDefault(Codec.INT, "extraOrnaments", defaults.extraOrnaments()).forGetter(MazeDifficulty::extraOrnaments)
 		).apply(i, MazeDifficulty::new));
 	}
@@ -306,11 +310,11 @@ final class ConfigCodecs {
 		return RecordCodecBuilder.<MazeConfig>create(i -> i.group(
 				byDifficulty("difficulties", defaults.difficulties(), ConfigCodecs::mazeDifficulty)
 						.forGetter(MazeConfig::difficulties),
-				withDefault(Codec.DOUBLE, "ornamentSpacing", defaults.ornamentSpacing()).forGetter(MazeConfig::ornamentSpacing),
-				withDefault(Codec.DOUBLE, "mobSpacing", defaults.mobSpacing()).forGetter(MazeConfig::mobSpacing),
-				withDefault(Codec.DOUBLE, "mobStarterWalk", defaults.mobStarterWalk()).forGetter(MazeConfig::mobStarterWalk),
-				withDefault(Codec.DOUBLE, "mobRange", defaults.mobRange()).forGetter(MazeConfig::mobRange),
-				withDefault(Codec.DOUBLE, "mobHidden", defaults.mobHidden()).forGetter(MazeConfig::mobHidden),
+				withDefault(NUMBER, "ornamentSpacing", defaults.ornamentSpacing()).forGetter(MazeConfig::ornamentSpacing),
+				withDefault(NUMBER, "mobSpacing", defaults.mobSpacing()).forGetter(MazeConfig::mobSpacing),
+				withDefault(NUMBER, "mobStarterWalk", defaults.mobStarterWalk()).forGetter(MazeConfig::mobStarterWalk),
+				withDefault(NUMBER, "mobRange", defaults.mobRange()).forGetter(MazeConfig::mobRange),
+				withDefault(NUMBER, "mobHidden", defaults.mobHidden()).forGetter(MazeConfig::mobHidden),
 				withDefault(Codec.INT, "roomMobs", defaults.roomMobs()).forGetter(MazeConfig::roomMobs)
 		).apply(i, MazeConfig::new)).validate(ConfigChecks::maze);
 	}
@@ -318,15 +322,15 @@ final class ConfigCodecs {
 	private static Codec<RoomsConfig> rooms(RoomsConfig defaults) {
 		Codec<RoomParty> party = RecordCodecBuilder.create(i -> i.group(
 				required(Codec.INT, "chests", "rooms.players").forGetter(RoomParty::chests),
-				required(Codec.DOUBLE, "snowmanHealth", "rooms.players").forGetter(RoomParty::snowmanHealth),
+				required(NUMBER, "snowmanHealth", "rooms.players").forGetter(RoomParty::snowmanHealth),
 				required(Codec.INT, "ornaments", "rooms.players").forGetter(RoomParty::ornaments),
-				required(Codec.DOUBLE, "farthestOrnament", "rooms.players").forGetter(RoomParty::farthestOrnament),
+				required(NUMBER, "farthestOrnament", "rooms.players").forGetter(RoomParty::farthestOrnament),
 				required(Codec.INT, "presents", "rooms.players").forGetter(RoomParty::presents)
 		).apply(i, RoomParty::new));
 		return RecordCodecBuilder.<RoomsConfig>create(i -> i.group(
-				withDefault(Codec.DOUBLE, "checkpointDamage", defaults.checkpointDamage())
+				withDefault(NUMBER, "checkpointDamage", defaults.checkpointDamage())
 						.forGetter(RoomsConfig::checkpointDamage),
-				withDefault(Codec.DOUBLE, "presentSpacing", defaults.presentSpacing()).forGetter(RoomsConfig::presentSpacing),
+				withDefault(NUMBER, "presentSpacing", defaults.presentSpacing()).forGetter(RoomsConfig::presentSpacing),
 				byDifficulty("jigsawShuffle", defaults.jigsaws(), ConfigCodecs::jigsaws).forGetter(RoomsConfig::jigsaws),
 				withDefault(RAILS, "rails", defaults.rails()).forGetter(RoomsConfig::rails),
 				withDefault(BRIDGE, "bridge", defaults.bridge()).forGetter(RoomsConfig::bridge),

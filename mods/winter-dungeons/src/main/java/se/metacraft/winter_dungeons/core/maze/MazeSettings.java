@@ -31,7 +31,7 @@ public record MazeSettings(BlockLocation corner, MazeEdge starter, MazeEdge exit
 		boolean arena) {
 	public static final int DEFAULT_MOB_COUNT = 24;
 	public static final int MOST_MOBS = 200;
-	static final int MOST_MOB_WEIGHT = 1000;
+	public static final int MOST_MOB_WEIGHT = 1000;
 	private static final List<MobEntry> DEFAULT_MOBS = Arrays.stream(MinionKind.values())
 			.map(kind -> new MobEntry(kind.id(), kind.mazeWeight())).toList();
 	public static final MazeSettings NONE = new MazeSettings(null, null, null, List.of(), DEFAULT_MOB_COUNT, false);

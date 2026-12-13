@@ -10,6 +10,7 @@ import se.metacraft.winter_dungeons.core.dungeon.Dungeon;
 import se.metacraft.winter_dungeons.core.dungeon.DungeonException;
 import se.metacraft.winter_dungeons.core.dungeon.DungeonSetup;
 import se.metacraft.winter_dungeons.core.dungeon.Marker;
+import se.metacraft.winter_dungeons.core.dungeon.MobMarkers;
 import se.metacraft.winter_dungeons.core.dungeon.SpawnPoint;
 import se.metacraft.winter_dungeons.core.dungeon.Trigger;
 import se.metacraft.winter_dungeons.core.geometry.BlockLocation;
@@ -19,6 +20,7 @@ import se.metacraft.winter_dungeons.core.geometry.Side;
 import se.metacraft.winter_dungeons.core.jigsaw.JigsawPlace;
 import se.metacraft.winter_dungeons.core.maze.MazeEdge;
 import se.metacraft.winter_dungeons.core.maze.MazeSettings;
+import se.metacraft.winter_dungeons.core.rails.RailsMarkers;
 import se.metacraft.winter_dungeons.core.rails.RailsSettings;
 import se.metacraft.winter_dungeons.core.room.Room;
 import se.metacraft.winter_dungeons.core.room.RoomSettings;
@@ -73,7 +75,7 @@ public final class DungeonCodecs {
 			Codecs.POINT.fieldOf("pos").forGetter(BossPoint::position)
 	).apply(i, BossPoint::new));
 
-	private static final Codec<Marker> MARKER = RecordCodecBuilder.create(i -> i.group(
+	private static final Codec<Marker> MARKER = RecordCodecBuilder.<Marker>create(i -> i.group(
 			Codec.STRING.fieldOf("kind").forGetter(Marker::kind),
 			optional(Codecs.POINT, "point", Marker::point),
 			optional(BLOCK, "pos1", Marker::pos1),
@@ -81,7 +83,7 @@ public final class DungeonCodecs {
 			Codec.unboundedMap(Codec.STRING, Codec.STRING).optionalFieldOf("data", Map.of())
 					.forGetter(marker -> new TreeMap<>(marker.data()))
 	).apply(i, (kind, point, pos1, pos2, data) -> new Marker(kind, point.orElse(null), pos1.orElse(null),
-			pos2.orElse(null), data)));
+			pos2.orElse(null), data))).validate(DungeonCodecs::check);
 
 	private static final MapCodec<VariantMarkers> MARKERS = withDefault(MARKER.listOf(), "markers", List.of())
 			.xmap(VariantMarkers::new, VariantMarkers::all);
@@ -145,7 +147,8 @@ public final class DungeonCodecs {
 
 	private static final Codec<MazeSettings.MobEntry> MAZE_MOB = RecordCodecBuilder.create(i -> i.group(
 			Codec.STRING.fieldOf("type").forGetter(MazeSettings.MobEntry::type),
-			withDefault(Codec.INT, "weight", 1).xmap(weight -> Math.max(1, weight), weight -> weight)
+			withDefault(Codec.INT, "weight", 1)
+					.xmap(weight -> Math.clamp(weight, 1, MazeSettings.MOST_MOB_WEIGHT), weight -> weight)
 					.forGetter(MazeSettings.MobEntry::weight)
 	).apply(i, MazeSettings.MobEntry::new));
 
@@ -155,7 +158,8 @@ public final class DungeonCodecs {
 			edge("starter", MazeSettings::starter),
 			edge("exit", MazeSettings::exit),
 			withDefault(MAZE_MOB.listOf(), "mobs", List.of()).forGetter(MazeSettings::mobs),
-			withDefault(Codec.INT, "mobCount", MazeSettings.DEFAULT_MOB_COUNT).forGetter(MazeSettings::mobCount),
+			withDefault(Codec.INT, "mobCount", MazeSettings.DEFAULT_MOB_COUNT)
+					.xmap(count -> Math.clamp(count, 0, MazeSettings.MOST_MOBS), count -> count).forGetter(MazeSettings::mobCount),
 			withDefault(Codec.BOOL, "arena", false).forGetter(MazeSettings::arena)
 	).apply(i, (corner, starter, exit, mobs, mobCount, arena) -> new MazeSettings(corner.orElse(null),
 			starter.orElse(null), exit.orElse(null), mobs, mobCount, arena)));
@@ -220,6 +224,12 @@ public final class DungeonCodecs {
 	private static RecordCodecBuilder<MazeSettings, Optional<MazeEdge>> edge(String key,
 			Function<MazeSettings, MazeEdge> getter) {
 		return EDGE.lenientOptionalFieldOf(key).forGetter(maze -> Optional.ofNullable(getter.apply(maze)));
+	}
+
+	private static DataResult<Marker> check(Marker marker) {
+		String problem = RailsMarkers.problem(marker) + MobMarkers.problem(marker);
+		return problem.isEmpty() ? DataResult.success(marker)
+				: DataResult.error(() -> "A marker \"" + marker.kind() + "\" " + problem);
 	}
 
 	private static DataResult<Integer> snowman(String key) {

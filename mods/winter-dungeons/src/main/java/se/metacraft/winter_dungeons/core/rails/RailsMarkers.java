@@ -89,6 +89,17 @@ public final class RailsMarkers {
 		return stops;
 	}
 
+	/** What makes one of these markers unusable, e.g. after an edit by hand; empty if nothing. */
+	public static String problem(Marker marker) {
+		return switch (marker.kind()) {
+			case CART_START -> marker.pos1() == null || Side.fromKey(marker.data().getOrDefault(FACING, "")).isEmpty()
+					? "needs pos1 and a facing" : "";
+			case STATION, GATE_END -> marker.pos1() == null ? "needs pos1" : "";
+			case ENTRANCE -> marker.point() == null ? "needs a point" : "";
+			default -> "";
+		};
+	}
+
 	public static Side facing(VariantMarkers markers) {
 		return Side.fromKey(markers.first(CART_START).orElseThrow().data().get(FACING)).orElseThrow();
 	}

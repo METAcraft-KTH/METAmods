@@ -118,4 +118,31 @@ class ConfigFilesTest {
 
 		assertEquals(10, file.load().countdownSeconds());
 	}
+
+	/** Each of these used to load and then stall or crash the server later. */
+	@Test
+	void valuesThatWouldHurtTheServerAreRefused() throws Exception {
+		Path path = dir.resolve("dungeons.json");
+		for (String broken : List.of("\"difficulties\": { \"hard\": { \"mobHealth\": 1e999 } }",
+				"\"difficulties\": { \"hard\": { \"mobCount\": 150 } }", "\"difficulties\": { \"hard\": { \"timeLimit\": 0 } }",
+				"\"extraPlayerBonus\": 1e999", "\"extraPlayerBonus\": 50", "\"countdownSeconds\": 2000000000",
+				"\"boss\": { \"healthMultiplier\": 0 }",
+				"\"boss\": { \"players\": [ { \"health\": 1, \"minions\": 100000, \"damage\": 1 } ] }",
+				"\"rooms\": { \"bridge\": { \"health\": 1e999 } }", "\"rooms\": { \"players\": [ { \"chests\": 100000,"
+						+ " \"snowmanHealth\": 1, \"ornaments\": 2, \"farthestOrnament\": 1, \"presents\": 1 } ] }")) {
+			Files.writeString(path, "{ " + broken + " }");
+			assertThrows(DungeonException.class, () -> new ConfigFile(path, sound -> true).load(), broken);
+		}
+	}
+
+	@Test
+	void whenTheFileCantBeWrittenTheDefaultsAreUsed() throws Exception {
+		Files.writeString(dir.resolve("config"), "a file where the folder should be");
+		ConfigFile file = new ConfigFile(dir.resolve("config").resolve("dungeons.json"), sound -> true);
+
+		DungeonException e = assertThrows(DungeonException.class, file::load);
+
+		assertTrue(e.getMessage().startsWith("dungeons.json can't be written: "), e.getMessage());
+		assertEquals(DungeonsConfig.defaults(), file.get());
+	}
 }
