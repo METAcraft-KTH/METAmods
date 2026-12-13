@@ -1,0 +1,417 @@
+{
+  "formatVersion": 1,
+  "name": "Full",
+  "open": false,
+  "baseTimeMinutes": 25,
+  "maxPlayers": 6,
+  "scheme": "christmas",
+  "displayName": "Krampus\u0027 Lair",
+  "queuePos1": {
+    "dimension": "dungeons:snowy_valley",
+    "x": 1,
+    "y": 64,
+    "z": 1
+  },
+  "queuePos2": {
+    "dimension": "dungeons:snowy_valley",
+    "x": 5,
+    "y": 68,
+    "z": 5
+  },
+  "start": {
+    "dimension": "dungeons:snowy_valley",
+    "x": 0.5,
+    "y": 64.0,
+    "z": 0.5,
+    "yaw": 90.5,
+    "pitch": -12.25
+  },
+  "exit": {
+    "dimension": "minecraft:overworld",
+    "x": 100.25,
+    "y": 70.0,
+    "z": -3.5,
+    "yaw": 0.0,
+    "pitch": 0.0
+  },
+  "board": {
+    "dimension": "dungeons:snowy_valley",
+    "x": 7,
+    "y": 64,
+    "z": 7
+  },
+  "triggers": [
+    {
+      "name": "half",
+      "pos1": {
+        "dimension": "dungeons:snowy_valley",
+        "x": 20,
+        "y": 64,
+        "z": 20
+      },
+      "pos2": null
+    },
+    {
+      "name": "Hall",
+      "pos1": {
+        "dimension": "dungeons:snowy_valley",
+        "x": 10,
+        "y": 64,
+        "z": 10
+      },
+      "pos2": {
+        "dimension": "dungeons:snowy_valley",
+        "x": 14,
+        "y": 68,
+        "z": 14
+      }
+    }
+  ],
+  "spawnPoints": [
+    {
+      "number": 1,
+      "trigger": "Hall",
+      "type": "minecraft:zombie",
+      "count": 3,
+      "pos": {
+        "dimension": "dungeons:snowy_valley",
+        "x": 11.5,
+        "y": 64.0,
+        "z": 11.5,
+        "yaw": 90.5,
+        "pitch": -12.25
+      }
+    },
+    {
+      "number": 3,
+      "trigger": "start",
+      "type": "minecraft:skeleton",
+      "count": 2,
+      "pos": {
+        "dimension": "dungeons:snowy_valley",
+        "x": 13.5,
+        "y": 64.0,
+        "z": 13.5,
+        "yaw": 90.5,
+        "pitch": -12.25
+      }
+    }
+  ],
+  "boss": {
+    "trigger": "Hall",
+    "pos": {
+      "dimension": "dungeons:snowy_valley",
+      "x": 12.0,
+      "y": 64.0,
+      "z": 12.0,
+      "yaw": 90.5,
+      "pitch": -12.25
+    }
+  },
+  "rooms": {
+    "rails": {
+      "gatePos1": {
+        "dimension": "dungeons:snowy_valley",
+        "x": 200,
+        "y": 64,
+        "z": 200
+      },
+      "gatePos2": {
+        "dimension": "dungeons:snowy_valley",
+        "x": 202,
+        "y": 67,
+        "z": 200
+      },
+      "checkpoint": {
+        "dimension": "dungeons:snowy_valley",
+        "x": 201.0,
+        "y": 64.0,
+        "z": 205.0,
+        "yaw": 90.5,
+        "pitch": -12.25
+      },
+      "slotPos1": null,
+      "slotPos2": null,
+      "variants": [],
+      "rails": {
+        "areaPos1": {
+          "dimension": "dungeons:snowy_valley",
+          "x": 210,
+          "y": 60,
+          "z": 210
+        },
+        "areaPos2": {
+          "dimension": "dungeons:snowy_valley",
+          "x": 260,
+          "y": 80,
+          "z": 260
+        },
+        "markers": [
+          {
+            "kind": "cart start",
+            "pos1": {
+              "dimension": "dungeons:snowy_valley",
+              "x": 211,
+              "y": 64,
+              "z": 211
+            },
+            "pos2": {
+              "dimension": "dungeons:snowy_valley",
+              "x": 211,
+              "y": 64,
+              "z": 211
+            },
+            "data": {
+              "facing": "east"
+            }
+          },
+          {
+            "kind": "station",
+            "pos1": {
+              "dimension": "dungeons:snowy_valley",
+              "x": 220,
+              "y": 64,
+              "z": 220
+            },
+            "pos2": {
+              "dimension": "dungeons:snowy_valley",
+              "x": 220,
+              "y": 64,
+              "z": 220
+            }
+          },
+          {
+            "kind": "entrance",
+            "point": {
+              "dimension": "dungeons:snowy_valley",
+              "x": 212.0,
+              "y": 64.0,
+              "z": 212.0,
+              "yaw": 90.5,
+              "pitch": -12.25
+            }
+          }
+        ]
+      }
+    },
+    "bridge": {
+      "gatePos1": null,
+      "gatePos2": null,
+      "checkpoint": null,
+      "slotPos1": null,
+      "slotPos2": null,
+      "variants": [],
+      "bridge": {
+        "snowmen": {
+          "1": {
+            "dimension": "dungeons:snowy_valley",
+            "x": 301.0,
+            "y": 64.0,
+            "z": 300.0,
+            "yaw": 90.5,
+            "pitch": -12.25
+          },
+          "2": {
+            "dimension": "dungeons:snowy_valley",
+            "x": 302.0,
+            "y": 64.0,
+            "z": 300.0,
+            "yaw": 90.5,
+            "pitch": -12.25
+          },
+          "3": {
+            "dimension": "dungeons:snowy_valley",
+            "x": 303.0,
+            "y": 64.0,
+            "z": 300.0,
+            "yaw": 90.5,
+            "pitch": -12.25
+          }
+        },
+        "farPos1": {
+          "dimension": "dungeons:snowy_valley",
+          "x": 310,
+          "y": 64,
+          "z": 310
+        },
+        "farPos2": {
+          "dimension": "dungeons:snowy_valley",
+          "x": 315,
+          "y": 70,
+          "z": 315
+        },
+        "boundsPos1": {
+          "dimension": "dungeons:snowy_valley",
+          "x": 290,
+          "y": 40,
+          "z": 290
+        },
+        "boundsPos2": {
+          "dimension": "dungeons:snowy_valley",
+          "x": 320,
+          "y": 80,
+          "z": 320
+        },
+        "jigsaws": [
+          {
+            "dimension": "dungeons:snowy_valley",
+            "x": 330,
+            "y": 64,
+            "z": 329,
+            "facing": "west"
+          },
+          {
+            "dimension": "dungeons:snowy_valley",
+            "x": 330,
+            "y": 64,
+            "z": 349,
+            "facing": "west"
+          }
+        ],
+        "finalJigsaw": {
+          "dimension": "dungeons:snowy_valley",
+          "x": 330,
+          "y": 64,
+          "z": 368,
+          "facing": "west"
+        },
+        "presents": [
+          {
+            "dimension": "dungeons:snowy_valley",
+            "x": 305.5,
+            "y": 64.0,
+            "z": 305.5,
+            "yaw": 90.5,
+            "pitch": -12.25
+          }
+        ]
+      }
+    },
+    "maze": {
+      "gatePos1": {
+        "dimension": "dungeons:snowy_valley",
+        "x": 1159,
+        "y": 66,
+        "z": 1074
+      },
+      "gatePos2": {
+        "dimension": "dungeons:snowy_valley",
+        "x": 1159,
+        "y": 69,
+        "z": 1076
+      },
+      "checkpoint": null,
+      "slotPos1": {
+        "dimension": "dungeons:snowy_valley",
+        "x": 400,
+        "y": 64,
+        "z": 400
+      },
+      "slotPos2": {
+        "dimension": "dungeons:snowy_valley",
+        "x": 404,
+        "y": 66,
+        "z": 404
+      },
+      "variants": [
+        {
+          "name": "Caves",
+          "pos1": {
+            "dimension": "dungeons:snowy_valley",
+            "x": 500,
+            "y": 64,
+            "z": 500
+          },
+          "pos2": {
+            "dimension": "dungeons:snowy_valley",
+            "x": 504,
+            "y": 66,
+            "z": 504
+          },
+          "markers": [
+            {
+              "kind": "cart start",
+              "pos1": {
+                "dimension": "dungeons:snowy_valley",
+                "x": 501,
+                "y": 64,
+                "z": 501
+              },
+              "pos2": {
+                "dimension": "dungeons:snowy_valley",
+                "x": 501,
+                "y": 64,
+                "z": 501
+              },
+              "data": {
+                "facing": "north"
+              }
+            }
+          ],
+          "saved": {
+            "sizeX": 5,
+            "sizeY": 3,
+            "sizeZ": 5,
+            "savedAt": 1765000000123,
+            "markers": [
+              {
+                "kind": "cart start",
+                "pos1": {
+                  "dimension": "",
+                  "x": 1,
+                  "y": 0,
+                  "z": 1
+                },
+                "pos2": {
+                  "dimension": "",
+                  "x": 1,
+                  "y": 0,
+                  "z": 1
+                },
+                "data": {
+                  "facing": "north"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "name": "unsaved",
+          "pos1": {
+            "dimension": "dungeons:snowy_valley",
+            "x": 600,
+            "y": 64,
+            "z": 600
+          },
+          "pos2": null,
+          "markers": [],
+          "saved": null
+        }
+      ],
+      "maze": {
+        "corner": {
+          "dimension": "dungeons:snowy_valley",
+          "x": 1000,
+          "y": 64,
+          "z": 1000
+        },
+        "starter": {
+          "side": "west",
+          "index": 7
+        },
+        "exit": {
+          "side": "east",
+          "index": 7
+        },
+        "mobs": [
+          {
+            "type": "minecraft:stray",
+            "weight": 5
+          }
+        ],
+        "mobCount": 40,
+        "arena": true
+      }
+    }
+  }
+}
