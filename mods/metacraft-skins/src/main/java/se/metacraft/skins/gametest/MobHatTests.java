@@ -174,30 +174,33 @@ public final class MobHatTests {
 	}
 
 	/**
-	 * {@code mob-hat-chances} gives each of {@link MobHats#BOXES} 5% by default. Setting one box's takes
+	 * {@code mob-hat-chances} gives the Classic box 5% and the Winter box 0% by default. Setting one box's takes
 	 * at once, leaves the other box's and the other settings as they are, and is written to the file, so a
-	 * reload reads it back; a box left out of the file gets 5%; a value outside 0 to 100 in the file is
-	 * logged and the defaults apply.
+	 * reload reads it back; a box left out of the file gets 0%, and so does one with a value outside 0 to 100
+	 * (logged); with a setting missing from the file, that is logged and a reload changes nothing.
 	 */
 	@GameTest
 	public void eachBoxsChanceIsASettingThatSaves(GameTestHelper helper) throws Exception {
-		SkinFixtures fx = classicBox().settings("{ \"perks-enabled\": false }");
+		SkinFixtures fx = classicBox().settings("{ \"perks-affect-players\": true, \"perks-enabled\": false, \"mob-hat-chances\": { \"classic\": 5, \"winter\": 0 } }");
 		fx.reload();
-		assertThat(SkinsSettings.MOB_HAT_CHANCE == 5 && MobHats.BOXES.stream().allMatch(box -> fx.skins.settings().mobHatChance(box) == 5),
-				"the defaults: " + fx.skins.settings());
+		assertThat(SkinsSettings.DEFAULTS.mobHatChance(MobHats.CLASSIC) == 5 && SkinsSettings.DEFAULTS.mobHatChance(MobHats.WINTER) == 0
+				&& SkinsSettings.DEFAULTS.mobHatChances().keySet().equals(Set.copyOf(MobHats.BOXES)), "the defaults: " + SkinsSettings.DEFAULTS);
 		double before = fx.skins.setMobHatChance(MobHats.WINTER, 1.5);
-		assertThat(before == 5 && fx.skins.settings().mobHatChance(MobHats.WINTER) == 1.5 && fx.skins.settings().mobHatChance(MobHats.CLASSIC) == 5
+		assertThat(before == 0 && fx.skins.settings().mobHatChance(MobHats.WINTER) == 1.5 && fx.skins.settings().mobHatChance(MobHats.CLASSIC) == 5
 				&& !fx.skins.settings().perksEnabled(), "after setting Winter to 1.5%: " + fx.skins.settings());
 		String file = Files.readString(fx.skins.settingsFile());
 		assertThat(file.contains("mob-hat-chances") && file.contains("1.5"), "the file: " + file);
 		fx.reload();
 		assertThat(fx.skins.settings().mobHatChance(MobHats.WINTER) == 1.5 && fx.skins.settings().mobHatChance(MobHats.CLASSIC) == 5
 				&& !fx.skins.settings().perksEnabled(), "after a reload: " + fx.skins.settings());
-		fx.settings("{ \"mob-hat-chances\": { \"classic\": 2 } }").reload();
-		assertThat(fx.skins.settings().mobHatChance(MobHats.CLASSIC) == 2 && fx.skins.settings().mobHatChance(MobHats.WINTER) == 5,
+		fx.settings("{ \"perks-affect-players\": true, \"perks-enabled\": true, \"mob-hat-chances\": { \"classic\": 2 } }").reload();
+		assertThat(fx.skins.settings().mobHatChance(MobHats.CLASSIC) == 2 && fx.skins.settings().mobHatChance(MobHats.WINTER) == 0,
 				"with Winter left out of the file: " + fx.skins.settings());
-		fx.settings("{ \"mob-hat-chances\": { \"classic\": 150 } }").reload();
-		assertThat(fx.skins.settings().mobHatChance(MobHats.CLASSIC) == 5, "after 150% in the file: " + fx.skins.settings());
+		fx.settings("{ \"perks-affect-players\": true, \"perks-enabled\": true, \"mob-hat-chances\": { \"classic\": 150, \"winter\": 3 } }").reload();
+		assertThat(fx.skins.settings().mobHatChance(MobHats.CLASSIC) == 0 && fx.skins.settings().mobHatChance(MobHats.WINTER) == 3, "after 150% in the file: " + fx.skins.settings());
+		SkinsSettings inUse = fx.skins.settings();
+		fx.settings("{ \"perks-enabled\": false }").reload();
+		assertThat(fx.skins.settings().equals(inUse), "with settings missing from the file: " + fx.skins.settings());
 		helper.succeed();
 	}
 

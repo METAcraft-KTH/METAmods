@@ -20,13 +20,13 @@ import java.util.stream.Collectors;
  * skin's Perks (and their tooltip lines) at once; {@code perks-affect-players} is for event Perks'
  * target effects; {@code mob-hat-chances} is {@link MobHats}' chance outside a cooldown, in percent, for
  * each box a mob can take its hat from ({@link MobHats#BOXES}; a box left out of it gets
- * {@link #MOB_HAT_CHANCE}), which {@code /itemskins spawnchance <box> <percent>} also sets (and saves). Keys with a hyphen must be quoted in the file
+ * 0%), which {@code /itemskins spawnchance <box> <percent>} also sets (and saves). Every key is required: with one missing, the error is logged and the settings before stay ({@link #DEFAULTS} at server start). Keys with a hyphen must be quoted in the file
  * (Jankson), or the file doesn't parse and the settings before stay.
  */
 public record SkinsSettings(boolean perksAffectPlayers, boolean perksEnabled, SortedMap<String, Double> mobHatChances) {
-	/** The default chance of each box in {@code mob-hat-chances}: 5%. */
+	/** The Classic box's default chance in {@code mob-hat-chances}: 5%. */
 	public static final double MOB_HAT_CHANCE = 5;
-	/** The default {@code mob-hat-chances}: {@link #MOB_HAT_CHANCE} for each of {@link MobHats#BOXES}. */
+	/** The default {@code mob-hat-chances}: {@link #MOB_HAT_CHANCE} for the Classic box, 0% for the rest of {@link MobHats#BOXES}. */
 	public static final SortedMap<String, Double> MOB_HAT_CHANCES = sorted(MobHats.BOXES.stream()
 			.collect(Collectors.toMap(box -> box, box -> box.equals("classic") ? MOB_HAT_CHANCE : 0)));
 	public static final SkinsSettings DEFAULTS = new SkinsSettings(true, true, MOB_HAT_CHANCES);
@@ -58,7 +58,7 @@ public record SkinsSettings(boolean perksAffectPlayers, boolean perksEnabled, So
 							.xmap(SkinsSettings::sorted, m -> m),
 					"For each Skin Box, the chance in percent (0 to 100) that a mob that would wear one of its hats spawns wearing one. "
 							+ "classic: a zombie, husk, zombie villager, skeleton, stray, bogged, parched or creeper; winter: a zombie, "
-							+ "skeleton, stray or creeper in a cold biome. A box left out gets 5%. For 1 to 6 hours after a mob spawns wearing a hat, "
+							+ "skeleton, stray or creeper in a cold biome. A box left out gets 0%. For 1 to 6 hours after a mob spawns wearing a hat, "
 							+ "it's 99% less in that chunk and the 8 around it, unless that mob despawns. /itemskins spawnchance sets these too."
 			).forGetter(SkinsSettings::mobHatChances)
 	).apply(instance, SkinsSettings::new));

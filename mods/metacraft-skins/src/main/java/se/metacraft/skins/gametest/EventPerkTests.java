@@ -285,7 +285,7 @@ public final class EventPerkTests {
 	 */
 	@GameTest
 	public void theSettingsSwitchesGovernEventPerks(GameTestHelper helper) {
-		SkinFixtures fx = SkinFixtures.create().settings("{ \"perks-affect-players\": false }")
+		SkinFixtures fx = SkinFixtures.create().settings("{ \"perks-affect-players\": false, \"perks-enabled\": true, \"mob-hat-chances\": { \"classic\": 5, \"winter\": 0 } }")
 				.perky("frost_blade", "sword", """
 						[ { trigger: "hit", effects: [ { type: "potion", target: "other", effect: "minecraft:slowness", duration: 3 },
 						{ type: "fire", duration: 2 }, { type: "heal", amount: 2 } ] } ]""")
@@ -304,11 +304,11 @@ public final class EventPerkTests {
 		fx.skins.hit(player, pig);
 		assertThat(pig.hasEffect(MobEffects.SLOWNESS) && pig.getRemainingFireTicks() > 0, "with perks-affect-players off, a mob was spared");
 
-		fx.settings("{ \"perks-affect-players\": true }").reload();
+		fx.settings("{ \"perks-affect-players\": true, \"perks-enabled\": true, \"mob-hat-chances\": { \"classic\": 5, \"winter\": 0 } }").reload();
 		fx.skins.hit(player, rival);
 		assertThat(rival.hasEffect(MobEffects.SLOWNESS), "with perks-affect-players on, the player target was spared");
 
-		fx.settings("{ \"perks-enabled\": false }").reload();
+		fx.settings("{ \"perks-affect-players\": true, \"perks-enabled\": false, \"mob-hat-chances\": { \"classic\": 5, \"winter\": 0 } }").reload();
 		rival.removeAllEffects();
 		player.setHealth(10);
 		fx.skins.hit(player, rival);

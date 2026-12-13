@@ -1,0 +1,65 @@
+package se.metacraft.winter_dungeons.mc;
+
+import se.metacraft.winter_dungeons.core.ParticipantState;
+import se.metacraft.winter_dungeons.core.ParticipantStatus;
+import se.metacraft.winter_dungeons.core.Party;
+import se.metacraft.winter_dungeons.core.Run;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerPlayer;
+
+import java.util.List;
+import java.util.Objects;
+import java.util.Optional;
+import java.util.UUID;
+
+/**
+ * Reads a Run's Participants from the game. The single place that turns players into
+ * {@link ParticipantStatus}; "living" itself is defined by {@link ParticipantStatus#living()}.
+ */
+final class Participants {
+	private Participants() {
+	}
+
+	/** Each Participant's status right now, in Run order. */
+	static Party party(MinecraftServer server, Run run) {
+		return new Party(run.participants().stream().map(id -> status(server, run, id)).toList());
+	}
+
+	static ParticipantStatus status(MinecraftServer server, Run run, UUID id) {
+		ServerPlayer player = server.getPlayerList().getPlayer(id);
+		if (player == null) {
+			return ParticipantStatus.offline(id);
+		}
+		ParticipantState saved = player.getAttached(RunController.PARTICIPANT);
+		// Run data missing or from another Run: not playing this Run, so never living in it.
+		// Game mode doesn't matter: an admin's /gamemode doesn't make a Participant fall.
+		boolean fallen = saved == null || !saved.runId().equals(run.id()) || saved.fallen();
+		return new ParticipantStatus(id, true, fallen);
+	}
+
+	/** Online Participants of this Run, living or fallen, in Run order. */
+	static List<ServerPlayer> online(MinecraftServer server, Run run) {
+		return players(server, run.participants());
+	}
+
+	/** Living Participants (online, not fallen), in Run order. */
+	static List<ServerPlayer> living(MinecraftServer server, Run run) {
+		return players(server, party(server, run).living());
+	}
+
+	/** {@code [Dungeons] <text>} to every online Participant. Chat, as the Run's timer overwrites action bar texts. */
+	static void tell(MinecraftServer server, Run run, String text) {
+		Look look = Look.of(run.dungeonName());
+		online(server, run).forEach(player -> player.sendSystemMessage(look.message(text)));
+	}
+
+	/** The online player with this id. */
+	static Optional<ServerPlayer> player(MinecraftServer server, UUID id) {
+		return Optional.ofNullable(server.getPlayerList().getPlayer(id));
+	}
+
+	/** The online players among these ids, in the same order. */
+	static List<ServerPlayer> players(MinecraftServer server, List<UUID> ids) {
+		return ids.stream().map(id -> server.getPlayerList().getPlayer(id)).filter(Objects::nonNull).toList();
+	}
+}
