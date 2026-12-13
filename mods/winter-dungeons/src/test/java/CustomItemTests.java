@@ -149,7 +149,9 @@ final class CustomItemTests {
 
 	static void launcher(GameTestHelper ctx) {
 		ServerPlayer player = holding(ctx, DungeonItems.SNOWBALL_LAUNCHER);
-		BlockPos at = ctx.absolutePos(BlockPos.ZERO).above(40);
+		BlockPos origin = ctx.absolutePos(BlockPos.ZERO).above(40);
+		// Tests run anywhere, and only their own chunk is sure to tick: in the next one the snowball stops in mid-air.
+		BlockPos at = new BlockPos(origin.getX(), origin.getY(), origin.getZ() & ~15);
 		var target = EntityTypes.COW.create(ctx.getLevel(), net.minecraft.world.entity.EntitySpawnReason.COMMAND);
 		target.setNoAi(true);
 		target.setNoGravity(true);
@@ -166,14 +168,19 @@ final class CustomItemTests {
 		ctx.assertTrue(seenByClient(player).getDamageValue() == 1, "it fired twice at once");
 		// Clicked just before the cooldown ends, it fires once more by itself.
 		ctx.runAfterDelay(10, () -> use(player));
-		ctx.succeedWhen(() -> {
-			// Nobody ticks a mock player.
-			player.getMainHandItem().inventoryTick(ctx.getLevel(), player, EquipmentSlot.MAINHAND);
-			ctx.assertTrue(seenByClient(player).getDamageValue() == 2, "the second click was lost");
-			ctx.assertTrue(target.isFullyFrozen(), "the target isn't frozen: " + target.getTicksFrozen());
-			target.discard();
-			leave(player);
-		});
+		// One after the other: it refills while a snowball that never hits is waited for.
+		ctx.startSequence()
+				.thenWaitUntil(() -> ctx.assertTrue(target.isFullyFrozen(), "the target isn't frozen: " + target.getTicksFrozen()))
+				.thenWaitUntil(() -> {
+					// Nobody ticks a mock player.
+					player.getMainHandItem().inventoryTick(ctx.getLevel(), player, EquipmentSlot.MAINHAND);
+					ctx.assertTrue(seenByClient(player).getDamageValue() == 2, "the second click was lost");
+				})
+				.thenExecute(() -> {
+					target.discard();
+					leave(player);
+				})
+				.thenSucceed();
 	}
 
 	private static Identifier id(String path) {
