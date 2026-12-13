@@ -2,6 +2,7 @@ package se.metacraft.winter_dungeons.core.setup;
 
 import org.junit.jupiter.api.Test;
 import se.metacraft.winter_dungeons.core.dungeon.Dungeon;
+import se.metacraft.winter_dungeons.core.dungeon.DungeonException;
 import se.metacraft.winter_dungeons.core.dungeon.Marker;
 import se.metacraft.winter_dungeons.core.geometry.BlockLocation;
 import se.metacraft.winter_dungeons.core.geometry.Point;
@@ -42,7 +43,7 @@ class SetupOutlineTest {
 		return new Point(OVERWORLD, x, y, z, 0f, 0f);
 	}
 
-	private static Dungeon fullySetUp() {
+	private static Dungeon fullySetUp() throws DungeonException {
 		Dungeon winter = new Dungeon("Winter");
 		winter.setQueuePos1(block(0, 64, 0));
 		winter.setQueuePos2(block(4, 66, 4));
@@ -66,7 +67,7 @@ class SetupOutlineTest {
 	}
 
 	@Test
-	void everyPartIsDrawnAndPointsAreColumnsAboveTheirPosition() {
+	void everyPartIsDrawnAndPointsAreColumnsAboveTheirPosition() throws DungeonException {
 		List<OutlineDot> dots = dotsAround(fullySetUp(), 5, 65, 2);
 
 		assertEquals(java.util.EnumSet.complementOf(java.util.EnumSet.of(OutlinePart.SELECTION)),
@@ -96,7 +97,7 @@ class SetupOutlineTest {
 	}
 
 	@Test
-	void manyOverlappingBoxesAreCappedInTotal() {
+	void manyOverlappingBoxesAreCappedInTotal() throws DungeonException {
 		Dungeon winter = new Dungeon("Winter");
 		for (int i = 0; i < 20; i++) {
 			winter.setTriggerPos1("t" + i, block(0, 64, i));
@@ -109,7 +110,7 @@ class SetupOutlineTest {
 	}
 
 	@Test
-	void namesTheTriggerTheViewerStandsIn() {
+	void namesTheTriggerTheViewerStandsIn() throws DungeonException {
 		SetupOutline outline = SetupOutline.of(fullySetUp());
 
 		assertEquals(java.util.Optional.of("hall"), outline.triggerAt(OVERWORLD, 14.9, 66.5, 0.2));
@@ -132,7 +133,7 @@ class SetupOutlineTest {
 	}
 
 	@Test
-	void queueZoneOutlineIsTheSameBoxWithoutTheOtherParts() {
+	void queueZoneOutlineIsTheSameBoxWithoutTheOtherParts() throws DungeonException {
 		Dungeon winter = fullySetUp();
 
 		List<OutlineDot> zone = SetupOutline.queueZone(winter).dotsNear(OVERWORLD, 2, 65, 2);

@@ -98,7 +98,7 @@ class VariantPicksTest {
 	}
 
 	@Test
-	void aBuildInASlotCantBeSavedOnceTheSlotHoldsSomethingElse() {
+	void aBuildInASlotCantBeSavedOnceTheSlotHoldsSomethingElse() throws DungeonException {
 		picks.checkNotPastedOver("Winter", Room.RAILS, "a", SLOT);
 
 		picks.pasting("Winter", Room.RAILS, "a", SLOT);
@@ -116,7 +116,7 @@ class VariantPicksTest {
 	}
 
 	@Test
-	void aRemovedRoomOrDungeonIsForgotten() {
+	void aRemovedRoomOrDungeonIsForgotten() throws DungeonException {
 		pick("a");
 		picks.pasting("Winter", Room.RAILS, "a", SLOT);
 		picks.pick("Winter", Room.BRIDGE, List.of("p"), random);

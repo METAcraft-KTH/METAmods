@@ -3,6 +3,7 @@ package se.metacraft.winter_dungeons.core.room;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.api.function.Executable;
 import se.metacraft.winter_dungeons.core.config.DungeonsConfig;
 import se.metacraft.winter_dungeons.core.dungeon.Difficulty;
 import se.metacraft.winter_dungeons.core.dungeon.Dungeon;
@@ -47,20 +48,20 @@ class VariantSetupTest {
 	}
 
 	@BeforeEach
-	void setUp() {
+	void setUp() throws DungeonException {
 		MazeSetupTest.setParts(winter);
 		winter.setRoomSlotPos1(Room.MAZE, block(109, 64, 119));
 		winter.setRoomSlotPos2(Room.MAZE, block(100, 68, 100));
 	}
 
 	/** A box of the Slot's size, from (x, 70, 0). */
-	private void build(String variant, int x) {
+	private void build(String variant, int x) throws DungeonException {
 		winter.setVariantPos1(Room.MAZE, variant, block(x, 70, 0));
 		winter.setVariantPos2(Room.MAZE, variant, block(x + 9, 74, 19));
 	}
 
-	private static String refusal(Runnable action) {
-		return assertThrows(DungeonException.class, action::run).getMessage();
+	private static String refusal(Executable action) {
+		return assertThrows(DungeonException.class, action).getMessage();
 	}
 
 	private List<String> usable() {
@@ -68,7 +69,7 @@ class VariantSetupTest {
 	}
 
 	@Test
-	void aRoomWithASlotNeedsASavedVariant() {
+	void aRoomWithASlotNeedsASavedVariant() throws DungeonException {
 		assertEquals(List.of("Variant"), winter.room(Room.MAZE).missing(Room.MAZE));
 
 		build("caves", 200);
@@ -80,7 +81,7 @@ class VariantSetupTest {
 	}
 
 	@Test
-	void aBuildInASlotCantBeSavedDuringARun() {
+	void aBuildInASlotCantBeSavedDuringARun() throws DungeonException {
 		Runs runs = new Runs(() -> new java.util.UUID(0, 9));
 		build("caves", 200);
 		winter.setVariantPos1(Room.MAZE, "inside", block(100, 64, 100));
@@ -94,7 +95,7 @@ class VariantSetupTest {
 	}
 
 	@Test
-	void aRoomWithAVariantNeedsASlot() {
+	void aRoomWithAVariantNeedsASlot() throws DungeonException {
 		Dungeon summer = new Dungeon("Summer");
 		summer.setVariantPos1(Room.MAZE, "a", block(0, 0, 0));
 
@@ -102,7 +103,7 @@ class VariantSetupTest {
 	}
 
 	@Test
-	void saveIsRefusedIfTheSizeDiffersFromTheSlot() {
+	void saveIsRefusedIfTheSizeDiffersFromTheSlot() throws DungeonException {
 		build("caves", 200);
 		winter.setVariantPos2(Room.MAZE, "caves", block(209, 75, 19));
 
@@ -112,7 +113,7 @@ class VariantSetupTest {
 	}
 
 	@Test
-	void saveIsRefusedWithoutVariantCornersOrSlot() {
+	void saveIsRefusedWithoutVariantCornersOrSlot() throws DungeonException {
 		assertEquals("Winter has no Maze Variant named caves",
 				refusal(() -> winter.saveVariant(Room.MAZE, "caves", 1)));
 
@@ -130,7 +131,7 @@ class VariantSetupTest {
 	}
 
 	@Test
-	void movingABuildsBoxLeavesWhatWasSaved() {
+	void movingABuildsBoxLeavesWhatWasSaved() throws DungeonException {
 		build("caves", 200);
 		winter.saveVariant(Room.MAZE, "caves", 1);
 
@@ -140,7 +141,7 @@ class VariantSetupTest {
 	}
 
 	@Test
-	void resizingTheSlotMakesVariantsUnusableUntilSavedAgainMovingItDoesnt() {
+	void resizingTheSlotMakesVariantsUnusableUntilSavedAgainMovingItDoesnt() throws DungeonException {
 		build("caves", 200);
 		winter.saveVariant(Room.MAZE, "caves", 1);
 
@@ -153,7 +154,7 @@ class VariantSetupTest {
 	}
 
 	@Test
-	void aSlotCanBeMovedFarAwayOneCornerAtATime() {
+	void aSlotCanBeMovedFarAwayOneCornerAtATime() throws DungeonException {
 		build("caves", 200);
 		winter.saveVariant(Room.MAZE, "caves", 1);
 		winter.setRoomSlotPos1(Room.BRIDGE, block(500, 64, 500));
@@ -167,7 +168,7 @@ class VariantSetupTest {
 	}
 
 	@Test
-	void aTooBigVariantCantBeSaved() {
+	void aTooBigVariantCantBeSaved() throws DungeonException {
 		winter.setRoomSlotPos1(Room.MAZE, block(0, 0, 0));
 		winter.setRoomSlotPos2(Room.MAZE, block(99, 90, 109));
 		winter.setVariantPos1(Room.MAZE, "a", block(0, 0, 0));
@@ -178,7 +179,7 @@ class VariantSetupTest {
 	}
 
 	@Test
-	void slotsOfOneDungeonCantOverlap() {
+	void slotsOfOneDungeonCantOverlap() throws DungeonException {
 		winter.setRoomSlotPos1(Room.BRIDGE, block(109, 60, 119));
 		assertEquals("That overlaps the Maze Slot",
 				refusal(() -> winter.setRoomSlotPos2(Room.BRIDGE, block(120, 64, 130))));
@@ -188,7 +189,7 @@ class VariantSetupTest {
 	}
 
 	@Test
-	void variantNamesIgnoreCaseAndMustBeValid() {
+	void variantNamesIgnoreCaseAndMustBeValid() throws DungeonException {
 		build("Caves", 200);
 		winter.setVariantPos1(Room.MAZE, "caves", block(1, 1, 1));
 
@@ -199,7 +200,7 @@ class VariantSetupTest {
 	}
 
 	@Test
-	void removedVariantIsGone() {
+	void removedVariantIsGone() throws DungeonException {
 		build("caves", 200);
 		winter.saveVariant(Room.MAZE, "caves", 1);
 
@@ -211,7 +212,7 @@ class VariantSetupTest {
 	}
 
 	@Test
-	void theRoomIsGoneWithItsLastPart() {
+	void theRoomIsGoneWithItsLastPart() throws DungeonException {
 		winter.setVariantPos1(Room.BRIDGE, "a", block(0, 0, 0));
 
 		winter.removeVariant(Room.BRIDGE, "a");
@@ -220,7 +221,7 @@ class VariantSetupTest {
 	}
 
 	@Test
-	void markersAreSavedRelativeToTheBuildAndPlacedInTheSlot() {
+	void markersAreSavedRelativeToTheBuildAndPlacedInTheSlot() throws DungeonException {
 		build("caves", 200);
 		winter.setVariantMarkers(Room.MAZE, "caves", m -> m
 				.with(Marker.point("start", at(201.5, 71, 2.5)))
@@ -257,7 +258,7 @@ class VariantSetupTest {
 	}
 
 	@Test
-	void saveIsRefusedWithAMarkerOutsideTheBuild() {
+	void saveIsRefusedWithAMarkerOutsideTheBuild() throws DungeonException {
 		build("caves", 200);
 		winter.setVariantMarkers(Room.MAZE, "caves", m -> m.with(Marker.point("start", at(199.9, 71, 2))));
 		assertEquals("start lies outside Variant caves", refusal(() -> winter.saveVariant(Room.MAZE, "caves", 1)));
@@ -268,7 +269,7 @@ class VariantSetupTest {
 	}
 
 	@Test
-	void movedMarkersOnlyCountOnceSavedAgain() {
+	void movedMarkersOnlyCountOnceSavedAgain() throws DungeonException {
 		build("caves", 200);
 		winter.setVariantMarkers(Room.MAZE, "caves", m -> m.with(Marker.point("start", at(201, 70, 1))));
 		winter.saveVariant(Room.MAZE, "caves", 1);
@@ -284,7 +285,7 @@ class VariantSetupTest {
 	}
 
 	@Test
-	void whatWasPreparedIsOutdatedWhenTheVariantIsSavedAgainOrTheSlotMoves() {
+	void whatWasPreparedIsOutdatedWhenTheVariantIsSavedAgainOrTheSlotMoves() throws DungeonException {
 		build("caves", 200);
 		winter.saveVariant(Room.MAZE, "caves", 1);
 		Optional<VariantChoice> prepared = winter.room(Room.MAZE).choice(Room.MAZE, "caves");
@@ -305,7 +306,7 @@ class VariantSetupTest {
 	}
 
 	@Test
-	void variantsAreSavedAndLoaded() {
+	void variantsAreSavedAndLoaded() throws DungeonException {
 		build("caves", 200);
 		winter.setVariantMarkers(Room.MAZE, "caves", m -> m
 				.with(Marker.point("start", at(201.5, 71, 2.5)).with("type", "zombie"))
@@ -362,7 +363,7 @@ class VariantSetupTest {
 	}
 
 	@Test
-	void infoListsSlotAndVariants() {
+	void infoListsSlotAndVariants() throws DungeonException {
 		build("caves", 200);
 		winter.saveVariant(Room.MAZE, "caves", 1);
 		build("ice", 300);
@@ -388,7 +389,7 @@ class VariantSetupTest {
 	}
 
 	@Test
-	void showDrawsSlotsBuildsAndMarkers() {
+	void showDrawsSlotsBuildsAndMarkers() throws DungeonException {
 		build("caves", 110);
 		winter.setVariantMarkers(Room.MAZE, "caves", m -> m
 				.with(Marker.point("start", at(111.5, 71, 2.5)))

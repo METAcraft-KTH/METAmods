@@ -18,8 +18,12 @@ class BoardPlacementTest {
 	private final Dungeons dungeons = new Dungeons();
 	private final Dungeon winter = dungeons.create("Winter");
 
+	/** The fields above may throw. */
+	BoardPlacementTest() throws DungeonException {
+	}
+
 	@Test
-	void placingTheBoardSetsItAndThereWasNoOldOne() {
+	void placingTheBoardSetsItAndThereWasNoOldOne() throws DungeonException {
 		Optional<BlockLocation> old = dungeons.placeBoard(winter, HERE);
 
 		assertEquals(Optional.empty(), old);
@@ -27,7 +31,7 @@ class BoardPlacementTest {
 	}
 
 	@Test
-	void placingItAgainMovesItAndReportsTheOldBlockToRemove() {
+	void placingItAgainMovesItAndReportsTheOldBlockToRemove() throws DungeonException {
 		dungeons.placeBoard(winter, HERE);
 
 		Optional<BlockLocation> old = dungeons.placeBoard(winter, THERE);
@@ -38,14 +42,14 @@ class BoardPlacementTest {
 	}
 
 	@Test
-	void placingItOnTheSameBlockAgainHasNothingToRemove() {
+	void placingItOnTheSameBlockAgainHasNothingToRemove() throws DungeonException {
 		dungeons.placeBoard(winter, HERE);
 
 		assertEquals(Optional.empty(), dungeons.placeBoard(winter, HERE));
 	}
 
 	@Test
-	void theLecternBlockFindsItsDungeon() {
+	void theLecternBlockFindsItsDungeon() throws DungeonException {
 		dungeons.placeBoard(winter, HERE);
 
 		assertEquals(Optional.of(winter), dungeons.boardAt(HERE));
@@ -53,7 +57,7 @@ class BoardPlacementTest {
 	}
 
 	@Test
-	void twoDungeonsCantShareABoard() {
+	void twoDungeonsCantShareABoard() throws DungeonException {
 		Dungeon desert = dungeons.create("Desert");
 		dungeons.placeBoard(winter, HERE);
 

@@ -57,13 +57,13 @@ public final class SoundSettings {
 	 * @param known whether a sound id exists (the game's sound registry)
 	 * @throws DungeonException naming the moment and the id
 	 */
-	public void checkKnown(Predicate<String> known) {
-		entries.forEach((moment, entry) -> {
-			if (entry.enabled() && !known.test(entry.sound().id())) {
-				throw new DungeonException("sounds." + moment.configKey() + ": " + entry.sound().id()
-						+ " is not a Minecraft sound");
+	public void checkKnown(Predicate<String> known) throws DungeonException {
+		for (Map.Entry<SoundMoment, Entry> entry : entries.entrySet()) {
+			String id = entry.getValue().sound().id();
+			if (entry.getValue().enabled() && !known.test(id)) {
+				throw new DungeonException("sounds." + entry.getKey().configKey() + ": " + id + " is not a Minecraft sound");
 			}
-		});
+		}
 	}
 
 	@Override

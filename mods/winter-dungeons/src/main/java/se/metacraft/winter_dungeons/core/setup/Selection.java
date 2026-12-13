@@ -46,14 +46,14 @@ public record Selection(Optional<BlockLocation> pos1, Optional<BlockLocation> po
 	}
 
 	/** @throws DungeonException if nothing is selected */
-	public BlockBox requireBox() {
+	public BlockBox requireBox() throws DungeonException {
 		return box().orElseThrow(() -> new DungeonException(pos1.isPresent() && pos2.isPresent()
 				? "Your two positions are in different dimensions"
 				: "Select two blocks first: /dungeon selector, then left-click one block and right-click another"));
 	}
 
 	/** Moves one face of the box outwards; a negative number of blocks moves it inwards. */
-	public Selection expand(Direction to, int blocks) {
+	public Selection expand(Direction to, int blocks) throws DungeonException {
 		BlockBox box = requireBox();
 		if (Math.abs(blocks) > MOST_STEPS) {
 			throw new DungeonException("At most " + MOST_STEPS + " blocks at once");

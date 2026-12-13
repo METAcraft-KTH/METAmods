@@ -83,7 +83,7 @@ public final class VariantPicks {
 	}
 
 	/** Refuses saving a build that lies in a Slot of its Dungeon which by now holds something else. */
-	public void checkNotPastedOver(String dungeon, Room room, String variant, BlockBox build) {
+	public void checkNotPastedOver(String dungeon, Room room, String variant, BlockBox build) throws DungeonException {
 		for (Entry entry : entries.values()) {
 			if (!entry.dungeon().equalsIgnoreCase(dungeon) || entry.pastedInto() == null
 					|| !entry.pastedInto().intersects(build)) {

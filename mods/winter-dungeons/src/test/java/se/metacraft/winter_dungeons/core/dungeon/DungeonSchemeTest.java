@@ -22,7 +22,7 @@ class DungeonSchemeTest {
 	}
 
 	@Test
-	void schemeCanBeSetToAKnownScheme() {
+	void schemeCanBeSetToAKnownScheme() throws DungeonException {
 		Dungeon winter = new Dungeon("Winter");
 
 		winter.setScheme("Winter", ColourSchemes.shipped());
@@ -42,7 +42,7 @@ class DungeonSchemeTest {
 	}
 
 	@Test
-	void schemeIsSavedAndLoadedBack() {
+	void schemeIsSavedAndLoadedBack() throws DungeonException {
 		Dungeon winter = new Dungeon("Winter");
 		winter.setScheme("winter", ColourSchemes.shipped());
 
@@ -71,7 +71,7 @@ class DungeonSchemeTest {
 	}
 
 	@Test
-	void infoShowsTheScheme() {
+	void infoShowsTheScheme() throws DungeonException {
 		Dungeon winter = new Dungeon("Winter");
 		winter.setScheme("winter", ColourSchemes.shipped());
 

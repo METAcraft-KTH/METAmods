@@ -35,7 +35,7 @@ class RoomSetupTest {
 		return new Point(OVERWORLD, x, y, z, 90f, 0f);
 	}
 
-	private static Dungeon complete() {
+	private static Dungeon complete() throws DungeonException {
 		Dungeon winter = new Dungeon("Winter");
 		winter.setQueuePos1(block(0, 64, 0));
 		winter.setQueuePos2(block(4, 66, 4));
@@ -46,7 +46,7 @@ class RoomSetupTest {
 		return winter;
 	}
 
-	private static void setUp(Dungeon dungeon, Room room) {
+	private static void setUp(Dungeon dungeon, Room room) throws DungeonException {
 		dungeon.setRoomGatePos1(room, block(10, 64, 0));
 		dungeon.setRoomGatePos2(room, block(10, 67, 3));
 		dungeon.setRoomCheckpoint(room, at(5.5, 64, 1.5));
@@ -62,7 +62,7 @@ class RoomSetupTest {
 	}
 
 	@Test
-	void dungeonWithoutRoomsIsCompleteAndSaysNothingAboutRooms() {
+	void dungeonWithoutRoomsIsCompleteAndSaysNothingAboutRooms() throws DungeonException {
 		Dungeon winter = complete();
 
 		assertEquals(List.of(), winter.missingParts());
@@ -71,7 +71,7 @@ class RoomSetupTest {
 	}
 
 	@Test
-	void partlySetRoomIsListedAsMissing() {
+	void partlySetRoomIsListedAsMissing() throws DungeonException {
 		Dungeon winter = complete();
 		winter.setRoomGatePos1(Room.MAZE, block(0, 64, 0));
 		winter.setRoomCheckpoint(Room.RAILS, at(0, 64, 0));
@@ -84,7 +84,7 @@ class RoomSetupTest {
 	}
 
 	@Test
-	void fullySetRoomIsComplete() {
+	void fullySetRoomIsComplete() throws DungeonException {
 		Dungeon winter = complete();
 		setUp(winter, Room.BRIDGE);
 
@@ -94,7 +94,7 @@ class RoomSetupTest {
 	}
 
 	@Test
-	void gateWithCornersInDifferentDimensionsIsMissing() {
+	void gateWithCornersInDifferentDimensionsIsMissing() throws DungeonException {
 		Dungeon winter = complete();
 		setUp(winter, Room.BRIDGE);
 		winter.setRoomGatePos2(Room.BRIDGE, new BlockLocation("minecraft:the_nether", 10, 67, 3));
@@ -103,7 +103,7 @@ class RoomSetupTest {
 	}
 
 	@Test
-	void aHugeGateIsRefusedAndTheOldCornerKept() {
+	void aHugeGateIsRefusedAndTheOldCornerKept() throws DungeonException {
 		Dungeon winter = complete();
 		setUp(winter, Room.BRIDGE);
 
@@ -115,7 +115,7 @@ class RoomSetupTest {
 	}
 
 	@Test
-	void gateCornersAsFarApartAsTheWorldDontOverflowTheSizeCheck() {
+	void gateCornersAsFarApartAsTheWorldDontOverflowTheSizeCheck() throws DungeonException {
 		Dungeon winter = complete();
 		winter.setRoomGatePos1(Room.BRIDGE, block(-30_000_000, -64, -30_000_000));
 
@@ -124,7 +124,7 @@ class RoomSetupTest {
 	}
 
 	@Test
-	void removedRoomIsAsIfNeverSet() {
+	void removedRoomIsAsIfNeverSet() throws DungeonException {
 		Dungeon winter = complete();
 		winter.setRoomGatePos1(Room.MAZE, block(0, 64, 0));
 
@@ -136,7 +136,7 @@ class RoomSetupTest {
 	}
 
 	@Test
-	void roomsAreSavedAndLoadedPartlySetOnesToo() {
+	void roomsAreSavedAndLoadedPartlySetOnesToo() throws DungeonException {
 		Dungeon winter = complete();
 		setUp(winter, Room.RAILS);
 		winter.setRoomGatePos2(Room.BRIDGE, block(1, 2, 3));
@@ -160,7 +160,7 @@ class RoomSetupTest {
 	}
 
 	@Test
-	void infoListsTheSetRooms() {
+	void infoListsTheSetRooms() throws DungeonException {
 		Dungeon winter = complete();
 		setUp(winter, Room.RAILS);
 		winter.setRoomCheckpoint(Room.MAZE, at(7.5, 70, 8.5));
@@ -173,7 +173,7 @@ class RoomSetupTest {
 	}
 
 	@Test
-	void showDrawsGatesAndCheckpoints() {
+	void showDrawsGatesAndCheckpoints() throws DungeonException {
 		Dungeon winter = complete();
 		setUp(winter, Room.RAILS);
 

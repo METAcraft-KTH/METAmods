@@ -60,7 +60,7 @@ public record VariantMarkers(List<Marker> all) {
 	}
 
 	/** @param number from 1; the later ones move up */
-	public VariantMarkers withoutNumber(String kind, int number) {
+	public VariantMarkers withoutNumber(String kind, int number) throws DungeonException {
 		if (number < 1 || number > of(kind).size()) {
 			throw new DungeonException("There is no " + kind + " " + number);
 		}

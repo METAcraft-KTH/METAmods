@@ -36,16 +36,25 @@ public final class RailsMarkers {
 	}
 
 	/** @param number from 1; one above the last adds a station */
-	public static VariantMarkers station(VariantMarkers markers, int number, BlockLocation block) {
+	public static VariantMarkers station(VariantMarkers markers, int number, BlockLocation block) throws DungeonException {
 		int count = markers.of(STATION).size();
 		if (number < 1 || number > count + 1) {
 			throw new DungeonException("The next new station is " + (count + 1));
 		}
-		return markers.changed(STATION, number - 1, m -> m.withPos1(block).withPos2(block));
+		return setStation(markers, number - 1, block);
+	}
+
+	/** After the last one. */
+	public static VariantMarkers addStation(VariantMarkers markers, BlockLocation block) {
+		return setStation(markers, markers.of(STATION).size(), block);
+	}
+
+	private static VariantMarkers setStation(VariantMarkers markers, int index, BlockLocation block) {
+		return markers.changed(STATION, index, m -> m.withPos1(block).withPos2(block));
 	}
 
 	/** The later stations move up. */
-	public static VariantMarkers removeStation(VariantMarkers markers, int number) {
+	public static VariantMarkers removeStation(VariantMarkers markers, int number) throws DungeonException {
 		return markers.withoutNumber(STATION, number);
 	}
 

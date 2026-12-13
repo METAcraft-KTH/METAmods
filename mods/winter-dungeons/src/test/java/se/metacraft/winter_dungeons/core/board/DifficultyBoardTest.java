@@ -3,6 +3,7 @@ package se.metacraft.winter_dungeons.core.board;
 import org.junit.jupiter.api.Test;
 import se.metacraft.winter_dungeons.core.dungeon.Difficulty;
 import se.metacraft.winter_dungeons.core.dungeon.Dungeon;
+import se.metacraft.winter_dungeons.core.dungeon.DungeonException;
 import se.metacraft.winter_dungeons.core.geometry.BlockLocation;
 import se.metacraft.winter_dungeons.core.geometry.Point;
 import se.metacraft.winter_dungeons.core.queue.QueueCountdown;
@@ -25,7 +26,11 @@ class DifficultyBoardTest {
 	private final Dungeon winter = openDungeon();
 	private final BoardUse alexInZone = new BoardUse("Alex", false, true);
 
-	private static Dungeon openDungeon() {
+	/** The fields above may throw. */
+	DifficultyBoardTest() throws DungeonException {
+	}
+
+	private static Dungeon openDungeon() throws DungeonException {
 		Dungeon winter = new Dungeon("Winter");
 		winter.setQueuePos1(new BlockLocation(OVERWORLD, 0, 64, 0));
 		winter.setQueuePos2(new BlockLocation(OVERWORLD, 4, 66, 4));

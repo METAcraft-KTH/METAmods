@@ -111,7 +111,7 @@ public final class DungeonStore {
 				try {
 					JsonObject json = GSON.fromJson(Files.readString(file, StandardCharsets.UTF_8), JsonObject.class);
 					dungeons.add(DungeonJson.fromJson(json));
-				} catch (RuntimeException | IOException e) {
+				} catch (RuntimeException | DungeonException | IOException e) {
 					problems.add(file.getFileName() + ": " + e.getMessage());
 				}
 			}

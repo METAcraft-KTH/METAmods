@@ -26,12 +26,12 @@ class MazeLayoutTest {
 	private static final MazeGeometry GEOMETRY = new MazeGeometry(DESIGN, MazeSetupTest.block(1000, 64, 2000));
 	private static final int N = DESIGN.gridCells();
 
-	private static MazeLayout maze(MazeEdge starter, MazeEdge exit, long seed) {
+	private static MazeLayout maze(MazeEdge starter, MazeEdge exit, long seed) throws DungeonException {
 		return MazeLayout.generate(GEOMETRY, starter, exit, 0.08, seed);
 	}
 
 	/** Many mazes with the globe and the exit at random edges. */
-	private static List<MazeLayout> many() {
+	private static List<MazeLayout> many() throws DungeonException {
 		Random random = new Random(7);
 		List<MazeLayout> mazes = new java.util.ArrayList<>();
 		while (mazes.size() < 60) {
@@ -59,7 +59,7 @@ class MazeLayoutTest {
 	}
 
 	@Test
-	void everyCellHasOnePieceAndCanBeReached() {
+	void everyCellHasOnePieceAndCanBeReached() throws DungeonException {
 		for (MazeLayout maze : many()) {
 			for (int x = 0; x < N; x++) {
 				for (int z = 0; z < N; z++) {
@@ -72,7 +72,7 @@ class MazeLayoutTest {
 	}
 
 	@Test
-	void piecesLeadExactlyWhereTheMazeIsOpen() {
+	void piecesLeadExactlyWhereTheMazeIsOpen() throws DungeonException {
 		for (MazeLayout maze : many()) {
 			for (MazeLayout.Placed placed : maze.pieces()) {
 				Set<Map.Entry<At, Side>> openings = new HashSet<>(placed.openings());
@@ -97,7 +97,7 @@ class MazeLayoutTest {
 	}
 
 	@Test
-	void theSectionsOnlyMeetAtTheOneConnection() {
+	void theSectionsOnlyMeetAtTheOneConnection() throws DungeonException {
 		for (MazeLayout maze : many()) {
 			List<MazeLayout.Placed> connections = maze.pieces().stream()
 					.filter(p -> p.piece().kind() == MazeDesign.Kind.CONNECTION).toList();
@@ -122,7 +122,7 @@ class MazeLayoutTest {
 	}
 
 	@Test
-	void theGlobeJoinsAHallAndTheExitsDoorFacesOut() {
+	void theGlobeJoinsAHallAndTheExitsDoorFacesOut() throws DungeonException {
 		for (MazeLayout maze : many()) {
 			MazeLayout.Placed hall = maze.pieceAt(maze.starter().cell(N));
 			assertEquals(MazeDesign.Kind.HALL, hall.piece().kind());
@@ -135,7 +135,7 @@ class MazeLayoutTest {
 	}
 
 	@Test
-	void bothExitsAndRoomsAndBothHallsTurnUp() {
+	void bothExitsAndRoomsAndBothHallsTurnUp() throws DungeonException {
 		Set<String> used = new HashSet<>();
 		for (MazeLayout maze : many()) {
 			maze.pieces().forEach(p -> used.add(p.piece().id()));
@@ -144,7 +144,7 @@ class MazeLayoutTest {
 	}
 
 	@Test
-	void theSameSeedGivesTheSameMaze() {
+	void theSameSeedGivesTheSameMaze() throws DungeonException {
 		MazeEdge starter = new MazeEdge(Side.WEST, 8);
 		MazeEdge exit = new MazeEdge(Side.EAST, 8);
 
@@ -163,7 +163,7 @@ class MazeLayoutTest {
 	}
 
 	@Test
-	void spotsAreInTheirCells() {
+	void spotsAreInTheirCells() throws DungeonException {
 		MazeLayout maze = maze(new MazeEdge(Side.SOUTH, 3), new MazeEdge(Side.NORTH, 12), 5);
 		for (At at : maze.cells()) {
 			Cell spot = maze.spot(at);
@@ -175,7 +175,7 @@ class MazeLayoutTest {
 	}
 
 	@Test
-	void ornamentsAndMobsHaveTheirPlaces() {
+	void ornamentsAndMobsHaveTheirPlaces() throws DungeonException {
 		MazeLayout maze = maze(new MazeEdge(Side.WEST, 8), new MazeEdge(Side.EAST, 8), 9);
 		List<At> ornaments = MazePlaces.ornaments(maze, 9, 0.8, 20, new Random(1));
 		assertEquals(9, ornaments.size());
@@ -190,7 +190,7 @@ class MazeLayoutTest {
 
 	/** User, 2026-12-05: one in each room, never two in a room, the rest in dead ends. */
 	@Test
-	void ornamentsGoIntoEachRoomOnceThenIntoDeadEnds() {
+	void ornamentsGoIntoEachRoomOnceThenIntoDeadEnds() throws DungeonException {
 		for (MazeLayout maze : many()) {
 			List<MazeLayout.Placed> rooms = maze.rooms();
 			for (int count : List.of(1, 4, 6, 9)) {
@@ -209,7 +209,7 @@ class MazeLayoutTest {
 	}
 
 	@Test
-	void roomsGetTheirOwnMobs() {
+	void roomsGetTheirOwnMobs() throws DungeonException {
 		MazeLayout maze = maze(new MazeEdge(Side.WEST, 8), new MazeEdge(Side.EAST, 8), 9);
 		MazePlaces.MobType elf = new MazePlaces.MobType("dungeons:evil_elf", 1, new MazePlaces.MobSize(0.6, 1.95));
 		List<MazePlaces.Mob> mobs = MazePlaces.mobs(maze, 10, 3, List.of(elf), 10, 16, new Random(1));
@@ -221,7 +221,7 @@ class MazeLayoutTest {
 	}
 
 	@Test
-	void theSpreadOutPlacesGetPacksOfOneToThree() {
+	void theSpreadOutPlacesGetPacksOfOneToThree() throws DungeonException {
 		MazeLayout maze = maze(new MazeEdge(Side.WEST, 8), new MazeEdge(Side.EAST, 8), 9);
 		MazePlaces.MobType elf = new MazePlaces.MobType("dungeons:evil_elf", 1, new MazePlaces.MobSize(0.6, 1.95));
 		java.util.Set<Integer> sizes = new java.util.HashSet<>();
@@ -244,7 +244,7 @@ class MazeLayoutTest {
 	}
 
 	@Test
-	void eachBlockOfTheCellsBelongsToItsCell() {
+	void eachBlockOfTheCellsBelongsToItsCell() throws DungeonException {
 		MazeLayout maze = maze(new MazeEdge(Side.WEST, 8), new MazeEdge(Side.EAST, 8), 9);
 		for (At at : List.of(new At(0, 0), new At(5, 7), new At(N - 1, N - 1))) {
 			Cell spot = maze.spot(at);

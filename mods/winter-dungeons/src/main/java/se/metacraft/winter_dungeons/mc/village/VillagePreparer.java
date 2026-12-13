@@ -115,12 +115,11 @@ public final class VillagePreparer implements RoomPreparation.Preparer {
 	static VariantMarkers withStations(VariantMarkers markers, List<Cell> village, String dimension) {
 		List<BlockLocation> own = markers.of(RailsMarkers.STATION).stream().map(m -> m.pos1()).toList();
 		VariantMarkers changed = markers.without(RailsMarkers.STATION);
-		int number = 1;
 		for (Cell station : village) {
-			changed = RailsMarkers.station(changed, number++, new BlockLocation(dimension, station.x(), station.y(), station.z()));
+			changed = RailsMarkers.addStation(changed, new BlockLocation(dimension, station.x(), station.y(), station.z()));
 		}
 		for (BlockLocation station : own) {
-			changed = RailsMarkers.station(changed, number++, station);
+			changed = RailsMarkers.addStation(changed, station);
 		}
 		return changed;
 	}

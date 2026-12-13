@@ -2,6 +2,7 @@ package se.metacraft.winter_dungeons.core.bridge;
 
 import org.junit.jupiter.api.Test;
 import se.metacraft.winter_dungeons.core.dungeon.Dungeon;
+import se.metacraft.winter_dungeons.core.dungeon.DungeonException;
 import se.metacraft.winter_dungeons.core.geometry.Point;
 import se.metacraft.winter_dungeons.core.geometry.Walk;
 import se.metacraft.winter_dungeons.core.room.Room;
@@ -24,7 +25,11 @@ class BridgeRunTest {
 
 	private final BridgeRun bridge = new BridgeRun(settings(), BridgeConfig.defaults());
 
-	private static BridgeSettings settings() {
+	/** The fields above may throw. */
+	BridgeRunTest() throws DungeonException {
+	}
+
+	private static BridgeSettings settings() throws DungeonException {
 		Dungeon winter = new Dungeon("Winter");
 		BridgeSetupTest.setParts(winter);
 		return winter.room(Room.BRIDGE).bridge();
@@ -112,7 +117,7 @@ class BridgeRunTest {
 	}
 
 	@Test
-	void howNearIsConfigurable() {
+	void howNearIsConfigurable() throws DungeonException {
 		BridgeRun sleepy = new BridgeRun(settings(), new BridgeConfig(40, 6, 1.5, 3, 2.6, 0.7, 0.3, 1.2, 45, 1, 2.2, 0.012,
 				0.02, 0.5, 120, 60, 30));
 

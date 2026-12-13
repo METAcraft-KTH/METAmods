@@ -89,7 +89,7 @@ class GradientSchemeTest {
 	}
 
 	@Test
-	void theCreatedFileReadsBackWithTheChristmasGradient() {
+	void theCreatedFileReadsBackWithTheChristmasGradient() throws DungeonException {
 		ConfigFile file = new ConfigFile(configDir.resolve("dungeons.json"));
 		file.load();
 

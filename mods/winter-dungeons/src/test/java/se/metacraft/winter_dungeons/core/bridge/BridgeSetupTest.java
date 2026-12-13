@@ -37,14 +37,14 @@ public class BridgeSetupTest {
 		return new Point(OVERWORLD, x, y, z, 90f, 0f);
 	}
 
-	private static void setGate(Dungeon dungeon) {
+	private static void setGate(Dungeon dungeon) throws DungeonException {
 		dungeon.setRoomGatePos1(Room.BRIDGE, block(90, 64, 0));
 		dungeon.setRoomGatePos2(Room.BRIDGE, block(90, 66, 2));
 		dungeon.setRoomCheckpoint(Room.BRIDGE, at(-5.5, 64, 1.5));
 	}
 
 	/** What only the Bridge needs: the bridge runs along x from 0 to 49, at y 64. */
-	public static void setParts(Dungeon dungeon) {
+	public static void setParts(Dungeon dungeon) throws DungeonException {
 		dungeon.setBridgeSnowman(1, at(60.5, 64, 0.5));
 		dungeon.setBridgeSnowman(2, at(62.5, 66, 5.5));
 		dungeon.setBridgeSnowman(3, at(60.5, 64, 10.5));
@@ -63,7 +63,7 @@ public class BridgeSetupTest {
 	}
 
 	@Test
-	void aBridgeNeedsItsSnowmenFarSideAndBounds() {
+	void aBridgeNeedsItsSnowmenFarSideAndBounds() throws DungeonException {
 		setGate(winter);
 		assertEquals(List.of("snowman 1", "snowman 2", "snowman 3", "far side", "bounds",
 				"jigsaw locations (0 of 3)", "final jigsaw"), missing());
@@ -74,7 +74,7 @@ public class BridgeSetupTest {
 	}
 
 	@Test
-	void anyPartMakesTheDungeonHaveTheRoom() {
+	void anyPartMakesTheDungeonHaveTheRoom() throws DungeonException {
 		winter.setBridgeSnowman(2, at(60, 64, 0));
 		winter.setBridgeFarPos1(block(50, 63, -5));
 
@@ -84,7 +84,7 @@ public class BridgeSetupTest {
 	}
 
 	@Test
-	void otherRoomsDontNeedTheBridgesParts() {
+	void otherRoomsDontNeedTheBridgesParts() throws DungeonException {
 		setGate(winter);
 		winter.setRoomCheckpoint(Room.MAZE, at(0, 64, 0));
 
@@ -101,7 +101,7 @@ public class BridgeSetupTest {
 	}
 
 	@Test
-	void itIsSavedAndLoadedAlsoPartly() {
+	void itIsSavedAndLoadedAlsoPartly() throws DungeonException {
 		setGate(winter);
 		setParts(winter);
 		Dungeon summer = new Dungeon("Summer");
@@ -130,7 +130,7 @@ public class BridgeSetupTest {
 	}
 
 	@Test
-	void infoListsTheParts() {
+	void infoListsTheParts() throws DungeonException {
 		setGate(winter);
 		setParts(winter);
 
@@ -142,7 +142,7 @@ public class BridgeSetupTest {
 	}
 
 	@Test
-	void showDrawsTheParts() {
+	void showDrawsTheParts() throws DungeonException {
 		setParts(winter);
 
 		List<OutlineDot> dots = SetupOutline.of(winter).dotsNear(OVERWORLD, 50, 64, 0);

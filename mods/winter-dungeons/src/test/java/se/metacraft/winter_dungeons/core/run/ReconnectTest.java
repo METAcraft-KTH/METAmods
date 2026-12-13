@@ -4,6 +4,7 @@ import org.junit.jupiter.api.Test;
 import se.metacraft.winter_dungeons.core.config.DungeonsConfig;
 import se.metacraft.winter_dungeons.core.dungeon.Difficulty;
 import se.metacraft.winter_dungeons.core.dungeon.Dungeon;
+import se.metacraft.winter_dungeons.core.dungeon.DungeonException;
 import se.metacraft.winter_dungeons.core.geometry.BlockLocation;
 import se.metacraft.winter_dungeons.core.geometry.Point;
 
@@ -22,7 +23,7 @@ class ReconnectTest {
 	private final UUID alex = UUID.randomUUID();
 	private final UUID sam = UUID.randomUUID();
 
-	private static Dungeon winter() {
+	private static Dungeon winter() throws DungeonException {
 		Dungeon dungeon = new Dungeon("Winter");
 		dungeon.setQueuePos1(new BlockLocation(OVERWORLD, 0, 64, 0));
 		dungeon.setQueuePos2(new BlockLocation(OVERWORLD, 4, 66, 4));
@@ -34,7 +35,7 @@ class ReconnectTest {
 		return dungeon;
 	}
 
-	private Run startRun() {
+	private Run startRun() throws DungeonException {
 		return runs.start(winter(), Difficulty.EASY, List.of(alex, sam), DungeonsConfig.defaults(), 0, 0);
 	}
 
@@ -48,21 +49,21 @@ class ReconnectTest {
 	}
 
 	@Test
-	void livingParticipantOfTheActiveRunKeepsPlaying() {
+	void livingParticipantOfTheActiveRunKeepsPlaying() throws DungeonException {
 		Run run = startRun();
 
 		assertEquals(Reconnect.CONTINUE, Reconnect.of(alex, inRun(run.id()), runs, cancels));
 	}
 
 	@Test
-	void fallenParticipantOfTheActiveRunSpectatesAgain() {
+	void fallenParticipantOfTheActiveRunSpectatesAgain() throws DungeonException {
 		Run run = startRun();
 
 		assertEquals(Reconnect.SPECTATE_AGAIN, Reconnect.of(alex, inRun(run.id()).fall(), runs, cancels));
 	}
 
 	@Test
-	void participantWhoseRunEndedWhileOfflineIsSentOut() {
+	void participantWhoseRunEndedWhileOfflineIsSentOut() throws DungeonException {
 		Run run = startRun();
 		runs.tick(run.timeLimitTicks());
 
@@ -71,7 +72,7 @@ class ReconnectTest {
 	}
 
 	@Test
-	void participantOfflineDuringAnAdminStopIsToldOnLogin() {
+	void participantOfflineDuringAnAdminStopIsToldOnLogin() throws DungeonException {
 		Run run = startRun();
 		RunEnd end = runs.stop("Winter", 100);
 		cancels.adminStopped(end.run().id(), new Party(List.of(ParticipantStatus.offline(alex), ParticipantStatus.living(sam))));
@@ -81,7 +82,7 @@ class ReconnectTest {
 	}
 
 	@Test
-	void adminStopNoticeSurvivesARestartAndIsGivenOnce() {
+	void adminStopNoticeSurvivesARestartAndIsGivenOnce() throws DungeonException {
 		Run run = startRun();
 		runs.stop("Winter", 100);
 		cancels.adminStopped(run.id(), new Party(List.of(ParticipantStatus.offline(alex), ParticipantStatus.offline(sam))));
@@ -94,7 +95,7 @@ class ReconnectTest {
 	}
 
 	@Test
-	void runEndingAnotherWayWhileOfflineSendsOutWithoutANotice() {
+	void runEndingAnotherWayWhileOfflineSendsOutWithoutANotice() throws DungeonException {
 		Run run = startRun();
 		runs.end(run.id(), EndCause.DEFEATED, 100);
 

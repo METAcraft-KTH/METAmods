@@ -17,7 +17,7 @@ class SelectionTest {
 	private final Selection selection = Selection.NONE.withPos1(block(12, 64, 0)).withPos2(block(0, 77, 1));
 
 	@Test
-	void saysHowBigItIs() {
+	void saysHowBigItIs() throws DungeonException {
 		assertEquals("13 × 14 × 2 (364 blocks)", selection.describe());
 		assertEquals(box(0, 64, 0, 12, 77, 1), selection.requireBox());
 	}
@@ -35,7 +35,7 @@ class SelectionTest {
 	}
 
 	@Test
-	void growsAndShrinksInOneDirection() {
+	void growsAndShrinksInOneDirection() throws DungeonException {
 		assertEquals(box(0, 64, 0, 12, 87, 1), selection.expand(Selection.Direction.UP, 10).requireBox());
 		assertEquals(box(0, 60, 0, 12, 77, 1), selection.expand(Selection.Direction.DOWN, 4).requireBox());
 		assertEquals(box(-3, 64, 0, 12, 77, 1), selection.expand(Selection.Direction.WEST, 3).requireBox());
@@ -57,7 +57,7 @@ class SelectionTest {
 	}
 
 	@Test
-	void aWholeSlotIsSetAtOnceEvenIfACornerAloneWouldBeRefused() {
+	void aWholeSlotIsSetAtOnceEvenIfACornerAloneWouldBeRefused() throws DungeonException {
 		Dungeons dungeons = new Dungeons();
 		Dungeon winter = dungeons.create("Winter");
 		dungeons.setRoomSlot(winter, Room.RAILS, block(0, 64, 0), block(10, 70, 10));

@@ -2,6 +2,7 @@ package se.metacraft.winter_dungeons.core.jigsaw;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.api.function.Executable;
 import se.metacraft.winter_dungeons.core.bridge.BridgeSettings;
 import se.metacraft.winter_dungeons.core.bridge.BridgeSetupTest;
 import se.metacraft.winter_dungeons.core.dungeon.Dungeon;
@@ -38,12 +39,12 @@ class JigsawSetupTest {
 		return winter.room(Room.BRIDGE).bridge();
 	}
 
-	private static String refused(Runnable change) {
-		return assertThrows(DungeonException.class, change::run).getMessage();
+	private static String refused(Executable change) {
+		return assertThrows(DungeonException.class, change).getMessage();
 	}
 
 	@Test
-	void aBridgeNeedsThreeLocationsAndTheFinalJigsaw() {
+	void aBridgeNeedsThreeLocationsAndTheFinalJigsaw() throws DungeonException {
 		BridgeSetupTest.setParts(winter);
 		assertEquals(List.of(), bridge().missing());
 
@@ -61,7 +62,7 @@ class JigsawSetupTest {
 	}
 
 	@Test
-	void locationsAreNumberedInOrder() {
+	void locationsAreNumberedInOrder() throws DungeonException {
 		assertEquals(1, winter.addJigsaw(at(0.5, 64, 0)));
 		assertEquals(2, winter.addJigsaw(at(10.5, 64, 0)));
 		assertEquals(3, winter.addJigsaw(at(20.5, 64, 0)));
@@ -75,7 +76,7 @@ class JigsawSetupTest {
 	}
 
 	@Test
-	void jigsawsCantOverlap() {
+	void jigsawsCantOverlap() throws DungeonException {
 		winter.addJigsaw(at(0, 64, 0));
 		assertEquals("That overlaps jigsaw 1", refused(() -> winter.addJigsaw(at(3, 64, 0))));
 		assertEquals("That overlaps jigsaw 1", refused(() -> winter.setFinalJigsaw(at(0.5, 66, 0))));
@@ -114,7 +115,7 @@ class JigsawSetupTest {
 	}
 
 	@Test
-	void infoListsThem() {
+	void infoListsThem() throws DungeonException {
 		winter.setBridgeSnowman(1, at(0, 0, 0));
 		List<InfoLine> none = DungeonInfo.describe(winter);
 		assertTrue(none.contains(new InfoLine("  Jigsaws", "not set")), none.toString());
@@ -131,7 +132,7 @@ class JigsawSetupTest {
 	}
 
 	@Test
-	void showDrawsThemWithWhereTheyFace() {
+	void showDrawsThemWithWhereTheyFace() throws DungeonException {
 		winter.addJigsaw(at(0, 64, 0));
 		winter.setFinalJigsaw(new Point(OVERWORLD, 5.5, 64, 30.5, 180f, 0f));
 

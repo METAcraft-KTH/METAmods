@@ -13,6 +13,7 @@ import se.metacraft.winter_dungeons.core.boss.MinionKind;
 import se.metacraft.winter_dungeons.core.bridge.BridgeSettings;
 import se.metacraft.winter_dungeons.core.dungeon.BossPoint;
 import se.metacraft.winter_dungeons.core.dungeon.Dungeon;
+import se.metacraft.winter_dungeons.core.dungeon.DungeonEdit;
 import se.metacraft.winter_dungeons.core.dungeon.DungeonException;
 import se.metacraft.winter_dungeons.core.dungeon.Dungeons;
 import se.metacraft.winter_dungeons.core.dungeon.SpawnPoint;
@@ -63,9 +64,6 @@ import java.util.Set;
 import java.util.Optional;
 import java.util.OptionalInt;
 import java.util.OptionalLong;
-import java.util.function.BiConsumer;
-import java.util.function.BiFunction;
-import java.util.function.UnaryOperator;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
@@ -134,7 +132,19 @@ public final class DungeonCommands {
 
 	@FunctionalInterface
 	private interface Body {
-		int run(CommandContext<CommandSourceStack> context) throws CommandSyntaxException;
+		int run(CommandContext<CommandSourceStack> context) throws CommandSyntaxException, DungeonException;
+	}
+
+	/** Changes one part of a Dungeon, or refuses to. */
+	@FunctionalInterface
+	private interface Setter<T> {
+		void set(Dungeon dungeon, T value) throws DungeonException;
+	}
+
+	/** Changes the marker at a block, or refuses to. */
+	@FunctionalInterface
+	private interface MarkerChange {
+		VariantMarkers apply(VariantMarkers markers, BlockLocation at) throws DungeonException;
 	}
 
 	public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
@@ -263,25 +273,25 @@ public final class DungeonCommands {
 
 	/** {@code selection}: both corners at once, from the selector tool. */
 	private static LiteralArgumentBuilder<CommandSourceStack> selection(Function<CommandContext<CommandSourceStack>, String> label,
-			BiConsumer<Dungeon, BlockLocation> pos1, BiConsumer<Dungeon, BlockLocation> pos2) {
+			Setter<BlockLocation> pos1, Setter<BlockLocation> pos2) {
 		return Commands.literal(SELECTION).executes(guard(c -> setSelection(c, label.apply(c), (d, box) -> {
-			pos1.accept(d, box.lowest());
-			pos2.accept(d, box.highest());
+			pos1.set(d, box.lowest());
+			pos2.set(d, box.highest());
 		})));
 	}
 
 	private static int setSelection(CommandContext<CommandSourceStack> context, String label,
-			BiConsumer<Dungeon, BlockBox> setter) throws CommandSyntaxException {
+			Setter<BlockBox> setter) throws CommandSyntaxException, DungeonException {
 		Dungeon dungeon = dungeon(context);
 		BlockBox box = Selector.of(context.getSource().getPlayerOrException()).requireBox();
-		setter.accept(dungeon, box);
+		setter.set(dungeon, box);
 		DungeonsServer.get().save(dungeon);
 		confirm(context, Chat.about(dungeon.name(), label + " set to " + DungeonInfo.describeBox(box) + " (" + box.size() + ")"));
 		return 1;
 	}
 
 	/** A Variant of another size than its Slot can't be saved. */
-	private static int warnOfSize(CommandContext<CommandSourceStack> context, Room room, int result) {
+	private static int warnOfSize(CommandContext<CommandSourceStack> context, Room room, int result) throws DungeonException {
 		Dungeon dungeon = dungeon(context);
 		BlockBox slot = dungeon.room(room).slot();
 		BlockBox build = dungeon.requireVariant(room, variantName(context)).build();
@@ -402,7 +412,7 @@ public final class DungeonCommands {
 	}
 
 	/** Whether the Boss arena is built outside the maze's exit (SPEC.md section 18). */
-	private static int setMazeArena(CommandContext<CommandSourceStack> context, boolean on) {
+	private static int setMazeArena(CommandContext<CommandSourceStack> context, boolean on) throws DungeonException {
 		Dungeon dungeon = dungeon(context);
 		dungeons().setMazeArena(dungeon, on);
 		DungeonsServer.get().save(dungeon);
@@ -414,7 +424,8 @@ public final class DungeonCommands {
 	}
 
 	/** The admin stands on the grid's north-west corner. */
-	private static int setMazeCorner(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
+	private static int setMazeCorner(CommandContext<CommandSourceStack> context)
+			throws CommandSyntaxException, DungeonException {
 		Dungeon dungeon = dungeon(context);
 		ServerPlayer player = context.getSource().getPlayerOrException();
 		dungeons().setMazeCorner(dungeon, location(player, player.blockPosition()));
@@ -426,7 +437,8 @@ public final class DungeonCommands {
 	}
 
 	/** The globe joins the edge cell nearest to the admin. */
-	private static int setMazeStarter(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
+	private static int setMazeStarter(CommandContext<CommandSourceStack> context)
+			throws CommandSyntaxException, DungeonException {
 		Dungeon dungeon = dungeon(context);
 		ServerPlayer player = context.getSource().getPlayerOrException();
 		dungeons().setMazeStarter(dungeon, location(player, player.blockPosition()));
@@ -438,7 +450,7 @@ public final class DungeonCommands {
 	}
 
 	/** The exit is in the edge cell nearest to the admin. */
-	private static int setMazeExit(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
+	private static int setMazeExit(CommandContext<CommandSourceStack> context) throws CommandSyntaxException, DungeonException {
 		Dungeon dungeon = dungeon(context);
 		ServerPlayer player = context.getSource().getPlayerOrException();
 		BlockBox gate = dungeon.room(Room.MAZE).gate();
@@ -451,7 +463,7 @@ public final class DungeonCommands {
 		return 1;
 	}
 
-	private static int addMazeMob(CommandContext<CommandSourceStack> context, int weight) {
+	private static int addMazeMob(CommandContext<CommandSourceStack> context, int weight) throws DungeonException {
 		Dungeon dungeon = dungeon(context);
 		String id = IdentifierArgument.getId(context, "type").toString();
 		dungeon.addMazeMob(id, weight, type -> Maze.mobSize(context.getSource().getServer(), type));
@@ -460,7 +472,7 @@ public final class DungeonCommands {
 		return 1;
 	}
 
-	private static int removeMazeMob(CommandContext<CommandSourceStack> context) {
+	private static int removeMazeMob(CommandContext<CommandSourceStack> context) throws DungeonException {
 		Dungeon dungeon = dungeon(context);
 		String id = IdentifierArgument.getId(context, "type").toString();
 		dungeon.removeMazeMob(id);
@@ -469,7 +481,7 @@ public final class DungeonCommands {
 		return 1;
 	}
 
-	private static int setMazeMobCount(CommandContext<CommandSourceStack> context) {
+	private static int setMazeMobCount(CommandContext<CommandSourceStack> context) throws DungeonException {
 		Dungeon dungeon = dungeon(context);
 		dungeon.setMazeMobCount(number(context));
 		DungeonsServer.get().save(dungeon);
@@ -478,7 +490,7 @@ public final class DungeonCommands {
 	}
 
 	/** A place for a 4x4 jigsaw: the admin stands with their back to the wall, at the bottom middle. */
-	private static int addJigsaw(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
+	private static int addJigsaw(CommandContext<CommandSourceStack> context) throws CommandSyntaxException, DungeonException {
 		Dungeon dungeon = dungeon(context);
 		int number = dungeon.addJigsaw(pointOf(context.getSource().getPlayerOrException()));
 		DungeonsServer.get().save(dungeon);
@@ -487,7 +499,7 @@ public final class DungeonCommands {
 		return 1;
 	}
 
-	private static int removeJigsaw(CommandContext<CommandSourceStack> context) {
+	private static int removeJigsaw(CommandContext<CommandSourceStack> context) throws DungeonException {
 		Dungeon dungeon = dungeon(context);
 		JigsawPlace removed = dungeon.removeJigsaw(number(context));
 		DungeonsServer.get().save(dungeon);
@@ -496,7 +508,8 @@ public final class DungeonCommands {
 		return 1;
 	}
 
-	private static int addBridgePresent(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
+	private static int addBridgePresent(CommandContext<CommandSourceStack> context)
+			throws CommandSyntaxException, DungeonException {
 		Dungeon dungeon = dungeon(context);
 		Point spot = pointOf(context.getSource().getPlayerOrException());
 		int number = dungeon.addBridgePresent(spot);
@@ -505,7 +518,7 @@ public final class DungeonCommands {
 		return 1;
 	}
 
-	private static int removeBridgePresent(CommandContext<CommandSourceStack> context) {
+	private static int removeBridgePresent(CommandContext<CommandSourceStack> context) throws DungeonException {
 		Dungeon dungeon = dungeon(context);
 		Point removed = dungeon.removeBridgePresent(number(context));
 		DungeonsServer.get().save(dungeon);
@@ -514,7 +527,8 @@ public final class DungeonCommands {
 		return 1;
 	}
 
-	private static int setFinalJigsaw(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
+	private static int setFinalJigsaw(CommandContext<CommandSourceStack> context)
+			throws CommandSyntaxException, DungeonException {
 		Dungeon dungeon = dungeon(context);
 		dungeon.setFinalJigsaw(pointOf(context.getSource().getPlayerOrException()));
 		DungeonsServer.get().save(dungeon);
@@ -557,13 +571,13 @@ public final class DungeonCommands {
 
 	/** Where a rail would lie under the admin. */
 	private static int setRailMarker(CommandContext<CommandSourceStack> context, String label,
-			BiFunction<VariantMarkers, BlockLocation, VariantMarkers> change) throws CommandSyntaxException {
+			MarkerChange change) throws CommandSyntaxException, DungeonException {
 		BlockLocation at = Rails.railAt(context.getSource().getPlayerOrException());
 		return changeRailsMarkers(context, label + " set at " + DungeonInfo.describe(at), m -> change.apply(m, at));
 	}
 
 	private static int changeRailsMarkers(CommandContext<CommandSourceStack> context, String what,
-			UnaryOperator<VariantMarkers> change) {
+			DungeonEdit<VariantMarkers> change) throws DungeonException {
 		Dungeon dungeon = dungeon(context);
 		dungeon.setRailsMarkers(change);
 		DungeonsServer.get().save(dungeon);
@@ -575,7 +589,7 @@ public final class DungeonCommands {
 	 * {@code room rails ground}: the area's ground is taken from the world again before the next Run, as it is then.
 	 * For when the admin changed the area's landscape; never while a village stands there.
 	 */
-	private static int forgetRailsGround(CommandContext<CommandSourceStack> context) {
+	private static int forgetRailsGround(CommandContext<CommandSourceStack> context) throws DungeonException {
 		Dungeon dungeon = dungeon(context);
 		BlockBox area = dungeon.room(Room.RAILS).rails().area();
 		if (area == null) {
@@ -592,7 +606,7 @@ public final class DungeonCommands {
 	}
 
 	/** {@code valley}: the whole Dungeon in the Snowy Valley dimension (SPEC.md section 18). */
-	private static int setUpValley(CommandContext<CommandSourceStack> context) {
+	private static int setUpValley(CommandContext<CommandSourceStack> context) throws DungeonException {
 		Dungeon dungeon = dungeon(context);
 		MinecraftServer server = context.getSource().getServer();
 		if (RunController.level(server, ValleyLayout.DIMENSION) == null) {
@@ -629,7 +643,7 @@ public final class DungeonCommands {
 				.map(Variant::name).orElse(name);
 	}
 
-	private static int saveVariant(CommandContext<CommandSourceStack> context, Room room) {
+	private static int saveVariant(CommandContext<CommandSourceStack> context, Room room) throws DungeonException {
 		Dungeon dungeon = dungeon(context);
 		Variant saved = RoomController.saveVariant(context.getSource().getServer(), dungeon, room, variantName(context));
 		confirm(context, Chat.about(dungeon.name(), room.displayName() + " Variant " + saved.name() + " saved ("
@@ -637,14 +651,14 @@ public final class DungeonCommands {
 		return 1;
 	}
 
-	private static int removeVariant(CommandContext<CommandSourceStack> context, Room room) {
+	private static int removeVariant(CommandContext<CommandSourceStack> context, Room room) throws DungeonException {
 		Dungeon dungeon = dungeon(context);
 		Variant removed = RoomController.removeVariant(dungeon, room, variantName(context));
 		confirm(context, Chat.about(dungeon.name(), room.displayName() + " Variant " + removed.name() + " removed"));
 		return 1;
 	}
 
-	private static int removeRoom(CommandContext<CommandSourceStack> context, Room room) {
+	private static int removeRoom(CommandContext<CommandSourceStack> context, Room room) throws DungeonException {
 		Dungeon dungeon = dungeon(context);
 		RoomController.remove(context.getSource().getServer(), dungeon, room);
 		confirm(context, Chat.about(dungeon.name(), "Room " + room.displayName() + " removed"));
@@ -652,7 +666,7 @@ public final class DungeonCommands {
 	}
 
 	/** Clears the Room in the active Run. */
-	private static int clearRoom(CommandContext<CommandSourceStack> context, Room room) {
+	private static int clearRoom(CommandContext<CommandSourceStack> context, Room room) throws DungeonException {
 		Dungeon dungeon = dungeon(context);
 		RoomController.clearByAdmin(context.getSource().getServer(), dungeon, room);
 		confirm(context, Chat.about(dungeon.name(), "Room " + room.displayName() + " cleared"));
@@ -679,7 +693,7 @@ public final class DungeonCommands {
 		return DungeonsServer.get().dungeons();
 	}
 
-	private static Dungeon dungeon(CommandContext<CommandSourceStack> context) {
+	private static Dungeon dungeon(CommandContext<CommandSourceStack> context) throws DungeonException {
 		return dungeons().require(StringArgumentType.getString(context, NAME));
 	}
 
@@ -688,7 +702,7 @@ public final class DungeonCommands {
 		context.getSource().sendSuccess(() -> message, true);
 	}
 
-	private static int create(CommandContext<CommandSourceStack> context) {
+	private static int create(CommandContext<CommandSourceStack> context) throws DungeonException {
 		DungeonsServer state = DungeonsServer.get();
 		Dungeon dungeon = state.dungeons().create(StringArgumentType.getString(context, NAME));
 		state.save(dungeon);
@@ -697,7 +711,7 @@ public final class DungeonCommands {
 	}
 
 	/** Deletes the Dungeon and removes its lectern. Refused while a Run is active (Dungeons.delete). */
-	private static int delete(CommandContext<CommandSourceStack> context) {
+	private static int delete(CommandContext<CommandSourceStack> context) throws DungeonException {
 		Dungeon removed = DungeonsServer.get().delete(StringArgumentType.getString(context, NAME));
 		VariantPicksData picks = VariantPicksData.get(context.getSource().getServer());
 		picks.picks().forget(removed.name());
@@ -726,13 +740,13 @@ public final class DungeonCommands {
 		return all.size();
 	}
 
-	private static int reload(CommandContext<CommandSourceStack> context) {
+	private static int reload(CommandContext<CommandSourceStack> context) throws DungeonException {
 		DungeonsServer.get().reloadConfig();
 		confirm(context, Chat.message("Reloaded config/dungeons.json"));
 		return 1;
 	}
 
-	private static int info(CommandContext<CommandSourceStack> context) {
+	private static int info(CommandContext<CommandSourceStack> context) throws DungeonException {
 		Dungeon dungeon = dungeon(context);
 		CommandSourceStack source = context.getSource();
 		source.sendSuccess(() -> Chat.prefix().append(Chat.dungeonName(dungeon.name())), false);
@@ -759,7 +773,7 @@ public final class DungeonCommands {
 				.orElse(OptionalLong.empty());
 	}
 
-	private static int open(CommandContext<CommandSourceStack> context) {
+	private static int open(CommandContext<CommandSourceStack> context) throws DungeonException {
 		Dungeon dungeon = dungeon(context);
 		dungeon.open(DungeonsServer.get().config().rooms());
 		DungeonsServer.get().save(dungeon);
@@ -767,7 +781,7 @@ public final class DungeonCommands {
 		return 1;
 	}
 
-	private static int close(CommandContext<CommandSourceStack> context) {
+	private static int close(CommandContext<CommandSourceStack> context) throws DungeonException {
 		Dungeon dungeon = dungeon(context);
 		dungeon.close();
 		DungeonsServer.get().save(dungeon);
@@ -777,7 +791,7 @@ public final class DungeonCommands {
 	}
 
 	/** Toggles this admin's particle outlines of the Dungeon (only they see them). Needs a player. */
-	private static int show(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
+	private static int show(CommandContext<CommandSourceStack> context) throws CommandSyntaxException, DungeonException {
 		Dungeon dungeon = dungeon(context);
 		boolean on = ShowOutlines.toggle(context.getSource().getPlayerOrException(), dungeon);
 		context.getSource().sendSuccess(() -> Chat.about(dungeon.name(), on
@@ -787,7 +801,7 @@ public final class DungeonCommands {
 	}
 
 	/** Ends the active Run as Cancelled (refused by the rules core if there is none). */
-	private static int stop(CommandContext<CommandSourceStack> context) {
+	private static int stop(CommandContext<CommandSourceStack> context) throws DungeonException {
 		Dungeon dungeon = dungeon(context);
 		RunController.stop(context.getSource().getServer(), dungeon.name());
 		confirm(context, Chat.about(dungeon.name(), "Run cancelled"));
@@ -795,30 +809,30 @@ public final class DungeonCommands {
 	}
 
 	private static int setPoint(CommandContext<CommandSourceStack> context, String label,
-			BiConsumer<Dungeon, Point> setter) throws CommandSyntaxException {
+			Setter<Point> setter) throws CommandSyntaxException, DungeonException {
 		Dungeon dungeon = dungeon(context);
 		ServerPlayer player = context.getSource().getPlayerOrException();
 		Point point = pointOf(player);
-		setter.accept(dungeon, point);
+		setter.set(dungeon, point);
 		DungeonsServer.get().save(dungeon);
 		confirm(context, Chat.about(dungeon.name(), label + " set at " + DungeonInfo.describe(point)));
 		return 1;
 	}
 
 	private static int setCorner(CommandContext<CommandSourceStack> context, String label,
-			BiConsumer<Dungeon, BlockLocation> setter) throws CommandSyntaxException {
+			Setter<BlockLocation> setter) throws CommandSyntaxException, DungeonException {
 		Dungeon dungeon = dungeon(context);
 		ServerPlayer player = context.getSource().getPlayerOrException();
 		BlockPos pos = player.blockPosition();
 		BlockLocation corner = new BlockLocation(RunController.dimensionOf(player), pos.getX(), pos.getY(), pos.getZ());
-		setter.accept(dungeon, corner);
+		setter.set(dungeon, corner);
 		DungeonsServer.get().save(dungeon);
 		confirm(context, Chat.about(dungeon.name(), label + " set at " + DungeonInfo.describe(corner)));
 		return 1;
 	}
 
 	/** Places the lectern at the admin's position; a previous one is removed. */
-	private static int board(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
+	private static int board(CommandContext<CommandSourceStack> context) throws CommandSyntaxException, DungeonException {
 		Dungeon dungeon = dungeon(context);
 		ServerPlayer player = context.getSource().getPlayerOrException();
 		BlockLocation block = DifficultyBoards.location(player.level(), player.blockPosition());
@@ -832,7 +846,7 @@ public final class DungeonCommands {
 		return 1;
 	}
 
-	private static int setTime(CommandContext<CommandSourceStack> context) {
+	private static int setTime(CommandContext<CommandSourceStack> context) throws DungeonException {
 		Dungeon dungeon = dungeon(context);
 		dungeon.setBaseTimeMinutes(IntegerArgumentType.getInteger(context, "minutes"));
 		DungeonsServer.get().save(dungeon);
@@ -840,7 +854,7 @@ public final class DungeonCommands {
 		return 1;
 	}
 
-	private static int setScheme(CommandContext<CommandSourceStack> context) {
+	private static int setScheme(CommandContext<CommandSourceStack> context) throws DungeonException {
 		Dungeon dungeon = dungeon(context);
 		dungeon.setScheme(StringArgumentType.getString(context, SCHEME), DungeonsServer.get().config().schemes());
 		DungeonsServer.get().save(dungeon);
@@ -849,7 +863,7 @@ public final class DungeonCommands {
 		return 1;
 	}
 
-	private static int setDisplayName(CommandContext<CommandSourceStack> context) {
+	private static int setDisplayName(CommandContext<CommandSourceStack> context) throws DungeonException {
 		Dungeon dungeon = dungeon(context);
 		String text = StringArgumentType.getString(context, DISPLAY_NAME);
 		if (text.strip().equalsIgnoreCase(RESET)) {
@@ -864,7 +878,7 @@ public final class DungeonCommands {
 		return 1;
 	}
 
-	private static int setMaxPlayers(CommandContext<CommandSourceStack> context, OptionalInt max) {
+	private static int setMaxPlayers(CommandContext<CommandSourceStack> context, OptionalInt max) throws DungeonException {
 		Dungeon dungeon = dungeon(context);
 		dungeon.setMaxPlayers(max);
 		DungeonsServer.get().save(dungeon);
@@ -880,11 +894,11 @@ public final class DungeonCommands {
 
 	@FunctionalInterface
 	private interface TriggerCornerSetter {
-		Trigger set(Dungeon dungeon, String trigger, BlockLocation corner);
+		Trigger set(Dungeon dungeon, String trigger, BlockLocation corner) throws DungeonException;
 	}
 
 	private static int setTriggerCorner(CommandContext<CommandSourceStack> context, String corner,
-			TriggerCornerSetter setter) throws CommandSyntaxException {
+			TriggerCornerSetter setter) throws CommandSyntaxException, DungeonException {
 		Dungeon dungeon = dungeon(context);
 		ServerPlayer player = context.getSource().getPlayerOrException();
 		BlockPos pos = player.blockPosition();
@@ -896,7 +910,7 @@ public final class DungeonCommands {
 		return 1;
 	}
 
-	private static int removeTrigger(CommandContext<CommandSourceStack> context) {
+	private static int removeTrigger(CommandContext<CommandSourceStack> context) throws DungeonException {
 		Dungeon dungeon = dungeon(context);
 		Trigger removed = dungeon.removeTrigger(StringArgumentType.getString(context, TRIGGER));
 		DungeonsServer.get().save(dungeon);
@@ -905,7 +919,8 @@ public final class DungeonCommands {
 	}
 
 	/** Adds a spawn point at the admin's position. Any mob type; the Trigger may get its box later. */
-	private static int addSpawnPoint(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
+	private static int addSpawnPoint(CommandContext<CommandSourceStack> context)
+			throws CommandSyntaxException, DungeonException {
 		Dungeon dungeon = dungeon(context);
 		ServerPlayer player = context.getSource().getPlayerOrException();
 		MinecraftServer server = context.getSource().getServer();
@@ -920,7 +935,8 @@ public final class DungeonCommands {
 	}
 
 	/** Sets or replaces the Boss point at the admin's position. */
-	private static int setBossPoint(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
+	private static int setBossPoint(CommandContext<CommandSourceStack> context)
+			throws CommandSyntaxException, DungeonException {
 		Dungeon dungeon = dungeon(context);
 		ServerPlayer player = context.getSource().getPlayerOrException();
 		BossPoint boss = dungeon.setBossPoint(StringArgumentType.getString(context, TRIGGER), pointOf(player));
@@ -935,13 +951,14 @@ public final class DungeonCommands {
 		return dungeon.needsCorners(trigger) ? " - Trigger " + trigger + " still needs pos1 and pos2" : "";
 	}
 
-	private static int removeSpawnPoint(CommandContext<CommandSourceStack> context) {
+	private static int removeSpawnPoint(CommandContext<CommandSourceStack> context) throws DungeonException {
 		Dungeon dungeon = dungeon(context);
 		SpawnPoint removed = dungeon.removeSpawnPoint(IntegerArgumentType.getInteger(context, "number"));
 		return confirmRemoved(context, dungeon, removed);
 	}
 
-	private static int removeNearestSpawnPoint(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
+	private static int removeNearestSpawnPoint(CommandContext<CommandSourceStack> context)
+			throws CommandSyntaxException, DungeonException {
 		Dungeon dungeon = dungeon(context);
 		ServerPlayer player = context.getSource().getPlayerOrException();
 		SpawnPoint removed = dungeon.removeSpawnPoint(dungeon.nearestSpawnPoint(pointOf(player)).number());

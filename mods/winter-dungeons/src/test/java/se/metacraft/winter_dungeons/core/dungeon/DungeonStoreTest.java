@@ -20,7 +20,7 @@ class DungeonStoreTest {
 	Path worldDungeonsDir;
 
 	@Test
-	void savedDungeonIsLoadedBackWithEverySetting() {
+	void savedDungeonIsLoadedBackWithEverySetting() throws DungeonException {
 		Dungeon winter = new Dungeon("Winter");
 		winter.setBaseTimeMinutes(20);
 		winter.setMaxPlayers(OptionalInt.of(6));
@@ -111,7 +111,7 @@ class DungeonStoreTest {
 	}
 
 	@Test
-	void triggersAndSpawnPointsAreSavedWithTheirNumbers() {
+	void triggersAndSpawnPointsAreSavedWithTheirNumbers() throws DungeonException {
 		Dungeon winter = new Dungeon("Winter");
 		winter.setTriggerPos1("Hall", new BlockLocation(OVERWORLD, 0, 64, 0));
 		winter.setTriggerPos2("Hall", new BlockLocation(OVERWORLD, 4, 66, 4));
@@ -142,7 +142,7 @@ class DungeonStoreTest {
 	}
 
 	@Test
-	void bossPointIsSaved() {
+	void bossPointIsSaved() throws DungeonException {
 		Dungeon winter = new Dungeon("Winter");
 		winter.setBossPoint("throne", new Point(OVERWORLD, 5.5, 70, -3.5, 180f, 10f));
 

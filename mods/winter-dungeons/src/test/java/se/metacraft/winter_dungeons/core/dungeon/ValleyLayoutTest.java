@@ -54,7 +54,7 @@ class ValleyLayoutTest {
 	}
 
 	@Test
-	void itSetsUpEveryRoomAndTheBoss() {
+	void itSetsUpEveryRoomAndTheBoss() throws DungeonException {
 		Dungeon winter = withOwnParts();
 		Dungeons dungeons = new Dungeons();
 		dungeons.add(winter);
@@ -77,7 +77,7 @@ class ValleyLayoutTest {
 	}
 
 	@Test
-	void theBridgeHasNoPlaceInTheValley() {
+	void theBridgeHasNoPlaceInTheValley() throws DungeonException {
 		Dungeon winter = withOwnParts();
 		winter.setRoomGatePos1(Room.BRIDGE, new BlockLocation("minecraft:overworld", 1, 64, 1));
 
@@ -88,7 +88,7 @@ class ValleyLayoutTest {
 	}
 
 	@Test
-	void itCanBeAppliedAgain() {
+	void itCanBeAppliedAgain() throws DungeonException {
 		Dungeon winter = withOwnParts();
 		Dungeons dungeons = new Dungeons();
 		dungeons.add(winter);
@@ -102,7 +102,7 @@ class ValleyLayoutTest {
 	}
 
 	@Test
-	void anotherDungeonCantHaveItToo() {
+	void anotherDungeonCantHaveItToo() throws DungeonException {
 		Dungeons dungeons = new Dungeons();
 		Dungeon winter = withOwnParts();
 		dungeons.add(winter);

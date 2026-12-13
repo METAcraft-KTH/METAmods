@@ -2,6 +2,7 @@ package se.metacraft.winter_dungeons.core.presents;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.api.function.Executable;
 import se.metacraft.winter_dungeons.core.bridge.BridgeConfig;
 import se.metacraft.winter_dungeons.core.bridge.BridgeSetupTest;
 import se.metacraft.winter_dungeons.core.dungeon.Dungeon;
@@ -44,8 +45,8 @@ class PresentSpotsSetupTest {
 		return new Point(OVERWORLD, x, y, z, 0f, 0f);
 	}
 
-	private static String refusal(Runnable action) {
-		return assertThrows(DungeonException.class, action::run).getMessage();
+	private static String refusal(Executable action) {
+		return assertThrows(DungeonException.class, action).getMessage();
 	}
 
 	private List<Point> bridgeSpots() {
@@ -53,7 +54,7 @@ class PresentSpotsSetupTest {
 	}
 
 	@Test
-	void theBridgesSpotsAreNumberedInOrder() {
+	void theBridgesSpotsAreNumberedInOrder() throws DungeonException {
 		assertEquals(1, winter.addBridgePresent(at(1.5, 64, 0.5)));
 		assertEquals(2, winter.addBridgePresent(at(2.5, 64, 0.5)));
 		assertEquals(3, winter.addBridgePresent(at(3.5, 64, 0.5)));
@@ -67,7 +68,7 @@ class PresentSpotsSetupTest {
 	}
 
 	@Test
-	void twoSpotsCantBeTheSame() {
+	void twoSpotsCantBeTheSame() throws DungeonException {
 		winter.addBridgePresent(at(1.5, 64, 0.5));
 		winter.addBridgePresent(at(2.5, 64, 0.5));
 		assertEquals("Present spot 2 is there already", refusal(() -> winter.addBridgePresent(at(2.9, 64, 0.7))));
@@ -76,7 +77,7 @@ class PresentSpotsSetupTest {
 	}
 
 	@Test
-	void aSpotIsNotInAJigsaw() {
+	void aSpotIsNotInAJigsaw() throws DungeonException {
 		winter.addJigsaw(at(0, 64, 0)); // blocks -2 to 1
 		winter.setFinalJigsaw(at(10.5, 64, 0)); // blocks 8 to 12
 		assertEquals("That is in jigsaw 1", refusal(() -> winter.addBridgePresent(at(1.5, 65, 0.5))));
@@ -89,7 +90,7 @@ class PresentSpotsSetupTest {
 	}
 
 	@Test
-	void theyAreSavedAndLoaded() {
+	void theyAreSavedAndLoaded() throws DungeonException {
 		BridgeSetupTest.setParts(winter);
 		winter.addBridgePresent(at(1.5, 64, 0.5));
 		winter.addBridgePresent(at(2.5, 64, 0.5));
@@ -115,7 +116,7 @@ class PresentSpotsSetupTest {
 	}
 
 	@Test
-	void withATreeTheBridgeNeedsAsManyAsThereArePresents() {
+	void withATreeTheBridgeNeedsAsManyAsThereArePresents() throws DungeonException {
 		BridgeSetupTest.setParts(winter);
 		winter.addBridgePresent(at(1.5, 64, 0.5));
 		MazeSetupTest.setParts(winter);
@@ -133,7 +134,7 @@ class PresentSpotsSetupTest {
 	}
 
 	@Test
-	void withoutAMazeThereIsNoTreeSoNoneAreNeeded() {
+	void withoutAMazeThereIsNoTreeSoNoneAreNeeded() throws DungeonException {
 		BridgeSetupTest.setParts(winter);
 
 		assertEquals(List.of(), winter.missingPresentSpots(4));
@@ -149,7 +150,7 @@ class PresentSpotsSetupTest {
 	}
 
 	@Test
-	void infoListsThem() {
+	void infoListsThem() throws DungeonException {
 		winter.addBridgePresent(at(1.5, 64, 0.5));
 		winter.setMazeCorner(block(5000, 66, 5000));
 
@@ -161,7 +162,7 @@ class PresentSpotsSetupTest {
 	}
 
 	@Test
-	void showDrawsTheBridges() {
+	void showDrawsTheBridges() throws DungeonException {
 		winter.addBridgePresent(at(1.5, 64, 0.5));
 
 		assertTrue(SetupOutline.of(winter).dotsNear(OVERWORLD, 0, 64, 0)

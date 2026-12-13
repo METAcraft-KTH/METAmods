@@ -106,7 +106,7 @@ public final class Runs {
 	}
 
 	/** Admin {@code stop}: ends the Dungeon's active Run as Cancelled. Refused if it has none. */
-	public RunEnd stop(String dungeonName, long nowTick) {
+	public RunEnd stop(String dungeonName, long nowTick) throws DungeonException {
 		Run run = active(dungeonName)
 				.orElseThrow(() -> new DungeonException(dungeonName + " has no active Run"));
 		return end(run.id(), EndCause.CANCELLED, nowTick).orElseThrow();

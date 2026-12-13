@@ -170,7 +170,7 @@ public final class ValleyLayout {
 	}
 
 	/** Sets everything; what it changed beyond that is in the returned notes (e.g. a Room it took away). */
-	List<String> applyTo(Dungeon dungeon) {
+	List<String> applyTo(Dungeon dungeon) throws DungeonException {
 		List<String> notes = new ArrayList<>();
 		dungeon.setStart(START);
 		if (dungeon.rooms().contains(Room.BRIDGE)) {

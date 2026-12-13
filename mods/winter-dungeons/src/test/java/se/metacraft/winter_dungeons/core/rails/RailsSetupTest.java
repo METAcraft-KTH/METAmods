@@ -3,7 +3,9 @@ package se.metacraft.winter_dungeons.core.rails;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.api.function.Executable;
 import se.metacraft.winter_dungeons.core.dungeon.Dungeon;
+import se.metacraft.winter_dungeons.core.dungeon.DungeonEdit;
 import se.metacraft.winter_dungeons.core.dungeon.DungeonException;
 import se.metacraft.winter_dungeons.core.dungeon.DungeonStore;
 import se.metacraft.winter_dungeons.core.dungeon.Dungeons;
@@ -20,7 +22,6 @@ import se.metacraft.winter_dungeons.core.setup.InfoLine;
 
 import java.nio.file.Path;
 import java.util.List;
-import java.util.function.UnaryOperator;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -41,17 +42,17 @@ public class RailsSetupTest {
 		return new Point(OVERWORLD, x, y, z, 90f, 10f);
 	}
 
-	private static String refusal(Runnable action) {
-		return assertThrows(DungeonException.class, action::run).getMessage();
+	private static String refusal(Executable action) {
+		return assertThrows(DungeonException.class, action).getMessage();
 	}
 
 	/** What only Rails need: the area from (100, 64, 100) to (119, 73, 119) and every marker in it. */
-	public static void setParts(Dungeon dungeon) {
+	public static void setParts(Dungeon dungeon) throws DungeonException {
 		dungeon.setRailsArea(block(100, 64, 100), block(119, 73, 119));
 		dungeon.setRailsMarkers(RailsSetupTest::all);
 	}
 
-	private static VariantMarkers all(VariantMarkers markers) {
+	private static VariantMarkers all(VariantMarkers markers) throws DungeonException {
 		VariantMarkers m = RailsMarkers.cartStart(markers, block(101, 65, 101), Side.EAST);
 		m = RailsMarkers.station(m, 1, block(109, 65, 101));
 		m = RailsMarkers.station(m, 2, block(109, 65, 109));
@@ -60,13 +61,13 @@ public class RailsSetupTest {
 	}
 
 	@BeforeEach
-	void setUp() {
+	void setUp() throws DungeonException {
 		winter.setRoomGatePos1(Room.RAILS, block(0, 60, 0));
 		winter.setRoomGatePos2(Room.RAILS, block(0, 62, 0));
 		winter.setRoomCheckpoint(Room.RAILS, at(0, 64, 0));
 	}
 
-	private void mark(UnaryOperator<VariantMarkers> change) {
+	private void mark(DungeonEdit<VariantMarkers> change) throws DungeonException {
 		winter.setRailsMarkers(change);
 	}
 
@@ -79,7 +80,7 @@ public class RailsSetupTest {
 	}
 
 	@Test
-	void aRailsRoomNeedsItsAreaAndItsMarkers() {
+	void aRailsRoomNeedsItsAreaAndItsMarkers() throws DungeonException {
 		assertEquals(List.of("area", "cart start", "gate end", "entrance"), missing());
 
 		setParts(winter);
@@ -89,7 +90,7 @@ public class RailsSetupTest {
 	}
 
 	@Test
-	void theMarkersLieInTheArea() {
+	void theMarkersLieInTheArea() throws DungeonException {
 		setParts(winter);
 		winter.setRailsArea(block(100, 64, 100), block(110, 73, 119));
 
@@ -98,7 +99,7 @@ public class RailsSetupTest {
 	}
 
 	@Test
-	void stationsAreOptionalNumberedAndMoveUp() {
+	void stationsAreOptionalNumberedAndMoveUp() throws DungeonException {
 		setParts(winter);
 		assertEquals("The next new station is 3", refusal(() -> mark(m -> RailsMarkers.station(m, 4, block(101, 65, 109)))));
 
@@ -111,7 +112,7 @@ public class RailsSetupTest {
 	}
 
 	@Test
-	void twoStopsCantShareAPlace() {
+	void twoStopsCantShareAPlace() throws DungeonException {
 		setParts(winter);
 		mark(m -> RailsMarkers.station(m, 2, block(101, 65, 101)));
 
@@ -119,7 +120,7 @@ public class RailsSetupTest {
 	}
 
 	@Test
-	void settingAMarkerAgainMovesIt() {
+	void settingAMarkerAgainMovesIt() throws DungeonException {
 		setParts(winter);
 		mark(m -> RailsMarkers.cartStart(m, block(102, 65, 102), Side.NORTH));
 		mark(m -> RailsMarkers.station(m, 1, block(108, 65, 102)));
@@ -130,7 +131,7 @@ public class RailsSetupTest {
 	}
 
 	@Test
-	void theAreaAndMarkersAreSavedAndLoaded() {
+	void theAreaAndMarkersAreSavedAndLoaded() throws DungeonException {
 		setParts(winter);
 		new DungeonStore(dir).save(winter);
 
@@ -146,7 +147,7 @@ public class RailsSetupTest {
 	}
 
 	@Test
-	void infoListsTheAreaAndTheMarkers() {
+	void infoListsTheAreaAndTheMarkers() throws DungeonException {
 		setParts(winter);
 
 		List<InfoLine> lines = DungeonInfo.describe(winter);
@@ -159,7 +160,7 @@ public class RailsSetupTest {
 	}
 
 	@Test
-	void theAreaCantOverlapTheMaze() {
+	void theAreaCantOverlapTheMaze() throws DungeonException {
 		MazeSetupTest.setParts(winter);
 		BlockBox grid = winter.mazeBox().orElseThrow();
 
@@ -167,7 +168,7 @@ public class RailsSetupTest {
 	}
 
 	@Test
-	void theAreaCantOverlapAnotherDungeonsBuild() {
+	void theAreaCantOverlapAnotherDungeonsBuild() throws DungeonException {
 		Dungeons dungeons = new Dungeons();
 		Dungeon summer = dungeons.create("Summer");
 		Dungeon autumn = dungeons.create("Autumn");

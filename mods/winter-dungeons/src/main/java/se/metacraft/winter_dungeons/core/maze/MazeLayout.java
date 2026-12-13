@@ -96,14 +96,16 @@ public final class MazeLayout {
 	 * @param loops share of the walls between cells of a section that are opened besides those a maze needs
 	 * @throws DungeonException if starter and exit are the same cell
 	 */
-	public static MazeLayout generate(MazeGeometry geometry, MazeEdge starter, MazeEdge exit, double loops, long seed) {
+	public static MazeLayout generate(MazeGeometry geometry, MazeEdge starter, MazeEdge exit, double loops, long seed)
+			throws DungeonException {
 		MazeDesign design = geometry.design();
 		int n = design.gridCells();
 		At s = starter.cell(n);
 		At e = exit.cell(n);
-		problem(design, starter, exit).ifPresent(problem -> {
-			throw new DungeonException(problem);
-		});
+		Optional<String> problem = problem(design, starter, exit);
+		if (problem.isPresent()) {
+			throw new DungeonException(problem.get());
+		}
 		Random random = new Random(seed);
 		for (int attempt = 0; attempt < ATTEMPTS; attempt++) {
 			// Without rooms if they keep cutting cells off.

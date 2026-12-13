@@ -26,7 +26,7 @@ class DungeonTest {
 	}
 
 	@Test
-	void maxPlayersCanBeCleared() {
+	void maxPlayersCanBeCleared() throws DungeonException {
 		winter.setMaxPlayers(OptionalInt.of(4));
 
 		winter.setMaxPlayers(OptionalInt.empty());

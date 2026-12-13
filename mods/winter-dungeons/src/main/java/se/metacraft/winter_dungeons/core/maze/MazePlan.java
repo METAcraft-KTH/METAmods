@@ -1,5 +1,6 @@
 package se.metacraft.winter_dungeons.core.maze;
 
+import se.metacraft.winter_dungeons.core.dungeon.DungeonException;
 import se.metacraft.winter_dungeons.core.geometry.BlockBox;
 
 /**
@@ -9,7 +10,7 @@ import se.metacraft.winter_dungeons.core.geometry.BlockBox;
  * @param gate     the blocks that open in the exit's door
  */
 public record MazePlan(long seed, MazeSettings settings, BlockBox gate, double loops) {
-	public MazeLayout layout() {
+	public MazeLayout layout() throws DungeonException {
 		return MazeLayout.generate(settings.geometry().orElseThrow(), settings.starter(), settings.exit(), loops, seed);
 	}
 }

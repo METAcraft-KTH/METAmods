@@ -162,7 +162,7 @@ public record MazeSettings(BlockLocation corner, MazeEdge starter, MazeEdge exit
 	}
 
 	/** The edge nearest to where the admin stands. */
-	public MazeSettings withStarter(BlockLocation near) {
+	public MazeSettings withStarter(BlockLocation near) throws DungeonException {
 		MazeEdge edge = requireGeometry().nearestEdge(near);
 		if (edge.equals(exit)) {
 			throw new DungeonException("The exit is at " + edge.text() + " - stand nearer another edge cell");
@@ -170,7 +170,7 @@ public record MazeSettings(BlockLocation corner, MazeEdge starter, MazeEdge exit
 		return new MazeSettings(corner, edge, exit, mobs, mobCount, arena);
 	}
 
-	public MazeSettings withExit(BlockLocation near) {
+	public MazeSettings withExit(BlockLocation near) throws DungeonException {
 		MazeEdge edge = requireGeometry().nearestEdge(near);
 		if (edge.equals(starter)) {
 			throw new DungeonException("The globe is at " + edge.text() + " - stand nearer another edge cell");
@@ -178,7 +178,7 @@ public record MazeSettings(BlockLocation corner, MazeEdge starter, MazeEdge exit
 		return new MazeSettings(corner, starter, edge, mobs, mobCount, arena);
 	}
 
-	private MazeGeometry requireGeometry() {
+	private MazeGeometry requireGeometry() throws DungeonException {
 		return geometry().orElseThrow(() -> new DungeonException("Set the maze's corner first"));
 	}
 
@@ -186,7 +186,7 @@ public record MazeSettings(BlockLocation corner, MazeEdge starter, MazeEdge exit
 		return new MazeSettings(corner, starter, exit, mobs, mobCount, arena);
 	}
 
-	public MazeSettings withMob(String type, int weight, MazePlaces.MobSize size) {
+	public MazeSettings withMob(String type, int weight, MazePlaces.MobSize size) throws DungeonException {
 		if (weight < 1 || weight > MOST_MOB_WEIGHT) {
 			throw new DungeonException("The weight must be 1 to " + MOST_MOB_WEIGHT);
 		}
@@ -198,7 +198,7 @@ public record MazeSettings(BlockLocation corner, MazeEdge starter, MazeEdge exit
 		return withMobs(changed, mobCount);
 	}
 
-	public MazeSettings withoutMob(String type) {
+	public MazeSettings withoutMob(String type) throws DungeonException {
 		if (mobs.stream().noneMatch(mob -> mob.type().equals(type))) {
 			throw new DungeonException("The Maze has no " + DungeonInfo.mobName(type));
 		}
@@ -209,7 +209,7 @@ public record MazeSettings(BlockLocation corner, MazeEdge starter, MazeEdge exit
 		return mobs.stream().filter(mob -> !mob.type().equals(type)).toList();
 	}
 
-	public MazeSettings withMobCount(int count) {
+	public MazeSettings withMobCount(int count) throws DungeonException {
 		if (count < 0 || count > MOST_MOBS) {
 			throw new DungeonException("The number of mobs must be 0 to " + MOST_MOBS);
 		}

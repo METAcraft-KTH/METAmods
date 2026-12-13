@@ -2,6 +2,7 @@ package se.metacraft.winter_dungeons.core.board;
 
 import org.junit.jupiter.api.Test;
 import se.metacraft.winter_dungeons.core.dungeon.Dungeon;
+import se.metacraft.winter_dungeons.core.dungeon.DungeonException;
 import se.metacraft.winter_dungeons.core.dungeon.Dungeons;
 import se.metacraft.winter_dungeons.core.geometry.BlockLocation;
 
@@ -17,8 +18,12 @@ class BoardSignTest {
 	private final Dungeons dungeons = new Dungeons();
 	private final Dungeon winter = dungeons.create("Winter");
 
+	/** The fields above may throw. */
+	BoardSignTest() throws DungeonException {
+	}
+
 	@Test
-	void showsTheDungeonNameThenWhatToDo() {
+	void showsTheDungeonNameThenWhatToDo() throws DungeonException {
 		dungeons.placeBoard(winter, new BlockLocation(OVERWORLD, -41, 64, 14));
 
 		BoardSign sign = BoardSign.of(winter).orElseThrow();
@@ -31,7 +36,7 @@ class BoardSignTest {
 	}
 
 	@Test
-	void floatsCentredAboveTheLectern() {
+	void floatsCentredAboveTheLectern() throws DungeonException {
 		dungeons.placeBoard(winter, new BlockLocation(OVERWORLD, -41, 64, 14));
 
 		BoardSign sign = BoardSign.of(winter).orElseThrow();
@@ -57,7 +62,7 @@ class BoardSignTest {
 	}
 
 	@Test
-	void aSignIsInPlaceOnlyAtItsBoardsCurrentPosition() {
+	void aSignIsInPlaceOnlyAtItsBoardsCurrentPosition() throws DungeonException {
 		dungeons.placeBoard(winter, new BlockLocation(OVERWORLD, -41, 64, 14));
 		BoardSign sign = BoardSign.of(winter).orElseThrow();
 

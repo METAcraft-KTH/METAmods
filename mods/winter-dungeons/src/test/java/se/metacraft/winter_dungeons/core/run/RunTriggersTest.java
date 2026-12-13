@@ -2,6 +2,7 @@ package se.metacraft.winter_dungeons.core.run;
 
 import org.junit.jupiter.api.Test;
 import se.metacraft.winter_dungeons.core.dungeon.Dungeon;
+import se.metacraft.winter_dungeons.core.dungeon.DungeonException;
 import se.metacraft.winter_dungeons.core.dungeon.SpawnPoint;
 import se.metacraft.winter_dungeons.core.geometry.BlockLocation;
 import se.metacraft.winter_dungeons.core.geometry.Point;
@@ -18,7 +19,7 @@ class RunTriggersTest {
 		return new Point(OVERWORLD, x, y, z, 0f, 0f);
 	}
 
-	private static Dungeon winter() {
+	private static Dungeon winter() throws DungeonException {
 		Dungeon winter = new Dungeon("Winter");
 		winter.setTriggerPos1("hall", new BlockLocation(OVERWORLD, 0, 64, 0));
 		winter.setTriggerPos2("hall", new BlockLocation(OVERWORLD, 4, 66, 4));
@@ -32,7 +33,7 @@ class RunTriggersTest {
 	}
 
 	@Test
-	void startFiresOnceWithItsSpawnPoints() {
+	void startFiresOnceWithItsSpawnPoints() throws DungeonException {
 		RunTriggers triggers = RunTriggers.of(winter());
 
 		List<FiredTrigger> fired = triggers.start();
@@ -49,7 +50,7 @@ class RunTriggersTest {
 	}
 
 	@Test
-	void boxTriggerFiresWhenSomeoneIsInside() {
+	void boxTriggerFiresWhenSomeoneIsInside() throws DungeonException {
 		RunTriggers triggers = RunTriggers.of(winter());
 
 		assertEquals(List.of(), triggers.enter(List.of(at(10, 64, 10))));
@@ -61,7 +62,7 @@ class RunTriggersTest {
 	}
 
 	@Test
-	void aFiredBoxTriggerIsHeardWithin32BlocksOfItsBox() {
+	void aFiredBoxTriggerIsHeardWithin32BlocksOfItsBox() throws DungeonException {
 		FiredTrigger hall = RunTriggers.of(winter()).enter(List.of(at(4.9, 66.5, 0.1))).getFirst();
 
 		assertTrue(hall.heardAt(at(2, 65, 0)));
@@ -71,14 +72,14 @@ class RunTriggersTest {
 	}
 
 	@Test
-	void theStartTriggerHasNoBoxSoItIsNotHeard() {
+	void theStartTriggerHasNoBoxSoItIsNotHeard() throws DungeonException {
 		FiredTrigger start = RunTriggers.of(winter()).start().getFirst();
 
 		assertFalse(start.heardAt(at(0, 64, 0)));
 	}
 
 	@Test
-	void boxTriggerFiresOnlyOncePerRun() {
+	void boxTriggerFiresOnlyOncePerRun() throws DungeonException {
 		RunTriggers triggers = RunTriggers.of(winter());
 		triggers.enter(List.of(at(1, 64, 1)));
 
@@ -87,7 +88,7 @@ class RunTriggersTest {
 	}
 
 	@Test
-	void eachRunHasItsOwnFiredTriggers() {
+	void eachRunHasItsOwnFiredTriggers() throws DungeonException {
 		Dungeon winter = winter();
 		RunTriggers first = RunTriggers.of(winter);
 		first.enter(List.of(at(1, 64, 1)));
@@ -96,7 +97,7 @@ class RunTriggersTest {
 	}
 
 	@Test
-	void severalTriggersCanFireInOneTick() {
+	void severalTriggersCanFireInOneTick() throws DungeonException {
 		RunTriggers triggers = RunTriggers.of(winter());
 
 		List<FiredTrigger> fired = triggers.enter(List.of(at(22, 64, 22), at(1, 64, 1)));
@@ -105,14 +106,14 @@ class RunTriggersTest {
 	}
 
 	@Test
-	void otherDimensionDoesNotCount() {
+	void otherDimensionDoesNotCount() throws DungeonException {
 		RunTriggers triggers = RunTriggers.of(winter());
 
 		assertEquals(List.of(), triggers.enter(List.of(new Point("minecraft:the_nether", 1, 64, 1, 0f, 0f))));
 	}
 
 	@Test
-	void halfSetTriggerNeverFires() {
+	void halfSetTriggerNeverFires() throws DungeonException {
 		Dungeon winter = new Dungeon("Winter");
 		winter.setTriggerPos1("hall", new BlockLocation(OVERWORLD, 1, 64, 1));
 
@@ -120,7 +121,7 @@ class RunTriggersTest {
 	}
 
 	@Test
-	void setupChangesDuringARunDontAffectIt() {
+	void setupChangesDuringARunDontAffectIt() throws DungeonException {
 		Dungeon winter = winter();
 		RunTriggers triggers = RunTriggers.of(winter);
 		winter.removeSpawnPoint(2);
@@ -132,7 +133,7 @@ class RunTriggersTest {
 	}
 
 	@Test
-	void bossSpawnsWithItsBoxTriggerOnly() {
+	void bossSpawnsWithItsBoxTriggerOnly() throws DungeonException {
 		Dungeon winter = winter();
 		winter.setBossPoint("Crypt", at(23, 64, 23));
 		RunTriggers triggers = RunTriggers.of(winter);
@@ -145,7 +146,7 @@ class RunTriggersTest {
 	}
 
 	@Test
-	void bossOnTheStartTriggerSpawnsAtRunStart() {
+	void bossOnTheStartTriggerSpawnsAtRunStart() throws DungeonException {
 		Dungeon winter = winter();
 		winter.setBossPoint("start", at(5, 64, 5));
 
@@ -153,7 +154,7 @@ class RunTriggersTest {
 	}
 
 	@Test
-	void bossTriggerWithoutSpawnPointsStillFires() {
+	void bossTriggerWithoutSpawnPointsStillFires() throws DungeonException {
 		Dungeon winter = winter();
 		winter.setTriggerPos1("throne", new BlockLocation(OVERWORLD, 40, 64, 40));
 		winter.setTriggerPos2("throne", new BlockLocation(OVERWORLD, 44, 66, 44));
@@ -167,7 +168,7 @@ class RunTriggersTest {
 	}
 
 	@Test
-	void movingTheBossDuringARunDoesntAffectIt() {
+	void movingTheBossDuringARunDoesntAffectIt() throws DungeonException {
 		Dungeon winter = winter();
 		winter.setBossPoint("hall", at(1, 64, 1));
 		RunTriggers triggers = RunTriggers.of(winter);

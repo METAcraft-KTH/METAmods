@@ -243,7 +243,7 @@ public final class DungeonsServer {
 		store.save(dungeon);
 	}
 
-	public Dungeon delete(String name) {
+	public Dungeon delete(String name) throws DungeonException {
 		Dungeon removed = dungeons.delete(name, runs);
 		countdowns.remove(key(removed.name()));
 		boards.remove(key(removed.name()));
@@ -254,11 +254,11 @@ public final class DungeonsServer {
 	}
 
 	/** Re-reads {@code config/dungeons.json}; on error (also an unknown sound id) keeps the old config and throws. */
-	public void reloadConfig() {
+	public void reloadConfig() throws DungeonException {
 		config = loadAndCheck();
 	}
 
-	private DungeonsConfig loadAndCheck() {
+	private DungeonsConfig loadAndCheck() throws DungeonException {
 		DungeonsConfig loaded = configFile.load();
 		try {
 			loaded.sounds().checkKnown(Sounds::exists);

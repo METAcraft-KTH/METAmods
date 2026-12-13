@@ -13,7 +13,7 @@ import static org.junit.jupiter.api.Assertions.*;
 class CompletenessTest {
 	private static final String OVERWORLD = "minecraft:overworld";
 
-	private static Dungeon complete() {
+	private static Dungeon complete() throws DungeonException {
 		Dungeon winter = new Dungeon("Winter");
 		winter.setQueuePos1(new BlockLocation(OVERWORLD, 0, 64, 0));
 		winter.setQueuePos2(new BlockLocation(OVERWORLD, 4, 66, 4));
@@ -30,7 +30,7 @@ class CompletenessTest {
 	}
 
 	@Test
-	void openIsRefusedWithTheMissingList() {
+	void openIsRefusedWithTheMissingList() throws DungeonException {
 		Dungeon winter = complete();
 		winter.setExit(null);
 		winter.setQueuePos2(null);
@@ -42,7 +42,7 @@ class CompletenessTest {
 	}
 
 	@Test
-	void openRequiresTheDifficultyBoard() {
+	void openRequiresTheDifficultyBoard() throws DungeonException {
 		Dungeon winter = complete();
 		winter.setBoard(null);
 
@@ -52,7 +52,7 @@ class CompletenessTest {
 	}
 
 	@Test
-	void queueZoneWithCornersInDifferentDimensionsIsMissing() {
+	void queueZoneWithCornersInDifferentDimensionsIsMissing() throws DungeonException {
 		Dungeon winter = complete();
 		winter.setQueuePos2(new BlockLocation("minecraft:the_nether", 4, 66, 4));
 
@@ -60,7 +60,7 @@ class CompletenessTest {
 	}
 
 	@Test
-	void completeDungeonOpensAndCloses() {
+	void completeDungeonOpensAndCloses() throws DungeonException {
 		Dungeon winter = complete();
 
 		winter.open();
@@ -71,7 +71,7 @@ class CompletenessTest {
 	}
 
 	@Test
-	void triggerUsedByASpawnPointNeedsBothCorners() {
+	void triggerUsedByASpawnPointNeedsBothCorners() throws DungeonException {
 		Dungeon winter = complete();
 		winter.addSpawnPoint("hall", "minecraft:zombie", 2, new Point(OVERWORLD, 0, 64, 0, 0f, 0f));
 		winter.addSpawnPoint("crypt", "minecraft:zombie", 2, new Point(OVERWORLD, 0, 64, 0, 0f, 0f));
@@ -83,7 +83,7 @@ class CompletenessTest {
 	}
 
 	@Test
-	void triggerWithBothCornersIsComplete() {
+	void triggerWithBothCornersIsComplete() throws DungeonException {
 		Dungeon winter = complete();
 		winter.addSpawnPoint("hall", "minecraft:zombie", 2, new Point(OVERWORLD, 0, 64, 0, 0f, 0f));
 		winter.addSpawnPoint("hall", "minecraft:husk", 1, new Point(OVERWORLD, 0, 64, 0, 0f, 0f));
@@ -94,7 +94,7 @@ class CompletenessTest {
 	}
 
 	@Test
-	void startTriggerAndUnusedHalfSetTriggersDontBlockOpening() {
+	void startTriggerAndUnusedHalfSetTriggersDontBlockOpening() throws DungeonException {
 		Dungeon winter = complete();
 		winter.addSpawnPoint("start", "minecraft:zombie", 2, new Point(OVERWORLD, 0, 64, 0, 0f, 0f));
 		winter.setTriggerPos1("unused", new BlockLocation(OVERWORLD, 0, 64, 0));
@@ -103,7 +103,7 @@ class CompletenessTest {
 	}
 
 	@Test
-	void openRequiresTheBossPoint() {
+	void openRequiresTheBossPoint() throws DungeonException {
 		Dungeon winter = complete();
 		winter.setExit(null);
 		winter.clearBossPoint();
@@ -114,7 +114,7 @@ class CompletenessTest {
 	}
 
 	@Test
-	void bossTriggerThatDoesntExistIsMissing() {
+	void bossTriggerThatDoesntExistIsMissing() throws DungeonException {
 		Dungeon winter = complete();
 		winter.setBossPoint("throne", new Point(OVERWORLD, 0, 64, 0, 0f, 0f));
 
@@ -122,7 +122,7 @@ class CompletenessTest {
 	}
 
 	@Test
-	void bossTriggerWithOneCornerIsMissing() {
+	void bossTriggerWithOneCornerIsMissing() throws DungeonException {
 		Dungeon winter = complete();
 		winter.setTriggerPos2("throne", new BlockLocation(OVERWORLD, 0, 64, 0));
 		winter.setBossPoint("throne", new Point(OVERWORLD, 0, 64, 0, 0f, 0f));
@@ -131,7 +131,7 @@ class CompletenessTest {
 	}
 
 	@Test
-	void bossTriggerWithCornersInDifferentDimensionsIsMissing() {
+	void bossTriggerWithCornersInDifferentDimensionsIsMissing() throws DungeonException {
 		Dungeon winter = complete();
 		winter.setTriggerPos1("throne", new BlockLocation(OVERWORLD, 0, 64, 0));
 		winter.setTriggerPos2("throne", new BlockLocation("minecraft:the_nether", 3, 66, 3));
@@ -141,7 +141,7 @@ class CompletenessTest {
 	}
 
 	@Test
-	void bossTriggerWithBothCornersIsComplete() {
+	void bossTriggerWithBothCornersIsComplete() throws DungeonException {
 		Dungeon winter = complete();
 		winter.setTriggerPos1("throne", new BlockLocation(OVERWORLD, 0, 64, 0));
 		winter.setTriggerPos2("throne", new BlockLocation(OVERWORLD, 3, 66, 3));
@@ -151,7 +151,7 @@ class CompletenessTest {
 	}
 
 	@Test
-	void triggerSharedByBossAndSpawnPointIsListedOnce() {
+	void triggerSharedByBossAndSpawnPointIsListedOnce() throws DungeonException {
 		Dungeon winter = complete();
 		winter.addSpawnPoint("hall", "minecraft:zombie", 2, new Point(OVERWORLD, 0, 64, 0, 0f, 0f));
 		winter.setBossPoint("HALL", new Point(OVERWORLD, 0, 64, 0, 0f, 0f));
@@ -160,7 +160,7 @@ class CompletenessTest {
 	}
 
 	@Test
-	void everyMissingPartAtOnce() {
+	void everyMissingPartAtOnce() throws DungeonException {
 		Dungeon winter = new Dungeon("Winter");
 		winter.addSpawnPoint("hall", "minecraft:zombie", 2, new Point(OVERWORLD, 0, 64, 0, 0f, 0f));
 

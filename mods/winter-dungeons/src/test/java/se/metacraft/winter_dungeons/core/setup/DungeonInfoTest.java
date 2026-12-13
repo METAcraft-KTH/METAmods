@@ -2,6 +2,7 @@ package se.metacraft.winter_dungeons.core.setup;
 
 import org.junit.jupiter.api.Test;
 import se.metacraft.winter_dungeons.core.dungeon.Dungeon;
+import se.metacraft.winter_dungeons.core.dungeon.DungeonException;
 import se.metacraft.winter_dungeons.core.geometry.BlockLocation;
 import se.metacraft.winter_dungeons.core.geometry.Point;
 
@@ -35,7 +36,7 @@ class DungeonInfoTest {
 	}
 
 	@Test
-	void setUpDungeonShowsAllPointsWithBlockCoordinates() {
+	void setUpDungeonShowsAllPointsWithBlockCoordinates() throws DungeonException {
 		Dungeon winter = new Dungeon("Winter");
 		winter.setBaseTimeMinutes(20);
 		winter.setMaxPlayers(OptionalInt.of(6));
@@ -80,7 +81,7 @@ class DungeonInfoTest {
 	}
 
 	@Test
-	void triggersAreListedWithTheirNumberedSpawnPoints() {
+	void triggersAreListedWithTheirNumberedSpawnPoints() throws DungeonException {
 		Dungeon winter = new Dungeon("Winter");
 		winter.setTriggerPos1("hall", new BlockLocation(OVERWORLD, 0, 64, 0));
 		winter.setTriggerPos2("hall", new BlockLocation(OVERWORLD, 4, 66, 4));
@@ -105,7 +106,7 @@ class DungeonInfoTest {
 	}
 
 	@Test
-	void bossTriggerThatDoesntExistYetIsListed() {
+	void bossTriggerThatDoesntExistYetIsListed() throws DungeonException {
 		Dungeon winter = new Dungeon("Winter");
 		winter.setBossPoint("throne", new Point(OVERWORLD, 5, 70, 5, 0f, 0f));
 

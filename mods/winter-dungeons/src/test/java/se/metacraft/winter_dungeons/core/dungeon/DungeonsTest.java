@@ -15,7 +15,7 @@ class DungeonsTest {
 	private final Runs noRuns = new Runs(java.util.UUID::randomUUID);
 
 	@Test
-	void newDungeonStartsClosed() {
+	void newDungeonStartsClosed() throws DungeonException {
 		Dungeon winter = dungeons.create("Winter");
 
 		assertEquals("Winter", winter.name());
@@ -33,7 +33,7 @@ class DungeonsTest {
 	}
 
 	@Test
-	void namesAreUniqueIgnoringCase() {
+	void namesAreUniqueIgnoringCase() throws DungeonException {
 		dungeons.create("Winter");
 
 		DungeonException e = assertThrows(DungeonException.class, () -> dungeons.create("winter"));
@@ -50,14 +50,14 @@ class DungeonsTest {
 	}
 
 	@Test
-	void lookupIgnoresCase() {
+	void lookupIgnoresCase() throws DungeonException {
 		Dungeon winter = dungeons.create("Winter");
 
 		assertSame(winter, dungeons.get("WINTER").orElseThrow());
 	}
 
 	@Test
-	void deleteRemovesTheDungeon() {
+	void deleteRemovesTheDungeon() throws DungeonException {
 		dungeons.create("Winter");
 
 		Dungeon removed = dungeons.delete("winter", noRuns);
@@ -67,7 +67,7 @@ class DungeonsTest {
 	}
 
 	@Test
-	void deleteIsRefusedWhileARunIsActive() {
+	void deleteIsRefusedWhileARunIsActive() throws DungeonException {
 		Dungeon winter = dungeons.create("Winter");
 		winter.setQueuePos1(new BlockLocation("minecraft:overworld", 0, 64, 0));
 		winter.setQueuePos2(new BlockLocation("minecraft:overworld", 4, 66, 4));
@@ -90,7 +90,7 @@ class DungeonsTest {
 	}
 
 	@Test
-	void listIsSortedByName() {
+	void listIsSortedByName() throws DungeonException {
 		dungeons.create("Winter");
 		dungeons.create("autumn");
 		dungeons.create("Spring");
@@ -100,7 +100,7 @@ class DungeonsTest {
 	}
 
 	@Test
-	void loadedDungeonsAreAddedWithTheSameNameRules() {
+	void loadedDungeonsAreAddedWithTheSameNameRules() throws DungeonException {
 		Dungeon loaded = new Dungeon("Winter");
 		dungeons.add(loaded);
 

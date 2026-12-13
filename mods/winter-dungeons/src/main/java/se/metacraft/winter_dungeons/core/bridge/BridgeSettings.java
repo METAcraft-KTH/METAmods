@@ -107,7 +107,7 @@ public record BridgeSettings(Map<Integer, Point> snowmen, BlockLocation farPos1,
 				new BlockLocation(box.dimension(), box.maxX(), box.maxY(), box.maxZ())) + ", facing " + place.facing().key();
 	}
 
-	public BridgeSettings withSnowman(int number, Point point) {
+	public BridgeSettings withSnowman(int number, Point point) throws DungeonException {
 		if (number < 1 || number > SNOWMEN) {
 			throw new DungeonException("The Bridge has snowmen 1 to " + SNOWMEN);
 		}
@@ -133,7 +133,7 @@ public record BridgeSettings(Map<Integer, Point> snowmen, BlockLocation farPos1,
 	}
 
 	/** Adds a place for a small jigsaw. */
-	public BridgeSettings withJigsaw(JigsawPlace place) {
+	public BridgeSettings withJigsaw(JigsawPlace place) throws DungeonException {
 		BlockBox box = place.box(JigsawRun.SMALL_SIZE);
 		checkFree(box);
 		if (finalJigsaw != null && finalJigsaw.box(JigsawRun.FINAL_SIZE).intersects(box)) {
@@ -145,7 +145,7 @@ public record BridgeSettings(Map<Integer, Point> snowmen, BlockLocation farPos1,
 	}
 
 	/** @param number from 1; those after it move up */
-	public BridgeSettings withoutJigsaw(int number) {
+	public BridgeSettings withoutJigsaw(int number) throws DungeonException {
 		if (number < 1 || number > jigsaws.size()) {
 			throw new DungeonException("There is no jigsaw " + number);
 		}
@@ -154,12 +154,12 @@ public record BridgeSettings(Map<Integer, Point> snowmen, BlockLocation farPos1,
 		return new BridgeSettings(snowmen, farPos1, farPos2, boundsPos1, boundsPos2, changed, finalJigsaw, presents);
 	}
 
-	public BridgeSettings withFinalJigsaw(JigsawPlace place) {
+	public BridgeSettings withFinalJigsaw(JigsawPlace place) throws DungeonException {
 		checkFree(place.box(JigsawRun.FINAL_SIZE));
 		return new BridgeSettings(snowmen, farPos1, farPos2, boundsPos1, boundsPos2, jigsaws, place, presents);
 	}
 
-	public BridgeSettings withPresent(Point spot) {
+	public BridgeSettings withPresent(Point spot) throws DungeonException {
 		for (int i = 0; i < jigsaws.size(); i++) {
 			if (isIn(jigsaws.get(i).box(JigsawRun.SMALL_SIZE), spot)) {
 				throw new DungeonException("That is in jigsaw " + (i + 1));
@@ -173,7 +173,7 @@ public record BridgeSettings(Map<Integer, Point> snowmen, BlockLocation farPos1,
 	}
 
 	/** @param number from 1; those after it move up */
-	public BridgeSettings withoutPresent(int number) {
+	public BridgeSettings withoutPresent(int number) throws DungeonException {
 		return new BridgeSettings(snowmen, farPos1, farPos2, boundsPos1, boundsPos2, jigsaws, finalJigsaw,
 				PresentSpots.without(presents, number));
 	}
@@ -182,7 +182,7 @@ public record BridgeSettings(Map<Integer, Point> snowmen, BlockLocation farPos1,
 		return box.contains(point);
 	}
 
-	private void checkFree(BlockBox box) {
+	private void checkFree(BlockBox box) throws DungeonException {
 		for (int i = 0; i < jigsaws.size(); i++) {
 			if (jigsaws.get(i).box(JigsawRun.SMALL_SIZE).intersects(box)) {
 				throw new DungeonException("That overlaps jigsaw " + (i + 1));

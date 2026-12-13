@@ -4,6 +4,7 @@ import org.junit.jupiter.api.Test;
 import se.metacraft.winter_dungeons.core.config.DungeonsConfig;
 import se.metacraft.winter_dungeons.core.dungeon.Difficulty;
 import se.metacraft.winter_dungeons.core.dungeon.Dungeon;
+import se.metacraft.winter_dungeons.core.dungeon.DungeonException;
 
 import java.util.List;
 import java.util.Optional;
@@ -47,7 +48,7 @@ class BoardMenuTest {
 	}
 
 	@Test
-	void timeLimitFollowsTheDungeonsBaseTime() {
+	void timeLimitFollowsTheDungeonsBaseTime() throws DungeonException {
 		winter.setBaseTimeMinutes(20);
 
 		BoardMenu menu = BoardMenu.of(winter, Difficulty.HARD, config, List.of());
@@ -58,7 +59,7 @@ class BoardMenuTest {
 	}
 
 	@Test
-	void infoShowsTheDifficultyAndWhoIsInTheZone() {
+	void infoShowsTheDifficultyAndWhoIsInTheZone() throws DungeonException {
 		winter.setMaxPlayers(OptionalInt.of(6));
 
 		BoardMenu.Info info = BoardMenu.of(winter, Difficulty.NORMAL, config, List.of("Alex", "Sam")).info();

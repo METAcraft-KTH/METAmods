@@ -110,7 +110,7 @@ public final class DungeonJson {
 		return json;
 	}
 
-	public static Dungeon fromJson(JsonObject json) {
+	public static Dungeon fromJson(JsonObject json) throws DungeonException {
 		Dungeon dungeon = new Dungeon(json.get("name").getAsString());
 		dungeon.restoreOpen(json.has("open") && json.get("open").getAsBoolean());
 		if (json.has("baseTimeMinutes")) {
@@ -180,7 +180,7 @@ public final class DungeonJson {
 		return json;
 	}
 
-	private static BridgeSettings bridge(JsonObject room) {
+	private static BridgeSettings bridge(JsonObject room) throws DungeonException {
 		if (!isSet(room, "bridge")) {
 			return BridgeSettings.NONE;
 		}

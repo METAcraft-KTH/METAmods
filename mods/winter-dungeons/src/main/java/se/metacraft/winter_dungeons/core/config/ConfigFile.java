@@ -53,7 +53,7 @@ public final class ConfigFile {
 	}
 
 	/** @throws DungeonException if the file exists but is invalid (the message says why) */
-	public DungeonsConfig load() {
+	public DungeonsConfig load() throws DungeonException {
 		try {
 			if (!Files.exists(path)) {
 				Files.createDirectories(path.toAbsolutePath().getParent());
@@ -237,7 +237,7 @@ public final class ConfigFile {
 		object.entrySet().forEach(entry -> renameOldDifficulties(entry.getValue()));
 	}
 
-	private DungeonsConfig fromJson(JsonObject json) {
+	private DungeonsConfig fromJson(JsonObject json) throws DungeonException {
 		if (json == null) {
 			throw invalid("file is empty");
 		}
@@ -282,7 +282,7 @@ public final class ConfigFile {
 	}
 
 	/** {@code rooms}; its {@code players}: one row for 1 player, one for 2, ... */
-	private RoomsConfig rooms(JsonObject json) {
+	private RoomsConfig rooms(JsonObject json) throws DungeonException {
 		RoomsConfig defaults = RoomsConfig.defaults();
 		double checkpointDamage = number(json, "checkpointDamage", defaults.checkpointDamage());
 		if (!(checkpointDamage >= 0)) {
@@ -332,7 +332,7 @@ public final class ConfigFile {
 	}
 
 	/** {@code rooms.bridge}. */
-	private BridgeConfig bridge(JsonObject json) {
+	private BridgeConfig bridge(JsonObject json) throws DungeonException {
 		BridgeConfig defaults = BridgeConfig.defaults();
 		BridgeConfig bridge = new BridgeConfig(number(json, "health", defaults.health()),
 				number(json, "damage", defaults.damage()), number(json, "clawDamage", defaults.clawDamage()),
@@ -366,7 +366,7 @@ public final class ConfigFile {
 	}
 
 	/** {@code rooms.maze}. */
-	private MazeConfig maze(JsonObject json) {
+	private MazeConfig maze(JsonObject json) throws DungeonException {
 		MazeConfig defaults = MazeConfig.defaults();
 		// The old "loops" for every Difficulty is ignored: each has its own now.
 		Map<Difficulty, MazeDifficulty> difficulties = new EnumMap<>(Difficulty.class);
@@ -399,7 +399,7 @@ public final class ConfigFile {
 	}
 
 	/** {@code rooms.rails}; nothing with which a Run couldn't be finished. */
-	private RailsConfig rails(JsonObject json) {
+	private RailsConfig rails(JsonObject json) throws DungeonException {
 		RailsConfig defaults = RailsConfig.defaults();
 		Map<Difficulty, Double> fuel = new EnumMap<>(Difficulty.class);
 		for (Difficulty difficulty : Difficulty.values()) {
@@ -428,7 +428,7 @@ public final class ConfigFile {
 		return rails;
 	}
 
-	private int distance(JsonObject row, Difficulty difficulty, String key, int size, int fallback) {
+	private int distance(JsonObject row, Difficulty difficulty, String key, int size, int fallback) throws DungeonException {
 		int distance = row.has(key) ? row.get(key).getAsInt() : fallback;
 		if (distance < 1 || distance > JigsawBoard.mostDistance(size)) {
 			throw invalid("rooms.jigsawShuffle." + difficulty.configKey() + "." + key + " must be 1 to "
@@ -438,7 +438,7 @@ public final class ConfigFile {
 	}
 
 	/** {@code boss.players}: one row for 1 player, one for 2, ... */
-	private List<BossParty> parties(JsonArray rows) {
+	private List<BossParty> parties(JsonArray rows) throws DungeonException {
 		List<BossParty> parties = new ArrayList<>();
 		for (JsonElement element : rows) {
 			JsonObject row = element.getAsJsonObject();
@@ -461,7 +461,7 @@ public final class ConfigFile {
 		return parties;
 	}
 
-	private ResourcePackSettings resourcePack(JsonObject json) {
+	private ResourcePackSettings resourcePack(JsonObject json) throws DungeonException {
 		ResourcePackSettings fallback = ResourcePackSettings.DEFAULT;
 		int port = json.has("port") ? json.get("port").getAsInt() : fallback.port();
 		if (port < 1 || port > 65535) {
@@ -478,7 +478,7 @@ public final class ConfigFile {
 	}
 
 	/** Each entry may leave out any key (the moment's default is used); unknown ids are checked later, in game. */
-	private SoundSettings sounds(JsonObject json) {
+	private SoundSettings sounds(JsonObject json) throws DungeonException {
 		Map<SoundMoment, SoundSettings.Entry> entries = new EnumMap<>(SoundMoment.class);
 		for (String key : json.keySet()) {
 			SoundMoment moment = SoundMoment.fromConfigKey(key)
@@ -505,7 +505,7 @@ public final class ConfigFile {
 		return new SoundSettings(entries);
 	}
 
-	private ColourSchemes schemes(JsonObject json) {
+	private ColourSchemes schemes(JsonObject json) throws DungeonException {
 		Map<String, ColourScheme> schemes = new LinkedHashMap<>();
 		for (String name : json.keySet()) {
 			if (!Dungeons.VALID_NAME.matcher(name).matches()) {
@@ -525,7 +525,7 @@ public final class ConfigFile {
 	}
 
 	/** A {@code "name": ["#RRGGBB", ...]} gradient: 2+ hex colours. */
-	private NameGradient gradient(JsonArray stops, String schemeName) {
+	private NameGradient gradient(JsonArray stops, String schemeName) throws DungeonException {
 		List<String> hex = new ArrayList<>();
 		for (JsonElement stop : stops) {
 			hex.add(stop.isJsonPrimitive() ? stop.getAsString() : stop.toString());
@@ -537,7 +537,7 @@ public final class ConfigFile {
 		}
 	}
 
-	private String colour(JsonObject scheme, String schemeName, String key) {
+	private String colour(JsonObject scheme, String schemeName, String key) throws DungeonException {
 		if (!scheme.has(key) || scheme.get(key).isJsonNull()) {
 			throw invalid("scheme " + schemeName + ": " + key + " colour is missing");
 		}

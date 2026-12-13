@@ -3,6 +3,7 @@ package se.metacraft.winter_dungeons.core.run;
 import org.junit.jupiter.api.Test;
 import se.metacraft.winter_dungeons.core.bridge.BridgeSetupTest;
 import se.metacraft.winter_dungeons.core.dungeon.Dungeon;
+import se.metacraft.winter_dungeons.core.dungeon.DungeonException;
 import se.metacraft.winter_dungeons.core.geometry.BlockBox;
 import se.metacraft.winter_dungeons.core.geometry.BlockLocation;
 import se.metacraft.winter_dungeons.core.geometry.Point;
@@ -18,7 +19,7 @@ import static org.junit.jupiter.api.Assertions.*;
 class RunRoomsTest {
 	private static final String OVERWORLD = "minecraft:overworld";
 
-	private static Dungeon with(Room... rooms) {
+	private static Dungeon with(Room... rooms) throws DungeonException {
 		Dungeon winter = new Dungeon("Winter");
 		for (Room room : rooms) {
 			if (room == Room.MAZE) {
@@ -47,7 +48,7 @@ class RunRoomsTest {
 	}
 
 	@Test
-	void theCurrentRoomIsTheFirstOneNotCleared() {
+	void theCurrentRoomIsTheFirstOneNotCleared() throws DungeonException {
 		RunRooms rooms = RunRooms.of(with(Room.MAZE, Room.BRIDGE));
 		assertEquals(Optional.of(Room.BRIDGE), rooms.current());
 
@@ -60,7 +61,7 @@ class RunRoomsTest {
 	}
 
 	@Test
-	void clearingOpensTheGateOnce() {
+	void clearingOpensTheGateOnce() throws DungeonException {
 		RunRooms rooms = RunRooms.of(with(Room.BRIDGE));
 
 		assertEquals(Optional.of(new BlockBox(OVERWORLD, 2, 64, 0, 2, 66, 2)), rooms.clear(Room.BRIDGE));
@@ -68,7 +69,7 @@ class RunRoomsTest {
 	}
 
 	@Test
-	void aRoomTheRunDoesntHaveCantBeCleared() {
+	void aRoomTheRunDoesntHaveCantBeCleared() throws DungeonException {
 		RunRooms rooms = RunRooms.of(with(Room.BRIDGE));
 
 		assertEquals(Optional.empty(), rooms.clear(Room.MAZE));
@@ -77,7 +78,7 @@ class RunRoomsTest {
 	}
 
 	@Test
-	void aRoomClearedAheadOfTheCurrentOneIsSkippedLater() {
+	void aRoomClearedAheadOfTheCurrentOneIsSkippedLater() throws DungeonException {
 		RunRooms rooms = RunRooms.of(with(Room.RAILS, Room.BRIDGE, Room.MAZE));
 
 		rooms.clear(Room.BRIDGE);
@@ -88,7 +89,7 @@ class RunRoomsTest {
 	}
 
 	@Test
-	void theObjectiveNamesTheRoomAndCanBeChangedByItsGameplay() {
+	void theObjectiveNamesTheRoomAndCanBeChangedByItsGameplay() throws DungeonException {
 		RunRooms rooms = RunRooms.of(with(Room.BRIDGE, Room.MAZE));
 		assertEquals(Optional.of("Bridge: Defeat the Evil Snowmen"), rooms.objective());
 
@@ -101,7 +102,7 @@ class RunRoomsTest {
 	}
 
 	@Test
-	void setupChangesDuringTheRunDontAffectIt() {
+	void setupChangesDuringTheRunDontAffectIt() throws DungeonException {
 		Dungeon winter = with(Room.BRIDGE);
 		RunRooms rooms = RunRooms.of(winter);
 
@@ -115,7 +116,7 @@ class RunRoomsTest {
 	}
 
 	@Test
-	void anIncompleteRoomIsNotPartOfTheRun() {
+	void anIncompleteRoomIsNotPartOfTheRun() throws DungeonException {
 		Dungeon winter = with(Room.BRIDGE);
 		winter.setRoomCheckpoint(Room.RAILS, new Point(OVERWORLD, 1, 64, 10, 0f, 0f));
 

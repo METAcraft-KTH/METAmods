@@ -22,7 +22,7 @@ class TriggerSetupTest {
 	}
 
 	@Test
-	void cornersCreateAndReshapeATrigger() {
+	void cornersCreateAndReshapeATrigger() throws DungeonException {
 		Dungeon winter = new Dungeon("Winter");
 
 		winter.setTriggerPos1("hall", block(0, 64, 0));
@@ -56,7 +56,7 @@ class TriggerSetupTest {
 	}
 
 	@Test
-	void spawnPointsAreNumberedInOrder() {
+	void spawnPointsAreNumberedInOrder() throws DungeonException {
 		Dungeon winter = new Dungeon("Winter");
 
 		SpawnPoint first = winter.addSpawnPoint("start", "minecraft:zombie", 3, at(1.5, 64, 2.5));
@@ -68,7 +68,7 @@ class TriggerSetupTest {
 	}
 
 	@Test
-	void spawnPointUsesTheExistingTriggersSpelling() {
+	void spawnPointUsesTheExistingTriggersSpelling() throws DungeonException {
 		Dungeon winter = new Dungeon("Winter");
 		winter.setTriggerPos1("Hall", block(0, 64, 0));
 
@@ -87,7 +87,7 @@ class TriggerSetupTest {
 	}
 
 	@Test
-	void spawnPointNeedsAMobType() {
+	void spawnPointNeedsAMobType() throws DungeonException {
 		Dungeon winter = new Dungeon("Winter");
 		java.util.function.Predicate<String> mobTypes = "minecraft:zombie"::equals;
 
@@ -100,7 +100,7 @@ class TriggerSetupTest {
 	}
 
 	@Test
-	void removingASpawnPointKeepsTheOtherNumbers() {
+	void removingASpawnPointKeepsTheOtherNumbers() throws DungeonException {
 		Dungeon winter = new Dungeon("Winter");
 		winter.addSpawnPoint("start", "minecraft:zombie", 1, at(0, 64, 0));
 		winter.addSpawnPoint("start", "minecraft:husk", 1, at(5, 64, 0));
@@ -115,7 +115,7 @@ class TriggerSetupTest {
 	}
 
 	@Test
-	void nearestSpawnPointIsInTheSameDimension() {
+	void nearestSpawnPointIsInTheSameDimension() throws DungeonException {
 		Dungeon winter = new Dungeon("Winter");
 		winter.addSpawnPoint("start", "minecraft:zombie", 1, at(0, 64, 0));
 		winter.addSpawnPoint("start", "minecraft:husk", 1, at(10, 64, 0));
@@ -127,7 +127,7 @@ class TriggerSetupTest {
 	}
 
 	@Test
-	void triggerInUseCantBeRemoved() {
+	void triggerInUseCantBeRemoved() throws DungeonException {
 		Dungeon winter = new Dungeon("Winter");
 		winter.setTriggerPos1("hall", block(0, 64, 0));
 		winter.addSpawnPoint("hall", "minecraft:zombie", 1, at(0, 64, 0));
@@ -141,7 +141,7 @@ class TriggerSetupTest {
 	}
 
 	@Test
-	void unusedTriggerIsRemoved() {
+	void unusedTriggerIsRemoved() throws DungeonException {
 		Dungeon winter = new Dungeon("Winter");
 		winter.setTriggerPos1("hall", block(0, 64, 0));
 
@@ -153,7 +153,7 @@ class TriggerSetupTest {
 	}
 
 	@Test
-	void bossPointIsSetAndReplaced() {
+	void bossPointIsSetAndReplaced() throws DungeonException {
 		Dungeon winter = new Dungeon("Winter");
 		winter.setTriggerPos1("Throne", block(0, 64, 0));
 
@@ -173,7 +173,7 @@ class TriggerSetupTest {
 	}
 
 	@Test
-	void triggerUsedByTheBossCantBeRemoved() {
+	void triggerUsedByTheBossCantBeRemoved() throws DungeonException {
 		Dungeon winter = new Dungeon("Winter");
 		winter.setTriggerPos1("throne", block(0, 64, 0));
 		winter.setBossPoint("Throne", at(0, 64, 0));
@@ -185,7 +185,7 @@ class TriggerSetupTest {
 	}
 
 	@Test
-	void triggerUsedBySpawnPointsAndTheBossNamesBoth() {
+	void triggerUsedBySpawnPointsAndTheBossNamesBoth() throws DungeonException {
 		Dungeon winter = new Dungeon("Winter");
 		winter.setTriggerPos1("hall", block(0, 64, 0));
 		winter.addSpawnPoint("hall", "minecraft:zombie", 1, at(0, 64, 0));
@@ -197,7 +197,7 @@ class TriggerSetupTest {
 	}
 
 	@Test
-	void triggerIsFreeAgainOnceTheBossMoves() {
+	void triggerIsFreeAgainOnceTheBossMoves() throws DungeonException {
 		Dungeon winter = new Dungeon("Winter");
 		winter.setTriggerPos1("hall", block(0, 64, 0));
 		winter.setBossPoint("hall", at(0, 64, 0));

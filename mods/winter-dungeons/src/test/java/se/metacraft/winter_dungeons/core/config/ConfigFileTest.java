@@ -20,7 +20,7 @@ class ConfigFileTest {
 	Path configDir;
 
 	@Test
-	void missingFileIsCreatedWithTheSpecDefaults() {
+	void missingFileIsCreatedWithTheSpecDefaults() throws DungeonException {
 		ConfigFile file = new ConfigFile(configDir.resolve("dungeons.json"));
 
 		DungeonsConfig config = file.load();
@@ -35,7 +35,7 @@ class ConfigFileTest {
 	}
 
 	@Test
-	void createdFileReadsBackAsTheDefaults() {
+	void createdFileReadsBackAsTheDefaults() throws DungeonException {
 		ConfigFile file = new ConfigFile(configDir.resolve("dungeons.json"));
 		file.load();
 
@@ -108,7 +108,7 @@ class ConfigFileTest {
 		assertEquals("dungeons.json is invalid: countdownSeconds must be at least 1", e.getMessage());
 	}
 	@Test
-	void spectatorModeDefaultsToTheLock() {
+	void spectatorModeDefaultsToTheLock() throws DungeonException {
 		DungeonsConfig config = new ConfigFile(configDir.resolve("dungeons.json")).load();
 
 		assertEquals(SpectatorMode.LOCK, config.spectatorMode());

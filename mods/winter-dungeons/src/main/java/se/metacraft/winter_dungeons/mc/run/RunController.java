@@ -2,6 +2,7 @@ package se.metacraft.winter_dungeons.mc.run;
 
 import se.metacraft.winter_dungeons.core.dungeon.Difficulty;
 import se.metacraft.winter_dungeons.core.dungeon.Dungeon;
+import se.metacraft.winter_dungeons.core.dungeon.DungeonException;
 import se.metacraft.winter_dungeons.core.geometry.Point;
 import se.metacraft.winter_dungeons.core.run.EndCause;
 import se.metacraft.winter_dungeons.core.run.ParticipantState;
@@ -192,7 +193,7 @@ public final class RunController {
 	}
 
 	/** {@code /dungeon <name> stop}: ends the Dungeon's active Run as Cancelled (refused if there is none). */
-	public static void stop(MinecraftServer server, String dungeonName) {
+	public static void stop(MinecraftServer server, String dungeonName) throws DungeonException {
 		DungeonsServer state = DungeonsServer.get();
 		RunEnd end = state.runs().stop(dungeonName, server.getTickCount());
 		// Participants offline now are told on their next login (saved, so it survives a restart).

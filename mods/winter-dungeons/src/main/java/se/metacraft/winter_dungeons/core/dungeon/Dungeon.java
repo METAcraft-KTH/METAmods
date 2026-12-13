@@ -30,7 +30,6 @@ import java.util.OptionalInt;
 import java.util.TreeMap;
 import java.util.function.Function;
 import java.util.function.Predicate;
-import java.util.function.UnaryOperator;
 import java.util.stream.Collectors;
 
 /**
@@ -86,12 +85,12 @@ public final class Dungeon {
 	}
 
 	/** {@link #open(RoomsConfig)} with the default settings. */
-	public void open() {
+	public void open() throws DungeonException {
 		open(RoomsConfig.defaults());
 	}
 
 	/** Opens the Dungeon for Runs; refused with the missing list while it isn't complete. */
-	public void open(RoomsConfig config) {
+	public void open(RoomsConfig config) throws DungeonException {
 		List<String> missing = missingParts(config);
 		if (!missing.isEmpty()) {
 			throw new DungeonException(name + " is missing: " + String.join(", ", missing));
@@ -185,7 +184,7 @@ public final class Dungeon {
 		return baseTimeMinutes;
 	}
 
-	public void setBaseTimeMinutes(int minutes) {
+	public void setBaseTimeMinutes(int minutes) throws DungeonException {
 		if (minutes < 1) {
 			throw new DungeonException("Time limit must be at least 1 minute");
 		}
@@ -198,7 +197,7 @@ public final class Dungeon {
 	}
 
 	/** @throws DungeonException if the config has no scheme of that name */
-	public void setScheme(String name, ColourSchemes schemes) {
+	public void setScheme(String name, ColourSchemes schemes) throws DungeonException {
 		if (!schemes.has(name)) {
 			throw new DungeonException("Unknown colour scheme " + name + " (schemes: "
 					+ String.join(", ", schemes.names()) + ")");
@@ -222,7 +221,7 @@ public final class Dungeon {
 	}
 
 	/** Trimmed; spaces allowed. @throws DungeonException if blank, over 32 characters or containing {@code §} */
-	public void setDisplayName(String text) {
+	public void setDisplayName(String text) throws DungeonException {
 		String trimmed = text == null ? "" : text.strip();
 		if (trimmed.isEmpty()) {
 			throw new DungeonException("Display name can't be empty");
@@ -246,7 +245,7 @@ public final class Dungeon {
 		return maxPlayers;
 	}
 
-	public void setMaxPlayers(OptionalInt maxPlayers) {
+	public void setMaxPlayers(OptionalInt maxPlayers) throws DungeonException {
 		if (maxPlayers.isPresent() && maxPlayers.getAsInt() < 1) {
 			throw new DungeonException("Max players must be at least 1");
 		}
@@ -304,16 +303,16 @@ public final class Dungeon {
 	}
 
 	/** Creates the Trigger or moves its first corner. */
-	public Trigger setTriggerPos1(String name, BlockLocation corner) {
+	public Trigger setTriggerPos1(String name, BlockLocation corner) throws DungeonException {
 		return reshape(name, t -> new Trigger(t.name(), corner, t.pos2()));
 	}
 
 	/** Creates the Trigger or moves its second corner. */
-	public Trigger setTriggerPos2(String name, BlockLocation corner) {
+	public Trigger setTriggerPos2(String name, BlockLocation corner) throws DungeonException {
 		return reshape(name, t -> new Trigger(t.name(), t.pos1(), corner));
 	}
 
-	private Trigger reshape(String name, UnaryOperator<Trigger> change) {
+	private Trigger reshape(String name, DungeonEdit<Trigger> change) throws DungeonException {
 		Trigger.checkBoxName(name);
 		Trigger changed = change.apply(trigger(name).orElse(new Trigger(name, null, null)));
 		triggers.put(Trigger.key(name), changed);
@@ -321,7 +320,7 @@ public final class Dungeon {
 	}
 
 	/** Removes a Trigger; refused while spawn points or the Boss use it. */
-	public Trigger removeTrigger(String name) {
+	public Trigger removeTrigger(String name) throws DungeonException {
 		Trigger trigger = trigger(name)
 				.orElseThrow(() -> new DungeonException(this.name + " has no Trigger named " + name));
 		if (usedTriggers().contains(trigger.name())) {
@@ -348,7 +347,7 @@ public final class Dungeon {
 	 * Sets or replaces the Boss point. Like a spawn point, its Trigger doesn't have to exist yet; until it has
 	 * both corners the Dungeon is incomplete.
 	 */
-	public BossPoint setBossPoint(String trigger, Point position) {
+	public BossPoint setBossPoint(String trigger, Point position) throws DungeonException {
 		this.bossPoint = new BossPoint(triggerNameFor(trigger), position);
 		return bossPoint;
 	}
@@ -364,7 +363,7 @@ public final class Dungeon {
 	}
 
 	/** {@code start}, an existing Trigger's spelling, or a new valid name. */
-	private String triggerNameFor(String trigger) {
+	private String triggerNameFor(String trigger) throws DungeonException {
 		if (Trigger.isStart(trigger)) {
 			return Trigger.START;
 		}
@@ -382,41 +381,41 @@ public final class Dungeon {
 		return rooms.getOrDefault(room, RoomSettings.NONE);
 	}
 
-	public void setRoomGatePos1(Room room, BlockLocation corner) {
+	public void setRoomGatePos1(Room room, BlockLocation corner) throws DungeonException {
 		setRoom(room, room(room).withGatePos1(corner));
 	}
 
-	public void setRoomGatePos2(Room room, BlockLocation corner) {
+	public void setRoomGatePos2(Room room, BlockLocation corner) throws DungeonException {
 		setRoom(room, room(room).withGatePos2(corner));
 	}
 
-	public void setRoomCheckpoint(Room room, Point checkpoint) {
+	public void setRoomCheckpoint(Room room, Point checkpoint) throws DungeonException {
 		setRoom(room, room(room).withCheckpoint(checkpoint));
 	}
 
 	/** Admins change Slots, the maze and its tree through {@link Dungeons}. */
-	public void setRoomSlotPos1(Room room, BlockLocation corner) {
+	public void setRoomSlotPos1(Room room, BlockLocation corner) throws DungeonException {
 		setRoomSlot(room, room(room).withSlotPos1(corner));
 	}
 
-	public void setRoomSlotPos2(Room room, BlockLocation corner) {
+	public void setRoomSlotPos2(Room room, BlockLocation corner) throws DungeonException {
 		setRoomSlot(room, room(room).withSlotPos2(corner));
 	}
 
-	void setRoomSlot(Room room, BlockLocation corner1, BlockLocation corner2) {
+	void setRoomSlot(Room room, BlockLocation corner1, BlockLocation corner2) throws DungeonException {
 		setRoomSlot(room, room(room).withSlotPos1(corner1).withSlotPos2(corner2));
 	}
 
-	private void setRoomSlot(Room room, RoomSettings settings) {
+	private void setRoomSlot(Room room, RoomSettings settings) throws DungeonException {
 		String own = slotName(room);
 		Map<String, BlockBox> others = builtBoxes();
 		others.remove(own);
 		BlockBox slot = settings.slot();
-		others.forEach((name, box) -> {
-			if (isWholeSlot(slot) && box.intersects(slot)) {
-				throw new DungeonException("That overlaps the " + name);
+		for (Map.Entry<String, BlockBox> other : others.entrySet()) {
+			if (isWholeSlot(slot) && other.getValue().intersects(slot)) {
+				throw new DungeonException("That overlaps the " + other.getKey());
 			}
-		});
+		}
 		setRoom(room, settings);
 	}
 
@@ -454,78 +453,78 @@ public final class Dungeon {
 	}
 
 	/** @param number from 1 */
-	public void setBridgeSnowman(int number, Point point) {
+	public void setBridgeSnowman(int number, Point point) throws DungeonException {
 		setBridge(b -> b.withSnowman(number, point));
 	}
 
-	public void setBridgeFarPos1(BlockLocation corner) {
+	public void setBridgeFarPos1(BlockLocation corner) throws DungeonException {
 		setBridge(b -> b.withFarPos1(corner));
 	}
 
-	public void setBridgeFarPos2(BlockLocation corner) {
+	public void setBridgeFarPos2(BlockLocation corner) throws DungeonException {
 		setBridge(b -> b.withFarPos2(corner));
 	}
 
-	public void setBridgeBoundsPos1(BlockLocation corner) {
+	public void setBridgeBoundsPos1(BlockLocation corner) throws DungeonException {
 		setBridge(b -> b.withBoundsPos1(corner));
 	}
 
-	public void setBridgeBoundsPos2(BlockLocation corner) {
+	public void setBridgeBoundsPos2(BlockLocation corner) throws DungeonException {
 		setBridge(b -> b.withBoundsPos2(corner));
 	}
 
 	/** A place for a small jigsaw of the Bridge, at the bottom middle and facing as the point does. Returns its number. */
-	public int addJigsaw(Point point) {
+	public int addJigsaw(Point point) throws DungeonException {
 		setBridge(b -> b.withJigsaw(JigsawPlace.at(point, JigsawRun.SMALL_SIZE)));
 		return room(Room.BRIDGE).bridge().jigsaws().size();
 	}
 
 	/** @param number from 1; those after it move up */
-	public JigsawPlace removeJigsaw(int number) {
+	public JigsawPlace removeJigsaw(int number) throws DungeonException {
 		List<JigsawPlace> before = room(Room.BRIDGE).bridge().jigsaws();
 		setBridge(b -> b.withoutJigsaw(number));
 		return before.get(number - 1);
 	}
 
-	public void setFinalJigsaw(Point point) {
+	public void setFinalJigsaw(Point point) throws DungeonException {
 		setBridge(b -> b.withFinalJigsaw(JigsawPlace.at(point, JigsawRun.FINAL_SIZE)));
 	}
 
 	/** A spot for presents in the Bridge Room. Returns its number. */
-	public int addBridgePresent(Point spot) {
+	public int addBridgePresent(Point spot) throws DungeonException {
 		setBridge(b -> b.withPresent(spot));
 		return room(Room.BRIDGE).bridge().presents().size();
 	}
 
 	/** @param number from 1; those after it move up */
-	public Point removeBridgePresent(int number) {
+	public Point removeBridgePresent(int number) throws DungeonException {
 		List<Point> before = room(Room.BRIDGE).bridge().presents();
 		setBridge(b -> b.withoutPresent(number));
 		return before.get(number - 1);
 	}
 
-	private void setBridge(UnaryOperator<BridgeSettings> change) {
+	private void setBridge(DungeonEdit<BridgeSettings> change) throws DungeonException {
 		RoomSettings settings = room(Room.BRIDGE);
 		setRoom(Room.BRIDGE, settings.with(change.apply(settings.bridge())));
 	}
 
 	/** The maze's corner: where the grid's north-west corner is, its floor 1 below the feet (SPEC.md section 16). */
-	public void setMazeCorner(BlockLocation feet) {
+	public void setMazeCorner(BlockLocation feet) throws DungeonException {
 		setMazeAreas(maze().withCorner(new BlockLocation(feet.dimension(), feet.x(), feet.y() - MazeGeometry.FEET, feet.z())));
 	}
 
 	/** The edge cell nearest to where the admin stands is where the globe joins the grid. */
-	public void setMazeStarter(BlockLocation near) {
+	public void setMazeStarter(BlockLocation near) throws DungeonException {
 		setMazeAreas(maze().withStarter(near));
 	}
 
 	/** Whether the Boss arena is built outside the maze's exit (SPEC.md section 18). */
-	void setMazeArena(boolean on) {
+	void setMazeArena(boolean on) throws DungeonException {
 		setMazeAreas(maze().withArena(on));
 	}
 
 	/** The grid, the globe and the arena mustn't overlap a Slot or the Rails area. */
-	private void setMazeAreas(MazeSettings changed) {
+	private void setMazeAreas(MazeSettings changed) throws DungeonException {
 		for (BlockBox area : changed.areas()) {
 			for (Room other : rooms()) {
 				BlockBox slot = room(other).slot();
@@ -544,32 +543,32 @@ public final class Dungeon {
 	// ---- Room 1's area and markers ----
 
 	/** Admins change it through {@link Dungeons}: it is built anew before each Run. */
-	void setRailsAreaPos1(BlockLocation corner) {
+	void setRailsAreaPos1(BlockLocation corner) throws DungeonException {
 		setRailsArea(rails().withAreaPos1(corner));
 	}
 
-	void setRailsAreaPos2(BlockLocation corner) {
+	void setRailsAreaPos2(BlockLocation corner) throws DungeonException {
 		setRailsArea(rails().withAreaPos2(corner));
 	}
 
-	public void setRailsArea(BlockLocation corner1, BlockLocation corner2) {
+	public void setRailsArea(BlockLocation corner1, BlockLocation corner2) throws DungeonException {
 		setRailsArea(rails().withAreaPos1(corner1).withAreaPos2(corner2));
 	}
 
-	private void setRailsArea(RailsSettings changed) {
+	private void setRailsArea(RailsSettings changed) throws DungeonException {
 		BlockBox area = changed.area();
 		Map<String, BlockBox> others = builtBoxes();
 		others.remove(RAILS_AREA);
-		others.forEach((name, box) -> {
-			if (isWholeSlot(area) && box.intersects(area)) {
-				throw new DungeonException("That overlaps the " + name);
+		for (Map.Entry<String, BlockBox> other : others.entrySet()) {
+			if (isWholeSlot(area) && other.getValue().intersects(area)) {
+				throw new DungeonException("That overlaps the " + other.getKey());
 			}
-		});
+		}
 		setRoom(Room.RAILS, room(Room.RAILS).with(changed));
 	}
 
 	/** Cart start, stations, gate end and entrance, where they are in the world ({@link RailsMarkers}). */
-	public void setRailsMarkers(UnaryOperator<VariantMarkers> change) {
+	public void setRailsMarkers(DungeonEdit<VariantMarkers> change) throws DungeonException {
 		RailsSettings rails = rails();
 		setRoom(Room.RAILS, room(Room.RAILS).with(rails.withMarkers(change.apply(rails.markers()))));
 	}
@@ -587,7 +586,7 @@ public final class Dungeon {
 	 * The edge cell nearest to where the admin stands is the exit's. Also makes its door the Gate, unless a Gate set by
 	 * hand already covers it.
 	 */
-	public void setMazeExit(BlockLocation near) {
+	public void setMazeExit(BlockLocation near) throws DungeonException {
 		MazeSettings before = maze();
 		MazeSettings changed = before.withExit(near);
 		BlockBox oldDoor = before.door();
@@ -606,16 +605,17 @@ public final class Dungeon {
 	 *
 	 * @param size of a mob type by its id, empty if there is no such type (the game's registry decides)
 	 */
-	public void addMazeMob(String type, int weight, Function<String, Optional<MazePlaces.MobSize>> size) {
+	public void addMazeMob(String type, int weight, Function<String, Optional<MazePlaces.MobSize>> size)
+			throws DungeonException {
 		setMaze(maze().withMob(type, weight, size.apply(type)
 				.orElseThrow(() -> new DungeonException(type + " is not a mob type"))));
 	}
 
-	public void removeMazeMob(String type) {
+	public void removeMazeMob(String type) throws DungeonException {
 		setMaze(maze().withoutMob(type));
 	}
 
-	public void setMazeMobCount(int count) {
+	public void setMazeMobCount(int count) throws DungeonException {
 		setMaze(maze().withMobCount(count));
 	}
 
@@ -623,7 +623,7 @@ public final class Dungeon {
 		return room(Room.MAZE).maze();
 	}
 
-	private void setMaze(MazeSettings changed) {
+	private void setMaze(MazeSettings changed) throws DungeonException {
 		setRoom(Room.MAZE, room(Room.MAZE).with(changed));
 	}
 
@@ -632,16 +632,16 @@ public final class Dungeon {
 	}
 
 	/** Creates the Variant or moves the first corner of where it is built. */
-	public Variant setVariantPos1(Room room, String name, BlockLocation corner) {
+	public Variant setVariantPos1(Room room, String name, BlockLocation corner) throws DungeonException {
 		return reshapeVariant(room, name, v -> v.withPos1(corner));
 	}
 
 	/** Creates the Variant or moves the second corner of where it is built. */
-	public Variant setVariantPos2(Room room, String name, BlockLocation corner) {
+	public Variant setVariantPos2(Room room, String name, BlockLocation corner) throws DungeonException {
 		return reshapeVariant(room, name, v -> v.withPos2(corner));
 	}
 
-	private Variant reshapeVariant(Room room, String name, UnaryOperator<Variant> change) {
+	private Variant reshapeVariant(Room room, String name, DungeonEdit<Variant> change) throws DungeonException {
 		if (!Dungeons.VALID_NAME.matcher(name).matches()) {
 			throw new DungeonException("Variant names may only use letters, digits, _ and - (max 32)");
 		}
@@ -651,7 +651,7 @@ public final class Dungeon {
 	}
 
 	/** Changes the markers of where the Variant is built; they count once it is saved again. */
-	public Variant setVariantMarkers(Room room, String name, UnaryOperator<VariantMarkers> change) {
+	public Variant setVariantMarkers(Room room, String name, DungeonEdit<VariantMarkers> change) throws DungeonException {
 		Variant variant = requireVariant(room, name);
 		Variant changed = variant.withMarkers(change.apply(variant.markers()));
 		setRoom(room, room(room).with(changed));
@@ -663,15 +663,15 @@ public final class Dungeon {
 	 *
 	 * @return the box its template is taken from
 	 */
-	public BlockBox checkVariantSave(Room room, String name, Runs runs) {
+	public BlockBox checkVariantSave(Room room, String name, Runs runs) throws DungeonException {
 		BlockBox build = checkVariantSave(room, name);
-		rooms.forEach((other, settings) -> {
-			BlockBox slot = settings.slot();
+		for (Map.Entry<Room, RoomSettings> other : rooms.entrySet()) {
+			BlockBox slot = other.getValue().slot();
 			if (slot != null && slot.intersects(build) && runs.isLocked(this.name)) {
-				throw new DungeonException("Variant " + requireVariant(room, name).name() + " lies in the " + slotName(other)
-						+ ", and " + activeRunRefusal());
+				throw new DungeonException("Variant " + requireVariant(room, name).name() + " lies in the "
+						+ slotName(other.getKey()) + ", and " + activeRunRefusal());
 			}
-		});
+		}
 		return build;
 	}
 
@@ -685,7 +685,7 @@ public final class Dungeon {
 	 *
 	 * @return the box its template is taken from
 	 */
-	public BlockBox checkVariantSave(Room room, String name) {
+	public BlockBox checkVariantSave(Room room, String name) throws DungeonException {
 		Variant variant = requireVariant(room, name);
 		BlockBox build = variant.build();
 		if (build == null) {
@@ -703,9 +703,10 @@ public final class Dungeon {
 			throw new DungeonException("Variant " + variant.name() + " has " + build.volume() + " blocks (at most "
 					+ RoomSettings.MAX_SLOT_BLOCKS + ")");
 		}
-		variant.markers().outside(build).ifPresent(marker -> {
-			throw new DungeonException(marker.kind() + " lies outside Variant " + variant.name());
-		});
+		var outside = variant.markers().outside(build);
+		if (outside.isPresent()) {
+			throw new DungeonException(outside.get().kind() + " lies outside Variant " + variant.name());
+		}
 		List<String> missing = room.missingMarkers(variant.markers());
 		if (!missing.isEmpty()) {
 			throw new DungeonException("Variant " + variant.name() + " still needs: " + String.join(", ", missing));
@@ -714,7 +715,7 @@ public final class Dungeon {
 	}
 
 	/** The Variant's template was saved: from now on it, with its markers, is what gets pasted. */
-	public Variant saveVariant(Room room, String name, long nowMillis) {
+	public Variant saveVariant(Room room, String name, long nowMillis) throws DungeonException {
 		BlockBox build = checkVariantSave(room, name);
 		Variant variant = requireVariant(room, name);
 		Variant saved = variant.withSaved(new Variant.Saved(build.size(), variant.markers().relativeTo(build), nowMillis));
@@ -722,7 +723,7 @@ public final class Dungeon {
 		return saved;
 	}
 
-	public Variant removeVariant(Room room, String name) {
+	public Variant removeVariant(Room room, String name) throws DungeonException {
 		Variant variant = requireVariant(room, name);
 		RoomSettings left = room(room).without(name);
 		if (left.equals(RoomSettings.NONE)) {
@@ -733,12 +734,12 @@ public final class Dungeon {
 		return variant;
 	}
 
-	public Variant requireVariant(Room room, String name) {
+	public Variant requireVariant(Room room, String name) throws DungeonException {
 		return variant(room, name).orElseThrow(() -> new DungeonException(
 				this.name + " has no " + room.displayName() + " Variant named " + name));
 	}
 
-	private void setRoom(Room room, RoomSettings settings) {
+	private void setRoom(Room room, RoomSettings settings) throws DungeonException {
 		BlockBox gate = settings.gate();
 		if (gate != null && gate.volume() > RoomSettings.MAX_GATE_BLOCKS) {
 			throw new DungeonException("That Gate would have " + gate.volume() + " blocks (at most "
@@ -748,7 +749,7 @@ public final class Dungeon {
 	}
 
 	/** The Dungeon no longer has this Room. */
-	public void removeRoom(Room room) {
+	public void removeRoom(Room room) throws DungeonException {
 		if (rooms.remove(room) == null) {
 			throw new DungeonException(name + " has no " + room.displayName() + " Room");
 		}
@@ -788,13 +789,13 @@ public final class Dungeon {
 	 * @param isMobType whether an entity type id names a mob type (the game's registry decides)
 	 */
 	public SpawnPoint addSpawnPoint(String trigger, String type, int baseCount, Point position,
-			Predicate<String> isMobType) {
+			Predicate<String> isMobType) throws DungeonException {
 		SpawnPoint.check(type, baseCount, isMobType);
 		return addSpawnPoint(trigger, type, baseCount, position);
 	}
 
 	/** Like the public overload, accepting any type id (test fixtures). */
-	public SpawnPoint addSpawnPoint(String trigger, String type, int baseCount, Point position) {
+	public SpawnPoint addSpawnPoint(String trigger, String type, int baseCount, Point position) throws DungeonException {
 		SpawnPoint.check(type, baseCount, any -> true);
 		String triggerName = triggerNameFor(trigger);
 		int number = spawnPoints.stream().mapToInt(SpawnPoint::number).max().orElse(0) + 1;
@@ -803,7 +804,7 @@ public final class Dungeon {
 		return point;
 	}
 
-	public SpawnPoint removeSpawnPoint(int number) {
+	public SpawnPoint removeSpawnPoint(int number) throws DungeonException {
 		SpawnPoint point = spawnPoints.stream().filter(p -> p.number() == number).findFirst()
 				.orElseThrow(() -> new DungeonException(name + " has no spawn point #" + number));
 		spawnPoints.remove(point);
@@ -811,7 +812,7 @@ public final class Dungeon {
 	}
 
 	/** The spawn point closest to {@code where}, in the same dimension. */
-	public SpawnPoint nearestSpawnPoint(Point where) {
+	public SpawnPoint nearestSpawnPoint(Point where) throws DungeonException {
 		return SpawnPoint.nearest(spawnPoints, where)
 				.orElseThrow(() -> new DungeonException(name + " has no spawn points in this dimension"));
 	}

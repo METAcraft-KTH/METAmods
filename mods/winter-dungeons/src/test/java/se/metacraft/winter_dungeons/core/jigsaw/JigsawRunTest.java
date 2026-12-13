@@ -4,6 +4,7 @@ import org.junit.jupiter.api.Test;
 import se.metacraft.winter_dungeons.core.bridge.BridgeSettings;
 import se.metacraft.winter_dungeons.core.dungeon.Difficulty;
 import se.metacraft.winter_dungeons.core.dungeon.Dungeon;
+import se.metacraft.winter_dungeons.core.dungeon.DungeonException;
 import se.metacraft.winter_dungeons.core.dungeon.ValleyLayout;
 import se.metacraft.winter_dungeons.core.geometry.Point;
 import se.metacraft.winter_dungeons.core.room.Room;
@@ -30,8 +31,12 @@ class JigsawRunTest {
 	private final JigsawRun run = run(1);
 	private long now = 1000;
 
+	/** The fields above may throw. */
+	JigsawRunTest() throws DungeonException {
+	}
+
 	/** Locations 10 blocks apart along x, facing south. */
-	private static BridgeSettings setup(int locations) {
+	private static BridgeSettings setup(int locations) throws DungeonException {
 		Dungeon winter = new Dungeon("Winter");
 		for (int i = 0; i < locations; i++) {
 			winter.addJigsaw(at(10 * i, 64, 0));
@@ -99,7 +104,7 @@ class JigsawRunTest {
 	}
 
 	@Test
-	void exactlyThreeLocationsAreEnough() {
+	void exactlyThreeLocationsAreEnough() throws DungeonException {
 		JigsawRun few = new JigsawRun(setup(3), PICTURES, new JigsawDistances(12, 20), new Random(1));
 
 		assertEquals(3, new HashSet<>(few.boards().subList(0, 3).stream().map(JigsawRun.Board::place).toList()).size());

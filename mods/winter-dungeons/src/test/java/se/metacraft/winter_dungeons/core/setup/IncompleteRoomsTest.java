@@ -5,6 +5,7 @@ import se.metacraft.winter_dungeons.core.board.BoardUse;
 import se.metacraft.winter_dungeons.core.board.DifficultyBoard;
 import se.metacraft.winter_dungeons.core.bridge.BridgeSetupTest;
 import se.metacraft.winter_dungeons.core.dungeon.Dungeon;
+import se.metacraft.winter_dungeons.core.dungeon.DungeonException;
 import se.metacraft.winter_dungeons.core.geometry.BlockLocation;
 import se.metacraft.winter_dungeons.core.geometry.Point;
 import se.metacraft.winter_dungeons.core.maze.MazeSetupTest;
@@ -35,7 +36,7 @@ class IncompleteRoomsTest {
 		return new BlockLocation(OVERWORLD, x, y, z);
 	}
 
-	private static Dungeon open() {
+	private static Dungeon open() throws DungeonException {
 		Dungeon winter = new Dungeon("Winter");
 		winter.setQueuePos1(block(0, 64, 0));
 		winter.setQueuePos2(block(4, 66, 4));
@@ -47,7 +48,7 @@ class IncompleteRoomsTest {
 		return winter;
 	}
 
-	private static Dungeon openWithRails() {
+	private static Dungeon openWithRails() throws DungeonException {
 		Dungeon winter = open();
 		winter.setRoomGatePos1(Room.RAILS, block(10, 64, 0));
 		winter.setRoomGatePos2(Room.RAILS, block(10, 67, 3));
@@ -57,14 +58,14 @@ class IncompleteRoomsTest {
 	}
 
 	@Test
-	void aDungeonWithCompleteRoomsLetsPlayersIn() {
+	void aDungeonWithCompleteRoomsLetsPlayersIn() throws DungeonException {
 		assertTrue(openWithRails().letsPlayersIn());
 		assertTrue(open().letsPlayersIn());
 		assertFalse(new Dungeon("Summer").letsPlayersIn());
 	}
 
 	@Test
-	void anIncompleteRoomClosesItToPlayersUntilItIsCompleteAgain() {
+	void anIncompleteRoomClosesItToPlayersUntilItIsCompleteAgain() throws DungeonException {
 		Dungeon winter = openWithRails();
 
 		winter.setRailsArea(block(100, 64, 100), block(110, 73, 119));
@@ -82,7 +83,7 @@ class IncompleteRoomsTest {
 	}
 
 	@Test
-	void onlyRoomsCount() {
+	void onlyRoomsCount() throws DungeonException {
 		Dungeon winter = openWithRails();
 		winter.setExit(null);
 
@@ -91,7 +92,7 @@ class IncompleteRoomsTest {
 	}
 
 	@Test
-	void tooFewPresentSpotsAloneDontCount() {
+	void tooFewPresentSpotsAloneDontCount() throws DungeonException {
 		Dungeon winter = openWithRails();
 		MazeSetupTest.setParts(winter);
 		winter.setRoomGatePos1(Room.BRIDGE, block(20, 64, 0));
@@ -104,7 +105,7 @@ class IncompleteRoomsTest {
 	}
 
 	@Test
-	void theBoardSaysItIsClosed() {
+	void theBoardSaysItIsClosed() throws DungeonException {
 		Dungeon winter = openWithRails();
 		winter.setRailsMarkers(m -> m.without(RailsMarkers.GATE_END));
 
@@ -113,7 +114,7 @@ class IncompleteRoomsTest {
 	}
 
 	@Test
-	void infoAndListSayWhy() {
+	void infoAndListSayWhy() throws DungeonException {
 		Dungeon winter = openWithRails();
 		assertEquals("open", DungeonInfo.status(winter));
 		winter.setRailsMarkers(m -> m.without(RailsMarkers.GATE_END));
@@ -127,7 +128,7 @@ class IncompleteRoomsTest {
 	}
 
 	@Test
-	void everyOpIsToldOnce() {
+	void everyOpIsToldOnce() throws DungeonException {
 		Dungeon winter = openWithRails();
 		IncompleteRooms notices = new IncompleteRooms();
 		assertEquals(Set.of(), notices.toTell(winter, List.of(ALEX)));
@@ -143,7 +144,7 @@ class IncompleteRoomsTest {
 	}
 
 	@Test
-	void theyAreToldAgainWhenItHappensAgain() {
+	void theyAreToldAgainWhenItHappensAgain() throws DungeonException {
 		Dungeon winter = openWithRails();
 		IncompleteRooms notices = new IncompleteRooms();
 		winter.setRailsArea(block(100, 64, 100), block(110, 73, 119));
@@ -156,7 +157,7 @@ class IncompleteRoomsTest {
 	}
 
 	@Test
-	void nobodyIsToldAboutAClosedOne() {
+	void nobodyIsToldAboutAClosedOne() throws DungeonException {
 		Dungeon winter = openWithRails();
 		winter.setRailsMarkers(m -> m.without(RailsMarkers.GATE_END));
 		winter.close();

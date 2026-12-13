@@ -22,7 +22,7 @@ public record Trigger(String name, BlockLocation pos1, BlockLocation pos2) {
 	}
 
 	/** Refuses names a Trigger with a box can't have. */
-	static void checkBoxName(String name) {
+	static void checkBoxName(String name) throws DungeonException {
 		if (isStart(name)) {
 			throw new DungeonException("The start Trigger fires at Run start and has no box");
 		}
@@ -30,7 +30,7 @@ public record Trigger(String name, BlockLocation pos1, BlockLocation pos2) {
 	}
 
 	/** Refuses names that can't be typed as a Trigger argument. */
-	static void checkName(String name) {
+	static void checkName(String name) throws DungeonException {
 		if (!Dungeons.VALID_NAME.matcher(name).matches()) {
 			throw new DungeonException("Trigger names may only use letters, digits, _ and - (max 32)");
 		}

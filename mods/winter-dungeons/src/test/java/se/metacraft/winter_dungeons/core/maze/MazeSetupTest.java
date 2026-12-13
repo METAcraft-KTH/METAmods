@@ -39,7 +39,7 @@ public class MazeSetupTest {
 	 * The grid from (5000, 64, 5000) to (5160, 76, 5160), the globe west of row 8, the exit east of row 8, Gate and
 	 * checkpoint in the globe.
 	 */
-	public static void setParts(Dungeon dungeon) {
+	public static void setParts(Dungeon dungeon) throws DungeonException {
 		dungeon.setMazeCorner(block(5000, 66, 5000));
 		dungeon.setMazeStarter(block(4990, 66, 5085));
 		dungeon.setMazeExit(block(5170, 66, 5085));
@@ -52,7 +52,7 @@ public class MazeSetupTest {
 	}
 
 	@Test
-	void theCornerIsWhereTheAdminStandsOnTheFloor() {
+	void theCornerIsWhereTheAdminStandsOnTheFloor() throws DungeonException {
 		winter.setMazeCorner(block(5000, 66, 5000));
 
 		assertEquals(box(5000, 64, 5000, 5160, 76, 5160), winter.mazeBox().orElseThrow());
@@ -64,7 +64,7 @@ public class MazeSetupTest {
 	}
 
 	@Test
-	void setUpCompletely() {
+	void setUpCompletely() throws DungeonException {
 		setParts(winter);
 
 		assertEquals(List.of(), missing());
@@ -77,7 +77,7 @@ public class MazeSetupTest {
 	}
 
 	@Test
-	void theGlobeStandsOutsideTheGridWithItsDoorAtTheEdgesDoorway() {
+	void theGlobeStandsOutsideTheGridWithItsDoorAtTheEdgesDoorway() throws DungeonException {
 		setParts(winter);
 		MazeSettings maze = winter.room(Room.MAZE).maze();
 		BlockBox globe = maze.globeBox();
@@ -89,7 +89,7 @@ public class MazeSetupTest {
 	}
 
 	@Test
-	void aMovedExitTakesTheGateAlongButNotOneSetByHandThatCoversItsDoor() {
+	void aMovedExitTakesTheGateAlongButNotOneSetByHandThatCoversItsDoor() throws DungeonException {
 		setParts(winter);
 		winter.setMazeExit(block(5085, 66, 5170));
 		assertEquals(winter.room(Room.MAZE).maze().door(), winter.room(Room.MAZE).gate());
@@ -105,7 +105,7 @@ public class MazeSetupTest {
 	}
 
 	@Test
-	void aGateLeftFromAnOldMazeMovesToTheExit() {
+	void aGateLeftFromAnOldMazeMovesToTheExit() throws DungeonException {
 		winter.setRoomGatePos1(Room.MAZE, block(124, 78, -52));
 		winter.setRoomGatePos2(Room.MAZE, block(126, 81, -52));
 		setParts(winter);
@@ -114,7 +114,7 @@ public class MazeSetupTest {
 	}
 
 	@Test
-	void theGlobeAndTheExitNeedDifferentEdges() {
+	void theGlobeAndTheExitNeedDifferentEdges() throws DungeonException {
 		setParts(winter);
 		DungeonException e = assertThrows(DungeonException.class, () -> winter.setMazeExit(block(4990, 66, 5085)));
 		assertEquals("The globe is at west 8 - stand nearer another edge cell", e.getMessage());
@@ -126,7 +126,7 @@ public class MazeSetupTest {
 	}
 
 	@Test
-	void theCheckpointMustBeInTheGlobe() {
+	void theCheckpointMustBeInTheGlobe() throws DungeonException {
 		setParts(winter);
 		winter.setRoomCheckpoint(Room.MAZE, at(5080.5, 66, 5080.5));
 
@@ -134,7 +134,7 @@ public class MazeSetupTest {
 	}
 
 	@Test
-	void aSlotCantOverlapTheGridOrTheGlobe() {
+	void aSlotCantOverlapTheGridOrTheGlobe() throws DungeonException {
 		setParts(winter);
 		winter.setRoomSlotPos1(Room.RAILS, block(4980, 64, 5080));
 		DungeonException e = assertThrows(DungeonException.class,
@@ -143,7 +143,7 @@ public class MazeSetupTest {
 	}
 
 	@Test
-	void savedAndReadBack() {
+	void savedAndReadBack() throws DungeonException {
 		setParts(winter);
 		winter.setMazeMobCount(7);
 
@@ -153,7 +153,7 @@ public class MazeSetupTest {
 	}
 
 	@Test
-	void infoShowsIt() {
+	void infoShowsIt() throws DungeonException {
 		setParts(winter);
 
 		List<InfoLine> lines = winter.room(Room.MAZE).maze().describe();

@@ -14,7 +14,7 @@ import java.util.function.Predicate;
 public record SpawnPoint(int number, String trigger, String type, int baseCount, Point position) {
 
 	/** @param isMobType whether an entity type id names a mob type (the game's registry decides) */
-	static void check(String type, int baseCount, Predicate<String> isMobType) {
+	static void check(String type, int baseCount, Predicate<String> isMobType) throws DungeonException {
 		if (!isMobType.test(type)) {
 			throw new DungeonException(type + " is not a mob type");
 		}

@@ -14,7 +14,7 @@ public final class PresentSpots {
 	private PresentSpots() {
 	}
 
-	public static List<Point> with(List<Point> spots, Point spot) {
+	public static List<Point> with(List<Point> spots, Point spot) throws DungeonException {
 		for (int i = 0; i < spots.size(); i++) {
 			if (distance(spots.get(i), spot) < CLOSEST) {
 				throw new DungeonException("Present spot " + (i + 1) + " is there already");
@@ -26,7 +26,7 @@ public final class PresentSpots {
 	}
 
 	/** @param number from 1; those after it move up */
-	public static List<Point> without(List<Point> spots, int number) {
+	public static List<Point> without(List<Point> spots, int number) throws DungeonException {
 		if (number < 1 || number > spots.size()) {
 			throw new DungeonException("There is no present spot " + number);
 		}

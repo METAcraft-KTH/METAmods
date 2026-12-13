@@ -14,7 +14,6 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.TreeMap;
-import java.util.function.Consumer;
 import java.util.regex.Pattern;
 
 /** All Dungeons known to the server, by name. Names are unique ignoring case. */
@@ -29,7 +28,7 @@ public final class Dungeons {
 
 	private final Map<String, Dungeon> byKey = new TreeMap<>();
 
-	public Dungeon create(String name) {
+	public Dungeon create(String name) throws DungeonException {
 		checkNameIsFree(name);
 		Dungeon dungeon = new Dungeon(name);
 		byKey.put(key(name), dungeon);
@@ -37,7 +36,7 @@ public final class Dungeons {
 	}
 
 	/** Adds a Dungeon read from storage, applying the same name rules as {@link #create}. */
-	public void add(Dungeon dungeon) {
+	public void add(Dungeon dungeon) throws DungeonException {
 		checkNameIsFree(dungeon.name());
 		byKey.put(key(dungeon.name()), dungeon);
 	}
@@ -47,12 +46,12 @@ public final class Dungeons {
 	}
 
 	/** Like {@link #get} but refuses unknown names with an admin-facing message. */
-	public Dungeon require(String name) {
+	public Dungeon require(String name) throws DungeonException {
 		return get(name).orElseThrow(() -> new DungeonException("No Dungeon named " + name));
 	}
 
 	/** Deletes a Dungeon; refused while it has an active Run. */
-	public Dungeon delete(String name, Runs runs) {
+	public Dungeon delete(String name, Runs runs) throws DungeonException {
 		Dungeon dungeon = require(name);
 		if (runs.isLocked(dungeon.name())) {
 			throw new DungeonException(dungeon.activeRunRefusal());
@@ -66,41 +65,42 @@ public final class Dungeons {
 	 *
 	 * @return the previous board block, whose lectern should be removed (empty if none or unchanged)
 	 */
-	public Optional<BlockLocation> placeBoard(Dungeon dungeon, BlockLocation block) {
-		boardAt(block).filter(owner -> owner != dungeon).ifPresent(owner -> {
-			throw new DungeonException("That block is already " + owner.name() + "'s Difficulty Board");
-		});
+	public Optional<BlockLocation> placeBoard(Dungeon dungeon, BlockLocation block) throws DungeonException {
+		Optional<Dungeon> owner = boardAt(block).filter(other -> other != dungeon);
+		if (owner.isPresent()) {
+			throw new DungeonException("That block is already " + owner.get().name() + "'s Difficulty Board");
+		}
 		BlockLocation old = dungeon.board();
 		dungeon.setBoard(block);
 		return old == null || old.equals(block) ? Optional.empty() : Optional.of(old);
 	}
 
-	public void setRoomSlotPos1(Dungeon dungeon, Room room, BlockLocation corner) {
+	public void setRoomSlotPos1(Dungeon dungeon, Room room, BlockLocation corner) throws DungeonException {
 		change(dungeon, d -> d.setRoomSlotPos1(room, corner));
 	}
 
-	public void setRoomSlotPos2(Dungeon dungeon, Room room, BlockLocation corner) {
+	public void setRoomSlotPos2(Dungeon dungeon, Room room, BlockLocation corner) throws DungeonException {
 		change(dungeon, d -> d.setRoomSlotPos2(room, corner));
 	}
 
-	public void setRoomSlot(Dungeon dungeon, Room room, BlockLocation corner1, BlockLocation corner2) {
+	public void setRoomSlot(Dungeon dungeon, Room room, BlockLocation corner1, BlockLocation corner2) throws DungeonException {
 		change(dungeon, d -> d.setRoomSlot(room, corner1, corner2));
 	}
 
-	public void setRailsAreaPos1(Dungeon dungeon, BlockLocation corner) {
+	public void setRailsAreaPos1(Dungeon dungeon, BlockLocation corner) throws DungeonException {
 		change(dungeon, d -> d.setRailsAreaPos1(corner));
 	}
 
-	public void setRailsAreaPos2(Dungeon dungeon, BlockLocation corner) {
+	public void setRailsAreaPos2(Dungeon dungeon, BlockLocation corner) throws DungeonException {
 		change(dungeon, d -> d.setRailsAreaPos2(corner));
 	}
 
-	public void setRailsArea(Dungeon dungeon, BlockLocation corner1, BlockLocation corner2) {
+	public void setRailsArea(Dungeon dungeon, BlockLocation corner1, BlockLocation corner2) throws DungeonException {
 		change(dungeon, d -> d.setRailsArea(corner1, corner2));
 	}
 
 	/** Whether the Boss arena is built outside the maze's exit. */
-	public void setMazeArena(Dungeon dungeon, boolean on) {
+	public void setMazeArena(Dungeon dungeon, boolean on) throws DungeonException {
 		change(dungeon, d -> d.setMazeArena(on));
 	}
 
@@ -109,53 +109,64 @@ public final class Dungeons {
 	 *
 	 * @return what it changed beyond that, e.g. a Room it took away
 	 */
-	public List<String> applyValley(Dungeon dungeon, ValleyLayout layout) {
+	public List<String> applyValley(Dungeon dungeon, ValleyLayout layout) throws DungeonException {
 		// Tried on a copy first, so a refusal changes nothing (not even the Start Point or the Boss).
 		Dungeon probe = new Dungeon(dungeon.name());
 		layout.applyTo(probe);
-		probe.builtBoxes().values().forEach(box -> checkOverlap(dungeon, box));
+		for (BlockBox box : probe.builtBoxes().values()) {
+			checkOverlap(dungeon, box);
+		}
 		List<String> notes = new ArrayList<>();
 		change(dungeon, d -> notes.addAll(layout.applyTo(d)));
 		return notes;
 	}
 
 	/** @param feet where the admin stands: on the grid's north-west corner */
-	public void setMazeCorner(Dungeon dungeon, BlockLocation feet) {
+	public void setMazeCorner(Dungeon dungeon, BlockLocation feet) throws DungeonException {
 		change(dungeon, d -> d.setMazeCorner(feet));
 	}
 
 	/** The globe joins the edge cell nearest to where the admin stands. */
-	public void setMazeStarter(Dungeon dungeon, BlockLocation near) {
+	public void setMazeStarter(Dungeon dungeon, BlockLocation near) throws DungeonException {
 		change(dungeon, d -> d.setMazeStarter(near));
+	}
+
+	@FunctionalInterface
+	private interface Change {
+		void applyTo(Dungeon dungeon) throws DungeonException;
 	}
 
 	/**
 	 * Refuses a change after which something that is built anew before a Run overlaps what is built for another
 	 * Dungeon's. Overlaps from before this rule don't keep the rest from being changed.
 	 */
-	private void change(Dungeon dungeon, Consumer<Dungeon> change) {
+	private void change(Dungeon dungeon, Change change) throws DungeonException {
 		Map<Room, RoomSettings> before = dungeon.roomSettings();
 		Map<String, BlockBox> boxesBefore = dungeon.builtBoxes();
-		change.accept(dungeon);
+		change.applyTo(dungeon);
 		try {
-			dungeon.builtBoxes().forEach((name, box) -> {
-				if (!box.equals(boxesBefore.get(name))) {
-					checkOverlap(dungeon, box);
+			for (Map.Entry<String, BlockBox> built : dungeon.builtBoxes().entrySet()) {
+				if (!built.getValue().equals(boxesBefore.get(built.getKey()))) {
+					checkOverlap(dungeon, built.getValue());
 				}
-			});
+			}
 		} catch (DungeonException e) {
 			dungeon.restoreRooms(before);
 			throw e;
 		}
 	}
 
-	private void checkOverlap(Dungeon dungeon, BlockBox box) {
-		byKey.values().stream().filter(other -> other != dungeon).forEach(other ->
-				other.builtBoxes().forEach((name, theirs) -> {
-					if (theirs.intersects(box)) {
-						throw new DungeonException("That overlaps " + other.name() + "'s " + name);
-					}
-				}));
+	private void checkOverlap(Dungeon dungeon, BlockBox box) throws DungeonException {
+		for (Dungeon other : byKey.values()) {
+			if (other == dungeon) {
+				continue;
+			}
+			for (Map.Entry<String, BlockBox> theirs : other.builtBoxes().entrySet()) {
+				if (theirs.getValue().intersects(box)) {
+					throw new DungeonException("That overlaps " + other.name() + "'s " + theirs.getKey());
+				}
+			}
+		}
 	}
 
 	/** The Dungeon whose Difficulty Board is this block. */
@@ -170,16 +181,17 @@ public final class Dungeons {
 		return list;
 	}
 
-	private void checkNameIsFree(String name) {
+	private void checkNameIsFree(String name) throws DungeonException {
 		if (RESERVED_NAMES.contains(key(name))) {
 			throw new DungeonException("'" + name + "' is a reserved name");
 		}
 		if (!VALID_NAME.matcher(name).matches()) {
 			throw new DungeonException("Dungeon names may only use letters, digits, _ and - (max 32)");
 		}
-		get(name).ifPresent(existing -> {
-			throw new DungeonException(existing.name() + " already exists");
-		});
+		Optional<Dungeon> existing = get(name);
+		if (existing.isPresent()) {
+			throw new DungeonException(existing.get().name() + " already exists");
+		}
 	}
 
 	private static String key(String name) {

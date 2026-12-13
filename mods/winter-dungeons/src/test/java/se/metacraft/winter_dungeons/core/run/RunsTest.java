@@ -27,7 +27,11 @@ class RunsTest {
 	private final UUID sam = UUID.randomUUID();
 	private final Dungeon winter = completeDungeon("Winter");
 
-	private static Dungeon completeDungeon(String name) {
+	/** The fields above may throw. */
+	RunsTest() throws DungeonException {
+	}
+
+	private static Dungeon completeDungeon(String name) throws DungeonException {
 		Dungeon dungeon = new Dungeon(name);
 		dungeon.setQueuePos1(new BlockLocation(OVERWORLD, 0, 64, 0));
 		dungeon.setQueuePos2(new BlockLocation(OVERWORLD, 4, 66, 4));
@@ -74,7 +78,7 @@ class RunsTest {
 	}
 
 	@Test
-	void eachPlayerAfterTheFirstTakesTenMinutesOffDownToThirty() {
+	void eachPlayerAfterTheFirstTakesTenMinutesOffDownToThirty() throws DungeonException {
 		winter.setBaseTimeMinutes(60);
 		int[] expected = {60, 50, 40, 30, 30, 30};
 		for (int players = 1; players <= expected.length; players++) {
@@ -87,7 +91,7 @@ class RunsTest {
 	}
 
 	@Test
-	void aBaseTimeBelowThirtyIsNeverCutByThePartySize() {
+	void aBaseTimeBelowThirtyIsNeverCutByThePartySize() throws DungeonException {
 		winter.setBaseTimeMinutes(20);
 		assertEquals(20 * MINUTE, Runs.timeLimitTicks(winter, Difficulty.EASY, config, 4));
 		winter.setBaseTimeMinutes(35);
@@ -133,7 +137,7 @@ class RunsTest {
 	}
 
 	@Test
-	void setupChangesDuringARunOnlyAffectTheNextRun() {
+	void setupChangesDuringARunOnlyAffectTheNextRun() throws DungeonException {
 		Run run = runs.start(winter, Difficulty.EASY, List.of(alex), config, 0, 0);
 		Point oldExit = winter.exit();
 
@@ -152,7 +156,7 @@ class RunsTest {
 	}
 
 	@Test
-	void runsOfDifferentDungeonsAreIndependent() {
+	void runsOfDifferentDungeonsAreIndependent() throws DungeonException {
 		Runs many = new Runs(UUID::randomUUID);
 		Dungeon desert = completeDungeon("Desert");
 		desert.setBaseTimeMinutes(5);
@@ -260,7 +264,7 @@ class RunsTest {
 	}
 
 	@Test
-	void adminStopEndsTheRunAsCancelledAndUnlocks() {
+	void adminStopEndsTheRunAsCancelledAndUnlocks() throws DungeonException {
 		Run run = runs.start(winter, Difficulty.EASY, List.of(alex, sam), config, 1000, 0);
 
 		RunEnd end = runs.stop("winter", 1600);
@@ -303,7 +307,7 @@ class RunsTest {
 	}
 
 	@Test
-	void stoppingARunWhileItsBossFallsStillCancelsIt() {
+	void stoppingARunWhileItsBossFallsStillCancelsIt() throws DungeonException {
 		runs.start(winter, Difficulty.EASY, List.of(alex), config, 0, 0);
 		runs.bossFalling(runId, 1000);
 

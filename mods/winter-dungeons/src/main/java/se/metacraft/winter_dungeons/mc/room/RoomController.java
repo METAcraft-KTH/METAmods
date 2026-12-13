@@ -85,7 +85,7 @@ public final class RoomController {
 	 * {@code /dungeon <name> room <room> variant <variant> save}: its template, then (if that worked) its setup.
 	 * Rules only the world can tell go before the template is written.
 	 */
-	public static Variant saveVariant(MinecraftServer server, Dungeon dungeon, Room room, String name) {
+	public static Variant saveVariant(MinecraftServer server, Dungeon dungeon, Room room, String name) throws DungeonException {
 		DungeonsServer state = DungeonsServer.get();
 		Variant variant = dungeon.requireVariant(room, name);
 		BlockBox build = dungeon.checkVariantSave(room, name, state.runs());
@@ -99,7 +99,7 @@ public final class RoomController {
 	}
 
 	/** The build's level; refused unless all of it is loaded. */
-	private static ServerLevel loaded(MinecraftServer server, BlockBox build, String what) {
+	private static ServerLevel loaded(MinecraftServer server, BlockBox build, String what) throws DungeonException {
 		ServerLevel level = RunController.level(server, build.dimension());
 		if (level == null || !AreaBuild.isLoaded(level, build)) {
 			throw new DungeonException(what + " isn't fully loaded - stand closer to it");
@@ -107,7 +107,7 @@ public final class RoomController {
 		return level;
 	}
 
-	private static void writeTemplate(ServerLevel level, BlockBox build, Path file, String what) {
+	private static void writeTemplate(ServerLevel level, BlockBox build, Path file, String what) throws DungeonException {
 		try {
 			VariantTemplate.save(level, build, file);
 		} catch (IOException e) {
@@ -116,7 +116,7 @@ public final class RoomController {
 		}
 	}
 
-	public static Variant removeVariant(Dungeon dungeon, Room room, String name) {
+	public static Variant removeVariant(Dungeon dungeon, Room room, String name) throws DungeonException {
 		Variant removed = dungeon.removeVariant(room, name);
 		DungeonsServer.get().save(dungeon);
 		DungeonsServer.get().store().deleteVariant(dungeon.name(), room, removed.name());
@@ -124,7 +124,7 @@ public final class RoomController {
 	}
 
 	/** The Dungeon no longer has this Room, nor its Variants. */
-	public static void remove(MinecraftServer server, Dungeon dungeon, Room room) {
+	public static void remove(MinecraftServer server, Dungeon dungeon, Room room) throws DungeonException {
 		dungeon.removeRoom(room);
 		DungeonsServer.get().save(dungeon);
 		DungeonsServer.get().store().deleteVariants(dungeon.name(), room);
@@ -168,7 +168,7 @@ public final class RoomController {
 	}
 
 	/** {@code /dungeon <name> room <room> clear}: for an admin testing, or helping a stuck party. */
-	public static void clearByAdmin(MinecraftServer server, Dungeon dungeon, Room room) {
+	public static void clearByAdmin(MinecraftServer server, Dungeon dungeon, Room room) throws DungeonException {
 		DungeonsServer state = DungeonsServer.get();
 		Run run = state.runs().active(dungeon.name())
 				.orElseThrow(() -> new DungeonException(dungeon.name() + " has no active Run"));

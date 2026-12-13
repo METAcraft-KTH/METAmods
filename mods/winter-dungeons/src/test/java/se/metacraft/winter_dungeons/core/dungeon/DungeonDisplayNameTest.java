@@ -26,7 +26,7 @@ class DungeonDisplayNameTest {
 	}
 
 	@Test
-	void displayNameMayContainSpaces() {
+	void displayNameMayContainSpaces() throws DungeonException {
 		Dungeon winter = new Dungeon("Winter");
 
 		winter.setDisplayName("Christmas Mayhem");
@@ -36,7 +36,7 @@ class DungeonDisplayNameTest {
 	}
 
 	@Test
-	void surroundingSpacesAreTrimmed() {
+	void surroundingSpacesAreTrimmed() throws DungeonException {
 		Dungeon winter = new Dungeon("Winter");
 
 		winter.setDisplayName("  Christmas Mayhem ");
@@ -45,7 +45,7 @@ class DungeonDisplayNameTest {
 	}
 
 	@Test
-	void thirtyTwoCharactersAreAllowed() {
+	void thirtyTwoCharactersAreAllowed() throws DungeonException {
 		Dungeon winter = new Dungeon("Winter");
 		String longest = "A".repeat(32);
 
@@ -83,7 +83,7 @@ class DungeonDisplayNameTest {
 	}
 
 	@Test
-	void resetGoesBackToTheDungeonName() {
+	void resetGoesBackToTheDungeonName() throws DungeonException {
 		Dungeon winter = new Dungeon("Winter");
 		winter.setDisplayName("Christmas Mayhem");
 
@@ -94,7 +94,7 @@ class DungeonDisplayNameTest {
 	}
 
 	@Test
-	void displayNameIsSavedAndLoadedBack() {
+	void displayNameIsSavedAndLoadedBack() throws DungeonException {
 		Dungeon winter = new Dungeon("Winter");
 		winter.setDisplayName("Christmas Mayhem");
 
@@ -116,7 +116,7 @@ class DungeonDisplayNameTest {
 	}
 
 	@Test
-	void infoShowsTheDisplayName() {
+	void infoShowsTheDisplayName() throws DungeonException {
 		Dungeon winter = new Dungeon("Winter");
 		winter.setDisplayName("Christmas Mayhem");
 
@@ -130,7 +130,7 @@ class DungeonDisplayNameTest {
 	}
 
 	@Test
-	void boardSignAndBookShowTheDisplayName() {
+	void boardSignAndBookShowTheDisplayName() throws DungeonException {
 		Dungeons dungeons = new Dungeons();
 		Dungeon winter = dungeons.create("Winter");
 		dungeons.placeBoard(winter, new BlockLocation("minecraft:overworld", 0, 64, 0));

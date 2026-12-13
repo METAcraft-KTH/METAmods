@@ -109,7 +109,12 @@ public final class MazePreparer implements RoomPreparation.Preparer {
 			this.arenaPlace = plan.settings().arenaPlace();
 			this.ready = broken.containsKey(plan) ? CompletableFuture.failedFuture(new DungeonException(broken.get(plan)))
 					: CompletableFuture.supplyAsync(() -> {
-						MazeLayout layout = plan.layout();
+						MazeLayout layout;
+						try {
+							layout = plan.layout();
+						} catch (DungeonException e) {
+							throw new CompletionException(e); // parts() tells why
+						}
 						MazePieces.template(globePlace.globe().tree(), server.getFixerUpper()); // so the Run will have it
 						MazePieces.Turned arena = arenaPlace.map(place -> new MazePieces.Turned(MazePieces.template(
 								ArenaDesign.FOLDER, place.arena().template(), server.getFixerUpper()), place.turn())).orElse(null);
