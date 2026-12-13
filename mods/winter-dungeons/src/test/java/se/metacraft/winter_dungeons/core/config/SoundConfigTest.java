@@ -10,6 +10,7 @@ import se.metacraft.winter_dungeons.core.sound.Sound;
 import se.metacraft.winter_dungeons.core.sound.SoundCue;
 import se.metacraft.winter_dungeons.core.sound.SoundMoment;
 import se.metacraft.winter_dungeons.core.sound.SoundSettings;
+import se.metacraft.winter_dungeons.mc.config.ConfigFile;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -25,13 +26,13 @@ class SoundConfigTest {
 	private DungeonsConfig load(String json) throws Exception {
 		Path path = configDir.resolve("dungeons.json");
 		Files.writeString(path, json);
-		return new ConfigFile(path).load();
+		return new ConfigFile(path, sound -> true).load();
 	}
 
 	@Test
 	void createdFileListsEveryMomentWithItsDefault() throws Exception {
 		Path path = configDir.resolve("dungeons.json");
-		new ConfigFile(path).load();
+		new ConfigFile(path, sound -> true).load();
 
 		JsonObject sounds = JsonParser.parseString(Files.readString(path)).getAsJsonObject().getAsJsonObject("sounds");
 		assertEquals(SoundMoment.values().length, sounds.size());

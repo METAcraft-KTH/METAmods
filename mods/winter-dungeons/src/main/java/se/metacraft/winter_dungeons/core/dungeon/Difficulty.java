@@ -1,6 +1,5 @@
 package se.metacraft.winter_dungeons.core.dungeon;
 
-import se.metacraft.winter_dungeons.core.config.ConfigFile;
 
 import java.util.Locale;
 
@@ -34,7 +33,7 @@ public enum Difficulty {
 
 	/**
 	 * The difficulty a saved key names. Before 2026-12-12 the levels were Normal, Medium and Hard; a saved
-	 * {@code medium} is now {@code normal} (files with the old names are renamed by {@link ConfigFile}).
+	 * {@code medium} is now {@code normal} (files with the old names are renamed by {@code ConfigCodecs}).
 	 */
 	public static Difficulty fromSavedKey(String key) {
 		String upper = key.toUpperCase(Locale.ROOT);

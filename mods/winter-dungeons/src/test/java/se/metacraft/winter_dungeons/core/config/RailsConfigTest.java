@@ -5,6 +5,7 @@ import org.junit.jupiter.api.io.TempDir;
 import se.metacraft.winter_dungeons.core.dungeon.Difficulty;
 import se.metacraft.winter_dungeons.core.dungeon.DungeonException;
 import se.metacraft.winter_dungeons.core.rails.RailsConfig;
+import se.metacraft.winter_dungeons.mc.config.ConfigFile;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -20,7 +21,7 @@ class RailsConfigTest {
 	private RailsConfig load(String rails) throws Exception {
 		Path path = configDir.resolve("dungeons.json");
 		Files.writeString(path, "{ \"rooms\": { \"rails\": { " + rails + " } } }");
-		return new ConfigFile(path).load().rooms().rails();
+		return new ConfigFile(path, sound -> true).load().rooms().rails();
 	}
 
 	@Test
@@ -32,9 +33,9 @@ class RailsConfigTest {
 	@Test
 	void theConfigFileHoldsThem() throws Exception {
 		Path path = configDir.resolve("dungeons.json");
-		DungeonsConfig written = new ConfigFile(path).load();
+		DungeonsConfig written = new ConfigFile(path, sound -> true).load();
 		assertTrue(Files.readString(path).contains("\"chestSpacing\": 8.0"));
-		assertEquals(written.rooms(), new ConfigFile(path).load().rooms());
+		assertEquals(written.rooms(), new ConfigFile(path, sound -> true).load().rooms());
 	}
 
 	@Test

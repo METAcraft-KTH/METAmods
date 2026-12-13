@@ -1,7 +1,6 @@
 package se.metacraft.winter_dungeons.mc;
 
 import se.metacraft.winter_dungeons.core.board.DifficultyBoard;
-import se.metacraft.winter_dungeons.core.config.ConfigFile;
 import se.metacraft.winter_dungeons.core.config.DungeonsConfig;
 import se.metacraft.winter_dungeons.core.dungeon.Difficulty;
 import se.metacraft.winter_dungeons.core.dungeon.Dungeon;
@@ -20,6 +19,7 @@ import se.metacraft.winter_dungeons.core.setup.Selection;
 import se.metacraft.winter_dungeons.core.setup.ShowToggles;
 import se.metacraft.winter_dungeons.mc.boss.KrampusBoss;
 import se.metacraft.winter_dungeons.mc.bridge.Bridge;
+import se.metacraft.winter_dungeons.mc.config.ConfigFile;
 import se.metacraft.winter_dungeons.mc.dungeon.DungeonStore;
 import se.metacraft.winter_dungeons.mc.maze.Maze;
 import se.metacraft.winter_dungeons.mc.presents.Presents;
@@ -50,12 +50,14 @@ import java.util.UUID;
  * the Queue Zone countdowns (never saved).
  */
 public final class DungeonsServer {
+	/** One for the whole game: the config screen finds it. */
+	private static final ConfigFile CONFIG = new ConfigFile(
+			FabricLoader.getInstance().getConfigDir().resolve("dungeons.json"), Sounds::exists);
+
 	private static DungeonsServer current;
 
 	private final Dungeons dungeons = new Dungeons();
 	private final DungeonStore store;
-	private final ConfigFile configFile;
-	private DungeonsConfig config;
 	private final Runs runs = new Runs(UUID::randomUUID);
 	private final Map<String, QueueCountdown> countdowns = new HashMap<>();
 	private final Map<String, DifficultyBoard> boards = new HashMap<>();
@@ -80,7 +82,6 @@ public final class DungeonsServer {
 
 	private DungeonsServer(MinecraftServer server) {
 		this.store = new DungeonStore(server.getWorldPath(LevelResource.ROOT).resolve("dungeons"));
-		this.configFile = new ConfigFile(FabricLoader.getInstance().getConfigDir().resolve("dungeons.json"));
 	}
 
 	static void start(MinecraftServer server) {
@@ -129,7 +130,7 @@ public final class DungeonsServer {
 	}
 
 	public DungeonsConfig config() {
-		return config;
+		return CONFIG.get();
 	}
 
 	public Runs runs() {
@@ -255,17 +256,7 @@ public final class DungeonsServer {
 
 	/** Re-reads {@code config/dungeons.json}; on error (also an unknown sound id) keeps the old config and throws. */
 	public void reloadConfig() throws DungeonException {
-		config = loadAndCheck();
-	}
-
-	private DungeonsConfig loadAndCheck() throws DungeonException {
-		DungeonsConfig loaded = configFile.load();
-		try {
-			loaded.sounds().checkKnown(Sounds::exists);
-		} catch (DungeonException e) {
-			throw new DungeonException("dungeons.json is invalid: " + e.getMessage());
-		}
-		return loaded;
+		CONFIG.load();
 	}
 
 	/**
@@ -296,11 +287,10 @@ public final class DungeonsServer {
 
 	private void loadConfigAtStartup() {
 		try {
-			config = loadAndCheck();
+			CONFIG.load();
 		} catch (DungeonException e) {
-			DungeonsMod.LOGGER.error("{} - using default settings until it is fixed and /dungeon reload is run",
+			DungeonsMod.LOGGER.error("{} - using the last good settings, or else the defaults, until it is fixed and /dungeon reload is run",
 					e.getMessage());
-			config = DungeonsConfig.defaults();
 		}
 	}
 

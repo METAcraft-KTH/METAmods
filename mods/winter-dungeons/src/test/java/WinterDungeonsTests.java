@@ -15,6 +15,9 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.spongepowered.asm.mixin.MixinEnvironment;
 import se.metacraft.config.METAConfig;
+import se.metacraft.config.container.ConfigContainer;
+import se.metacraft.config.parser.CodecParser;
+import se.metacraft.config.parser.MetadataKey;
 import se.metacraft.core.METAcraftCore;
 import se.metacraft.lib.METAcraftLib;
 import se.metacraft.lib.util.helper.TestHelper;
@@ -29,6 +32,7 @@ import se.metacraft.winter_dungeons.mc.queue.CooldownsData;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 import java.util.zip.ZipFile;
 
@@ -74,6 +78,13 @@ public class WinterDungeonsTests {
 		}
 		ctx.assertTrue(Files.exists(server.getWorldPath(LevelResource.ROOT).resolve("dungeons/Test.json")),
 				"the Dungeon wasn't saved");
+		var config = ConfigContainer.CONFIG_FINDER.invoker().containers()
+				.filter(container -> container.name().equals(Optional.of("winter-dungeons"))).findAny();
+		ctx.assertTrue(config.isPresent(), "the config screen doesn't find the config");
+		var settings = CodecParser.parse(config.get().codec(), server.registryAccess()).nestedComponents();
+		ctx.assertTrue(settings.size() == 10 && settings.stream()
+				.allMatch(setting -> setting.nestedMetadata(MetadataKey.NAMED_FIELD).isPresent()),
+				"the config screen sees these settings: " + settings);
 		ctx.succeed();
 	}
 

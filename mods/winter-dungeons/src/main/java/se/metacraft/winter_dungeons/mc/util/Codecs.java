@@ -24,6 +24,11 @@ public final class Codecs {
 	private Codecs() {
 	}
 
+	/** Always written, unlike with {@code optionalFieldOf}: a file mustn't change its meaning when a default does. */
+	public static <T> MapCodec<T> withDefault(Codec<T> codec, String key, T fallback) {
+		return codec.optionalFieldOf(key).xmap(value -> value.orElse(fallback), Optional::of);
+	}
+
 	static final Codec<PlayerMode> PLAYER_MODE = Codec.STRING.xmap(
 			s -> PlayerMode.valueOf(s.toUpperCase(Locale.ROOT)), m -> m.name().toLowerCase(Locale.ROOT));
 

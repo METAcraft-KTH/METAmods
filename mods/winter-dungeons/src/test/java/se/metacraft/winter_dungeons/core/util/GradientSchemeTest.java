@@ -2,8 +2,8 @@ package se.metacraft.winter_dungeons.core.util;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
-import se.metacraft.winter_dungeons.core.config.ConfigFile;
 import se.metacraft.winter_dungeons.core.dungeon.DungeonException;
+import se.metacraft.winter_dungeons.mc.config.ConfigFile;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -44,7 +44,7 @@ class GradientSchemeTest {
 		Path path = write("{ \"schemes\": { \"sunset\": { \"name\": [\"#FF0000\", \"#0000FF\"], \"bold\": true,"
 				+ " \"label\": \"gray\", \"value\": \"white\" } } }");
 
-		ColourScheme sunset = new ConfigFile(path).load().schemes().of("sunset");
+		ColourScheme sunset = new ConfigFile(path, sound -> true).load().schemes().of("sunset");
 
 		assertEquals(Optional.of(NameGradient.of(List.of("#FF0000", "#0000FF"))), sunset.nameGradient());
 		assertTrue(sunset.bold());
@@ -55,7 +55,7 @@ class GradientSchemeTest {
 		Path path = write("{ \"schemes\": { \"lava\": { \"name\": \"red\", \"bold\": true,"
 				+ " \"label\": \"gold\", \"value\": \"white\" } } }");
 
-		ColourScheme lava = new ConfigFile(path).load().schemes().of("lava");
+		ColourScheme lava = new ConfigFile(path, sound -> true).load().schemes().of("lava");
 
 		assertEquals("red", lava.name());
 		assertTrue(lava.bold());
@@ -66,14 +66,14 @@ class GradientSchemeTest {
 	void oldSingleColourSchemesStillLoadAsNotBold() throws Exception {
 		Path path = write("{ \"schemes\": { \"lava\": { \"name\": \"red\", \"label\": \"gold\", \"value\": \"white\" } } }");
 
-		assertEquals(new ColourScheme("red", "gold", "white"), new ConfigFile(path).load().schemes().of("lava"));
+		assertEquals(new ColourScheme("red", "gold", "white"), new ConfigFile(path, sound -> true).load().schemes().of("lava"));
 	}
 
 	@Test
 	void aGradientWithOneColourIsRefused() throws Exception {
 		Path path = write("{ \"schemes\": { \"sunset\": { \"name\": [\"#FF0000\"], \"label\": \"gray\", \"value\": \"white\" } } }");
 
-		DungeonException e = assertThrows(DungeonException.class, () -> new ConfigFile(path).load());
+		DungeonException e = assertThrows(DungeonException.class, () -> new ConfigFile(path, sound -> true).load());
 
 		assertEquals("dungeons.json is invalid: scheme sunset: a name gradient needs at least 2 colours", e.getMessage());
 	}
@@ -83,14 +83,14 @@ class GradientSchemeTest {
 		Path path = write("{ \"schemes\": { \"sunset\": { \"name\": [\"#FF0000\", \"gold\"], \"label\": \"gray\","
 				+ " \"value\": \"white\" } } }");
 
-		DungeonException e = assertThrows(DungeonException.class, () -> new ConfigFile(path).load());
+		DungeonException e = assertThrows(DungeonException.class, () -> new ConfigFile(path, sound -> true).load());
 
 		assertEquals("dungeons.json is invalid: scheme sunset: gradient colour \"gold\" is not #RRGGBB", e.getMessage());
 	}
 
 	@Test
 	void theCreatedFileReadsBackWithTheChristmasGradient() throws DungeonException {
-		ConfigFile file = new ConfigFile(configDir.resolve("dungeons.json"));
+		ConfigFile file = new ConfigFile(configDir.resolve("dungeons.json"), sound -> true);
 		file.load();
 
 		assertEquals(ColourSchemes.shipped(), file.load().schemes());

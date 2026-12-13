@@ -9,6 +9,7 @@ import se.metacraft.winter_dungeons.core.dungeon.DungeonException;
 import se.metacraft.winter_dungeons.core.run.SpectatorMode;
 import se.metacraft.winter_dungeons.core.util.ColourScheme;
 import se.metacraft.winter_dungeons.core.util.ColourSchemes;
+import se.metacraft.winter_dungeons.mc.config.ConfigFile;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -21,7 +22,7 @@ class ConfigFileTest {
 
 	@Test
 	void missingFileIsCreatedWithTheSpecDefaults() throws DungeonException {
-		ConfigFile file = new ConfigFile(configDir.resolve("dungeons.json"));
+		ConfigFile file = new ConfigFile(configDir.resolve("dungeons.json"), sound -> true);
 
 		DungeonsConfig config = file.load();
 
@@ -36,7 +37,7 @@ class ConfigFileTest {
 
 	@Test
 	void createdFileReadsBackAsTheDefaults() throws DungeonException {
-		ConfigFile file = new ConfigFile(configDir.resolve("dungeons.json"));
+		ConfigFile file = new ConfigFile(configDir.resolve("dungeons.json"), sound -> true);
 		file.load();
 
 		assertEquals(DungeonsConfig.defaults(), file.load());
@@ -45,7 +46,7 @@ class ConfigFileTest {
 	@Test
 	void reloadPicksUpHandEdits() throws Exception {
 		Path path = configDir.resolve("dungeons.json");
-		ConfigFile file = new ConfigFile(path);
+		ConfigFile file = new ConfigFile(path, sound -> true);
 		file.load();
 		Files.writeString(path, Files.readString(path).replace("\"countdownSeconds\": 30", "\"countdownSeconds\": 10"));
 
@@ -60,7 +61,7 @@ class ConfigFileTest {
 		Path path = configDir.resolve("dungeons.json");
 		Files.writeString(path, "{ \"difficulties\": { \"hard\": { \"mobHealth\": 3.0 } } }");
 
-		DungeonsConfig config = new ConfigFile(path).load();
+		DungeonsConfig config = new ConfigFile(path, sound -> true).load();
 
 		assertEquals(30, config.countdownSeconds());
 		assertEquals(new DifficultySettings(3.0, 1.5, 2.0, 1.0), config.difficulty(Difficulty.HARD));
@@ -72,7 +73,7 @@ class ConfigFileTest {
 		Path path = configDir.resolve("dungeons.json");
 		Files.writeString(path, "{ \"boss\": { \"players\": [ { \"health\": 2, \"minions\": 4, \"damage\": 0.9 } ] } }");
 
-		BossSettings boss = new ConfigFile(path).load().boss();
+		BossSettings boss = new ConfigFile(path, sound -> true).load().boss();
 
 		assertEquals(java.util.List.of(new BossParty(2, 4, 0.9)), boss.players());
 		assertEquals(5.0, boss.healthMultiplier());
@@ -84,7 +85,7 @@ class ConfigFileTest {
 		for (String rows : java.util.List.of("[]", "[ { \"health\": 2 } ]",
 				"[ { \"health\": 0, \"minions\": 3, \"damage\": 1 } ]")) {
 			Files.writeString(path, "{ \"boss\": { \"players\": " + rows + " } }");
-			assertThrows(DungeonException.class, () -> new ConfigFile(path).load(), rows);
+			assertThrows(DungeonException.class, () -> new ConfigFile(path, sound -> true).load(), rows);
 		}
 	}
 
@@ -93,7 +94,7 @@ class ConfigFileTest {
 		Path path = configDir.resolve("dungeons.json");
 		Files.writeString(path, "{ \"countdownSeconds\": ");
 
-		DungeonException e = assertThrows(DungeonException.class, () -> new ConfigFile(path).load());
+		DungeonException e = assertThrows(DungeonException.class, () -> new ConfigFile(path, sound -> true).load());
 
 		assertTrue(e.getMessage().startsWith("dungeons.json is invalid: "), e.getMessage());
 	}
@@ -103,13 +104,13 @@ class ConfigFileTest {
 		Path path = configDir.resolve("dungeons.json");
 		Files.writeString(path, "{ \"countdownSeconds\": 0 }");
 
-		DungeonException e = assertThrows(DungeonException.class, () -> new ConfigFile(path).load());
+		DungeonException e = assertThrows(DungeonException.class, () -> new ConfigFile(path, sound -> true).load());
 
 		assertEquals("dungeons.json is invalid: countdownSeconds must be at least 1", e.getMessage());
 	}
 	@Test
 	void spectatorModeDefaultsToTheLock() throws DungeonException {
-		DungeonsConfig config = new ConfigFile(configDir.resolve("dungeons.json")).load();
+		DungeonsConfig config = new ConfigFile(configDir.resolve("dungeons.json"), sound -> true).load();
 
 		assertEquals(SpectatorMode.LOCK, config.spectatorMode());
 	}
@@ -117,7 +118,7 @@ class ConfigFileTest {
 	@Test
 	void spectatorModeCanBeSwitchedToTheFallback() throws Exception {
 		Path path = configDir.resolve("dungeons.json");
-		ConfigFile file = new ConfigFile(path);
+		ConfigFile file = new ConfigFile(path, sound -> true);
 		file.load();
 		Files.writeString(path, Files.readString(path).replace("\"spectatorMode\": \"lock\"", "\"spectatorMode\": \"fallback\""));
 
@@ -129,7 +130,7 @@ class ConfigFileTest {
 		Path path = configDir.resolve("dungeons.json");
 		Files.writeString(path, "{ \"spectatorMode\": \"orbit\" }");
 
-		DungeonException e = assertThrows(DungeonException.class, () -> new ConfigFile(path).load());
+		DungeonException e = assertThrows(DungeonException.class, () -> new ConfigFile(path, sound -> true).load());
 
 		assertEquals("dungeons.json is invalid: spectatorMode must be \"lock\" or \"fallback\"", e.getMessage());
 	}
@@ -137,7 +138,7 @@ class ConfigFileTest {
 	@Test
 	void createdFileListsTheShippedSchemes() throws Exception {
 		Path path = configDir.resolve("dungeons.json");
-		DungeonsConfig config = new ConfigFile(path).load();
+		DungeonsConfig config = new ConfigFile(path, sound -> true).load();
 
 		assertEquals(ColourSchemes.shipped(), config.schemes());
 		assertTrue(Files.readString(path).contains("\"winter\""));
@@ -148,7 +149,7 @@ class ConfigFileTest {
 		Path path = configDir.resolve("dungeons.json");
 		Files.writeString(path, "{ \"countdownSeconds\": 20 }");
 
-		assertEquals(ColourSchemes.shipped(), new ConfigFile(path).load().schemes());
+		assertEquals(ColourSchemes.shipped(), new ConfigFile(path, sound -> true).load().schemes());
 	}
 
 	@Test
@@ -156,7 +157,7 @@ class ConfigFileTest {
 		Path path = configDir.resolve("dungeons.json");
 		Files.writeString(path, "{ \"schemes\": { \"Lava\": { \"name\": \"red\", \"label\": \"gold\", \"value\": \"#FFEEDD\" } } }");
 
-		ColourSchemes schemes = new ConfigFile(path).load().schemes();
+		ColourSchemes schemes = new ConfigFile(path, sound -> true).load().schemes();
 
 		assertEquals(new ColourScheme("red", "gold", "#FFEEDD"), schemes.of("lava"));
 		assertEquals(new ColourScheme("gold", "gray", "white"), schemes.of("default"));
@@ -168,7 +169,7 @@ class ConfigFileTest {
 		Path path = configDir.resolve("dungeons.json");
 		Files.writeString(path, "{ \"schemes\": { \"lava\": { \"name\": \"orange\", \"label\": \"gold\", \"value\": \"white\" } } }");
 
-		DungeonException e = assertThrows(DungeonException.class, () -> new ConfigFile(path).load());
+		DungeonException e = assertThrows(DungeonException.class, () -> new ConfigFile(path, sound -> true).load());
 
 		assertEquals("dungeons.json is invalid: scheme lava: name colour \"orange\" is not a Minecraft colour name or #RRGGBB",
 				e.getMessage());
@@ -179,7 +180,7 @@ class ConfigFileTest {
 		Path path = configDir.resolve("dungeons.json");
 		Files.writeString(path, "{ \"schemes\": { \"lava\": { \"name\": \"red\", \"label\": \"gold\" } } }");
 
-		DungeonException e = assertThrows(DungeonException.class, () -> new ConfigFile(path).load());
+		DungeonException e = assertThrows(DungeonException.class, () -> new ConfigFile(path, sound -> true).load());
 
 		assertEquals("dungeons.json is invalid: scheme lava: value colour is missing", e.getMessage());
 	}
@@ -189,7 +190,7 @@ class ConfigFileTest {
 		Path path = configDir.resolve("dungeons.json");
 		Files.writeString(path, "{ \"schemes\": { \"deep sea\": { \"name\": \"blue\", \"label\": \"gray\", \"value\": \"white\" } } }");
 
-		DungeonException e = assertThrows(DungeonException.class, () -> new ConfigFile(path).load());
+		DungeonException e = assertThrows(DungeonException.class, () -> new ConfigFile(path, sound -> true).load());
 
 		assertEquals("dungeons.json is invalid: scheme name \"deep sea\" may only use letters, digits, _ and -",
 				e.getMessage());
@@ -200,7 +201,7 @@ class ConfigFileTest {
 		Path path = configDir.resolve("dungeons.json");
 		Files.writeString(path, "{ \"countdownSeconds\": 20 }");
 
-		ResourcePackSettings pack = new ConfigFile(path).load().resourcePack();
+		ResourcePackSettings pack = new ConfigFile(path, sound -> true).load().resourcePack();
 
 		assertEquals(ResourcePackSettings.DEFAULT, pack);
 		assertFalse(pack.enabled());
@@ -214,7 +215,7 @@ class ConfigFileTest {
 		Path path = configDir.resolve("dungeons.json");
 		Files.writeString(path, "{ \"resourcePack\": { \"enabled\": true, \"address\": \"play.example.org\", \"port\": 8080, \"required\": true } }");
 
-		ResourcePackSettings pack = new ConfigFile(path).load().resourcePack();
+		ResourcePackSettings pack = new ConfigFile(path, sound -> true).load().resourcePack();
 
 		assertTrue(pack.selfHosted());
 		assertTrue(pack.required());
@@ -222,7 +223,7 @@ class ConfigFileTest {
 		assertEquals("http://play.example.org:8080/abc.zip", pack.downloadUrl("abc"));
 
 		Files.writeString(path, "{ \"resourcePack\": { \"enabled\": true, \"url\": \"https://example.org/pack.zip\" } }");
-		ResourcePackSettings hosted = new ConfigFile(path).load().resourcePack();
+		ResourcePackSettings hosted = new ConfigFile(path, sound -> true).load().resourcePack();
 		assertFalse(hosted.selfHosted());
 		assertEquals("https://example.org/pack.zip", hosted.downloadUrl("abc"));
 	}
@@ -232,7 +233,7 @@ class ConfigFileTest {
 		Path path = configDir.resolve("dungeons.json");
 		Files.writeString(path, "{ \"resourcePack\": { \"port\": 70000 } }");
 
-		DungeonException e = assertThrows(DungeonException.class, () -> new ConfigFile(path).load());
+		DungeonException e = assertThrows(DungeonException.class, () -> new ConfigFile(path, sound -> true).load());
 
 		assertEquals("dungeons.json is invalid: resourcePack.port must be 1 to 65535", e.getMessage());
 	}

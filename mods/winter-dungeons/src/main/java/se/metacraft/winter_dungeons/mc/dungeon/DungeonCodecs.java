@@ -35,6 +35,8 @@ import java.util.OptionalInt;
 import java.util.TreeMap;
 import java.util.function.Function;
 
+import static se.metacraft.winter_dungeons.mc.util.Codecs.withDefault;
+
 /**
  * The Dungeon files. Older files must keep loading: a key that came later is optional, and keys that are gone are
  * ignored.
@@ -212,11 +214,6 @@ public final class DungeonCodecs {
 	/** Left out while it is {@code null}. An {@link Optional}, since codecs can't handle {@code null}. */
 	private static <O, T> RecordCodecBuilder<O, Optional<T>> optional(Codec<T> codec, String key, Function<O, T> getter) {
 		return codec.optionalFieldOf(key).forGetter(owner -> Optional.ofNullable(getter.apply(owner)));
-	}
-
-	/** Always written, unlike with {@code optionalFieldOf}: a file mustn't change its meaning when a default does. */
-	private static <T> MapCodec<T> withDefault(Codec<T> codec, String key, T fallback) {
-		return codec.optionalFieldOf(key).xmap(value -> value.orElse(fallback), Optional::of);
 	}
 
 	/** One that can't be read is unset. */

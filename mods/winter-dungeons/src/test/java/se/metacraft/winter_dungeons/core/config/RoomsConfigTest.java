@@ -11,6 +11,7 @@ import se.metacraft.winter_dungeons.core.maze.MazeDifficulty;
 import se.metacraft.winter_dungeons.core.rails.RailsConfig;
 import se.metacraft.winter_dungeons.core.room.RoomParty;
 import se.metacraft.winter_dungeons.core.room.RoomsConfig;
+import se.metacraft.winter_dungeons.mc.config.ConfigFile;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -27,7 +28,7 @@ class RoomsConfigTest {
 	private RoomsConfig load(String json) throws Exception {
 		Path path = configDir.resolve("dungeons.json");
 		Files.writeString(path, json);
-		return new ConfigFile(path).load().rooms();
+		return new ConfigFile(path, sound -> true).load().rooms();
 	}
 
 	@Test
@@ -52,7 +53,7 @@ class RoomsConfigTest {
 
 	@Test
 	void theConfigFileHoldsTheTable() throws Exception {
-		new ConfigFile(configDir.resolve("dungeons.json")).load();
+		new ConfigFile(configDir.resolve("dungeons.json"), sound -> true).load();
 
 		String written = Files.readString(configDir.resolve("dungeons.json"));
 
@@ -107,7 +108,7 @@ class RoomsConfigTest {
 				RoomsConfig.defaults().bridge());
 		assertEquals(new BridgeConfig(50, 6, 1.5, 3, 2.6, 0.7, 0.3, 1.2, 45, 1, 2.2, 0.012, 0.02, 0.5, 100, 60, 64),
 				load("{ \"rooms\": { \"bridge\": { \"health\": 50, \"barrageTicks\": 100 } } }").bridge());
-		new ConfigFile(configDir.resolve("new.json")).load();
+		new ConfigFile(configDir.resolve("new.json"), sound -> true).load();
 		assertTrue(Files.readString(configDir.resolve("new.json")).contains("\"shortestBarrageTicks\": 60"));
 	}
 
