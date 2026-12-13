@@ -1,0 +1,8 @@
+{
+	name: "Candy Cane Hoe",
+	rarity: "rare",
+	released: "2026/12/13",
+	obtainable: true,
+	kind: "hoe",
+	look: { model: "candy_cane_hoe.json" },
+}

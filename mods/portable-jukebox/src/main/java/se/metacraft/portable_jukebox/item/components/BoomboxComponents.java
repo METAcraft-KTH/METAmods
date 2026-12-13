@@ -16,7 +16,16 @@ import se.metacraft.portable_jukebox.gui.BoomboxGui;
 
 public class BoomboxComponents {
 
-	//Careful, this is used by a datafixer!
+	/**
+	 * The disc a boombox held before they stayed in storage.
+	 * Only used to migrate old boomboxes that disc into the storage ({@link Autoplay#migrateLegacy})
+	 * 
+	 * 
+	 * The disc a boombox held before discs kept their slots in the storage. Only read to move that disc into the storage
+	 * ({@link Autoplay#migrateLegacy}); the playing disc is the one in the {@link #CURRENT_SLOT}.
+	 * Careful, this is used by a datafixer!
+	 */
+	@Deprecated(forRemoval = true) // Remove in season 7.
 	public static final DataComponentType<BoomboxInvData> BOOMBOX = register(
 			"portable_jukebox", component -> component.persistent(BoomboxInvData.CODEC)
 	);
@@ -30,7 +39,10 @@ public class BoomboxComponents {
 	);
 
 	public static final DataComponentType<Integer> STORAGE_SIZE = register(
-		"storage_size", component -> component.persistent(Codec.intRange(0, BoomboxGui.MAX_STORAGE_SIZE))
+		// A size of 0 was never handed out, but one would be deleted if it failed to load, so it reads as 1.
+		"storage_size", component -> component.persistent(
+			Codec.intRange(0, BoomboxGui.MAX_STORAGE_SIZE).xmap(size -> Math.max(1, size), size -> size)
+		)
 	);
 
 	public static final DataComponentType<Unit> SHUFFLE_TOGGLE = register(
@@ -63,6 +75,11 @@ public class BoomboxComponents {
 		"autoplay", component -> component.persistent(Unit.CODEC)
 	);
 
+	/** Picks the menu art: the font "boombox_gui_<theme>". Falls back to the default art. */
+	public static final DataComponentType<String> GUI_THEME = register(
+		"gui_theme", component -> component.persistent(Codec.STRING)
+	);
+
 	public static final DataComponentType<Integer> CURRENT_SLOT = register(
 		"current_slot", component -> component.persistent(Codec.INT)
 	);
@@ -79,7 +96,6 @@ public class BoomboxComponents {
 
 	public static class Manipulators {
 
-		public static final ContainerComponentManipulator<BoomboxInvData> BOOMBOX = new ContainerComponentManipulator<>(BoomboxComponents.BOOMBOX, BoomboxInvData.EMPTY);
 		public static final ContainerComponentManipulator<ItemContainerContents> BOOMBOX_STORAGE = new ContainerComponentManipulator<>(BoomboxComponents.BOOMBOX_STORAGE, ItemContainerContents.EMPTY);
 
 		public static void init() {

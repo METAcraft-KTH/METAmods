@@ -1,0 +1,1 @@
+{"textures":{"0":"dungeons:item/ice_patch","particle":"dungeons:item/ice_patch"},"elements":[{"from":[-16,8,-16],"to":[32,8,32],"faces":{"up":{"uv":[0.0,0.0,6.0,6.0],"texture":"#0","tintindex":0}}}]}

@@ -1,0 +1,32 @@
+{
+  "required": true,
+  "package": "se.metacraft.winter_dungeons.mc.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "mixins": [
+    "BlockItemMixin",
+    "BlockMixin",
+    "ConversionTrackerMixin",
+    "DamageSourceMixin",
+    "DisplayAccessor",
+    "EntityMixin",
+    "InteractionAccessor",
+    "ItemDisplayAccessor",
+    "ItemStackMixin",
+    "LivingEntityAccessor",
+    "MobAccessor",
+    "MobMixin",
+    "NaturalSpawnerMixin",
+    "ServerExplosionMixin",
+    "ServerGamePacketListenerImplMixin",
+    "ServerLevelMixin",
+    "ServerPlayerMixin",
+    "StructureTemplateAccessor",
+    "TextDisplayAccessor"
+  ],
+  "server": [
+    "DedicatedServerMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

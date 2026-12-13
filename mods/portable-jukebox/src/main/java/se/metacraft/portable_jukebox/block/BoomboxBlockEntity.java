@@ -9,6 +9,8 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.protocol.game.ClientboundSetEntityDataPacket;
 import net.minecraft.world.Container;
+import net.minecraft.world.Containers;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -16,16 +18,14 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
-import net.minecraft.world.ticks.ContainerSingleItem;
 import org.jspecify.annotations.NonNull;
 import se.metacraft.lib.util.EntityRef;
 import se.metacraft.lib.util.TaskScheduler;
 import se.metacraft.portable_jukebox.gui.BoomboxStorageInventory;
 import se.metacraft.portable_jukebox.item.BoomboxItem;
-import se.metacraft.portable_jukebox.item.components.BoomboxComponents;
-import se.metacraft.portable_jukebox.item.components.BoomboxInvData;
+import se.metacraft.portable_jukebox.item.components.Autoplay;
 
-public class BoomboxBlockEntity extends BlockEntity implements ContainerSingleItem.BlockContainerSingleItem {
+public class BoomboxBlockEntity extends BlockEntity implements Container {
 
 	private static final String BOOMBOX = "Jukebox"; //Careful, this is used by a datafixer!
 
@@ -41,6 +41,7 @@ public class BoomboxBlockEntity extends BlockEntity implements ContainerSingleIt
 
 	public void setBoombox(ItemStack boombox) {
 		this.boombox = boombox;
+		migrateLegacy();
 		fixModel();
 	}
 
@@ -59,8 +60,20 @@ public class BoomboxBlockEntity extends BlockEntity implements ContainerSingleIt
 	public void setLevel(@NonNull Level level) {
 		super.setLevel(level);
 		if (!level.isClientSide()) {
-			TaskScheduler.scheduleImmediately(level.getServer(), this::fixModel);
+			TaskScheduler.scheduleImmediately(level.getServer(), () -> {
+				migrateLegacy();
+				fixModel();
+			});
 		}
+	}
+
+	/** Moves a disc from before discs kept their slots into the storage, or drops it if there is no room. */
+	@Deprecated(forRemoval = true) // Remove in season 7.
+	public void migrateLegacy() {
+		if (level == null || level.isClientSide() || Autoplay.legacyDisc(boombox).isEmpty()) return;
+		var left = Autoplay.migrateLegacy(boombox);
+		Containers.dropItemStack(level, worldPosition.getX() + 0.5, worldPosition.getY() + 0.5, worldPosition.getZ() + 0.5, left);
+		setChanged();
 	}
 
 	private void fixModel() {
@@ -91,26 +104,6 @@ public class BoomboxBlockEntity extends BlockEntity implements ContainerSingleIt
 	}
 
 	@Override
-	public BlockEntity getContainerBlockEntity() {
-		return this;
-	}
-
-	@Override
-	public ItemStack getTheItem() {
-		return boombox.getOrDefault(
-			BoomboxComponents.BOOMBOX, BoomboxInvData.EMPTY
-		).getItem();
-	}
-
-	@Override
-	public ItemStack splitTheItem(int count) {
-		var stack = getTheItem();
-		if (count < 1) return ItemStack.EMPTY;
-		setTheItem(ItemStack.EMPTY); //It will never be more than a count of 1 in this thing anyway.
-		return stack;
-	}
-
-	@Override
 	public void preRemoveSideEffects(BlockPos pos, BlockState oldState) {
 		//Prevent the disc from being ejected when broken (the default behaviour of this function is to drop all items in the inventory).
 	}
@@ -133,19 +126,43 @@ public class BoomboxBlockEntity extends BlockEntity implements ContainerSingleIt
 
 	@Override
 	public void clearContent() {
-		BlockContainerSingleItem.super.clearContent();
 		storage().clearContent();
 	}
 
+	private BoomboxStorageInventory storage() {
+		return new BoomboxStorageInventory(boombox, this::setChanged, false);
+	}
+
 	@Override
-	public void setTheItem(ItemStack stack) {
-		var prev = this.boombox.update(
-			BoomboxComponents.BOOMBOX, BoomboxInvData.EMPTY,
-			boombox -> boombox.withItem(stack)
-		);
-		BoomboxItem.updateStackChange(
-			EntityRef.fromBlock(this), prev != null ? prev.getItem() : ItemStack.EMPTY, boombox
-		);
+	public int getContainerSize() {
+		return storage().getContainerSize();
+	}
+
+	@Override
+	public boolean isEmpty() {
+		return storage().isEmpty();
+	}
+
+	@Override
+	public ItemStack getItem(int slot) {
+		return storage().getItem(slot);
+	}
+
+	@Override
+	public ItemStack removeItem(int slot, int count) {
+		return storage().removeItem(slot, count);
+	}
+
+	@Override
+	public ItemStack removeItemNoUpdate(int slot) {
+		return storage().removeItemNoUpdate(slot);
+	}
+
+	@Override
+	public void setItem(int slot, ItemStack stack) {
+		var prev = BoomboxItem.getDiscFromBoombox(boombox).orElse(ItemStack.EMPTY);
+		storage().setItem(slot, stack);
+		BoomboxItem.updateStackChange(EntityRef.fromBlock(this), prev, boombox);
 	}
 
 	@Override
@@ -153,43 +170,9 @@ public class BoomboxBlockEntity extends BlockEntity implements ContainerSingleIt
 		return 1;
 	}
 
-	// Slot 0 is the disc, the rest storage, so hoppers reach both.
-	private BoomboxStorageInventory storage() {
-		return new BoomboxStorageInventory(boombox, this::setChanged);
-	}
-
 	@Override
-	public int getContainerSize() {
-		return 1 + storage().getContainerSize();
-	}
-
-	@Override
-	public boolean isEmpty() {
-		return getTheItem().isEmpty() && storage().isEmpty();
-	}
-
-	@Override
-	public ItemStack getItem(int slot) {
-		return slot == 0 ? getTheItem() : storage().getItem(slot - 1);
-	}
-
-	@Override
-	public ItemStack removeItem(int slot, int count) {
-		return slot == 0 ? splitTheItem(count) : storage().removeItem(slot - 1, count);
-	}
-
-	@Override
-	public ItemStack removeItemNoUpdate(int slot) {
-		return slot == 0 ? splitTheItem(1) : storage().removeItemNoUpdate(slot - 1);
-	}
-
-	@Override
-	public void setItem(int slot, ItemStack stack) {
-		if (slot == 0) {
-			setTheItem(stack);
-		} else {
-			storage().setItem(slot - 1, stack);
-		}
+	public boolean stillValid(Player player) {
+		return Container.stillValidBlockEntity(this, player);
 	}
 
 	@Override

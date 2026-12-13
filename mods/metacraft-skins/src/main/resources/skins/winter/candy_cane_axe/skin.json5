@@ -1,0 +1,8 @@
+{
+	name: "Candy Cane Axe",
+	rarity: "rare",
+	released: "2026/12/13",
+	obtainable: true,
+	kind: "axe",
+	look: { model: "candy_cane_axe.json" },
+}
