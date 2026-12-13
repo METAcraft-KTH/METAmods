@@ -8,19 +8,42 @@ import net.minecraft.world.item.component.ItemContainerContents;
 import se.metacraft.portable_jukebox.item.BoomboxItem;
 import se.metacraft.portable_jukebox.item.components.BoomboxComponents;
 
+/**
+ * The stored discs. In the menu the disc in the current slot is shown glowing; the glow only ever exists
+ * in what the menu sends, never in what is saved.
+ */
 public class BoomboxStorageInventory implements Container {
 
 	private final ItemStack boombox;
 	private final Runnable onUpdate;
+	private final boolean glowCurrent;
 
-	public BoomboxStorageInventory(ItemStack boombox, Runnable onUpdate) {
+	public BoomboxStorageInventory(ItemStack boombox, Runnable onUpdate, boolean glowCurrent) {
 		this.boombox = boombox;
 		this.onUpdate = onUpdate;
+		this.glowCurrent = glowCurrent;
+	}
+
+	public static ItemStack glow(ItemStack disc) {
+		var copy = disc.copy();
+		copy.set(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, true);
+		return copy;
+	}
+
+	public static ItemStack clean(ItemStack disc) {
+		if (!Boolean.TRUE.equals(disc.get(DataComponents.ENCHANTMENT_GLINT_OVERRIDE))) return disc;
+		var copy = disc.copy();
+		copy.remove(DataComponents.ENCHANTMENT_GLINT_OVERRIDE);
+		return copy;
+	}
+
+	private boolean isCurrentSlot(int slot) {
+		return glowCurrent && Integer.valueOf(slot).equals(boombox.get(BoomboxComponents.CURRENT_SLOT));
 	}
 
 	@Override
 	public int getContainerSize() {
-		return boombox.getOrDefault(BoomboxComponents.STORAGE_SIZE, 0);
+		return BoomboxItem.storageSize(boombox);
 	}
 
 	@Override
@@ -32,7 +55,8 @@ public class BoomboxStorageInventory implements Container {
 	public ItemStack getItem(int slot) {
 		var items = BoomboxItem.getStorageList(boombox);
 		if (slot >= items.size()) return ItemStack.EMPTY;
-		return items.get(slot);
+		var disc = items.get(slot);
+		return isCurrentSlot(slot) && !disc.isEmpty() ? glow(disc) : disc;
 	}
 
 	@Override
@@ -55,6 +79,7 @@ public class BoomboxStorageInventory implements Container {
 
 	@Override
 	public void setItem(int slot, ItemStack stack) {
+		stack = clean(stack);
 		var items = BoomboxItem.getStorageList(boombox);
 		if (slot >= items.size()) return;
 		items.set(slot, stack);

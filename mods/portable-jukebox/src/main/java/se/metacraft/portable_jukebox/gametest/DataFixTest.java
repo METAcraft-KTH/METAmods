@@ -29,6 +29,7 @@ import java.lang.reflect.Method;
 import java.util.List;
 import java.util.Map;
 
+@SuppressWarnings("removal")
 public class DataFixTest implements CustomTestMethodInvoker {
 
 	private static Map<?, ?> upgradableItem() {
@@ -101,7 +102,7 @@ public class DataFixTest implements CustomTestMethodInvoker {
 			References.ITEM_STACK, new Dynamic<>(
 				JavaOps.INSTANCE,
 				Map.of(
-					"id", BoomboxItems.BOOMBOX.builtInRegistryHolder().key().identifier().toString(),
+					"id", BuiltInRegistries.ITEM.getKey(BoomboxItems.BOOMBOX).toString(),
 					"components", Map.of(
 						BuiltInRegistries.DATA_COMPONENT_TYPE.getKey(BoomboxComponents.BOOMBOX).toString(),
 						upgradableItem(),
@@ -129,9 +130,9 @@ public class DataFixTest implements CustomTestMethodInvoker {
 			References.BLOCK_ENTITY, new Dynamic<>(
 				JavaOps.INSTANCE,
 				Map.of(
-					"id", BoomboxBlocks.BlockEntities.BOOMBOX.builtInRegistryHolder().key().identifier().toString(),
+					"id", BuiltInRegistries.BLOCK_ENTITY_TYPE.getKey(BoomboxBlocks.BlockEntities.BOOMBOX).toString(),
 					"Jukebox", Map.of(
-						"id", BoomboxItems.BOOMBOX.builtInRegistryHolder().key().identifier().toString(),
+						"id", BuiltInRegistries.ITEM.getKey(BoomboxItems.BOOMBOX).toString(),
 						"components", Map.of(
 							BuiltInRegistries.DATA_COMPONENT_TYPE.getKey(BoomboxComponents.BOOMBOX).toString(),
 							upgradableItem(),
