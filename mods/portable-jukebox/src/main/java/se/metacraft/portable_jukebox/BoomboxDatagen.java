@@ -8,7 +8,6 @@ import net.fabricmc.fabric.api.datagen.v1.provider.FabricTagsProvider;
 import net.fabricmc.fabric.api.datagen.v1.provider.SimpleFabricLootTableSubProvider;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
-import net.minecraft.core.component.DataComponentPatch;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.tags.BlockTags;
@@ -20,7 +19,6 @@ import net.minecraft.world.level.storage.loot.entries.LootItem;
 import net.minecraft.world.level.storage.loot.entries.NestedLootTable;
 import net.minecraft.world.level.storage.loot.entries.TagEntry;
 import net.minecraft.world.level.storage.loot.entries.UniformContainerBase;
-import net.minecraft.world.level.storage.loot.functions.SetComponentsFunction;
 import net.minecraft.world.level.storage.loot.functions.SetContainerContents;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
 import net.minecraft.world.level.storage.loot.predicates.LootItemRandomChanceWithEnchantedBonusCondition;
@@ -28,11 +26,9 @@ import net.minecraft.world.level.storage.loot.providers.number.ints.ConstantValu
 import org.jspecify.annotations.NonNull;
 import se.metacraft.portable_jukebox.item.BoomboxItems;
 import se.metacraft.portable_jukebox.item.components.BoomboxComponents;
-import se.metacraft.portable_jukebox.item.components.BoomboxConfiguration;
 
 import java.util.HashMap;
 import java.util.Map;
-import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.BiConsumer;
 import java.util.function.Supplier;
@@ -60,9 +56,6 @@ public class BoomboxDatagen implements DataGeneratorEntrypoint {
 
 	public static class EntityLootTableGen extends SimpleFabricLootTableSubProvider {
 
-		private static final int VOLUME_RESOLUTION = 5;
-		private static final int SPEED_RESOLUTION = 20;
-
 		public static final ResourceKey<LootTable> PIGLIN_BOOMBOX_DROP = key("piglin_drop");
 
 		private final Map<ResourceKey<LootTable>, LootTable.Builder> map = new HashMap<>();
@@ -74,19 +67,9 @@ public class BoomboxDatagen implements DataGeneratorEntrypoint {
 			this.lookup = Suppliers.memoize(registryLookupFuture::join);
 		}
 
-		private float getAmountLinear(int currentRes, int maxRes, float minAmount, float maxAmount) {
-			float amount = maxAmount - minAmount;
-			return minAmount + amount * currentRes / maxRes;
-		}
-
-		private float getAmountLog10(int currentRes, int maxRes, float minAmount, float maxAmount) {
-			float amount = maxAmount - minAmount;
-			return (float) (minAmount + amount * Math.log10(currentRes+1) / Math.log10(maxRes+1));
-		}
-
 		private <T extends UniformContainerBase.Builder<T>> UniformContainerBase.Builder<T> applyBoomboxData(UniformContainerBase.Builder<T> builder) {
 			return builder.apply(
-				SetContainerContents.setContents(BoomboxComponents.Manipulators.BOOMBOX).withEntry(
+				SetContainerContents.setContents(BoomboxComponents.Manipulators.BOOMBOX_STORAGE).withEntry(
 					NestedLootTable.inlineLootTable(
 						LootTable.lootTable().withPool(
 							LootPool.lootPool().setRolls(
@@ -110,43 +93,14 @@ public class BoomboxDatagen implements DataGeneratorEntrypoint {
 			);
 		}
 
-		private void generateBoomboxes(
-			LootPool.Builder pool, int weightPerEntry, int qualityPerEntry
-		) {
-			for (int v = 0; v < VOLUME_RESOLUTION; v++) {
-				float volume = getAmountLinear(v, VOLUME_RESOLUTION, 0.5f, 1);
-				for (int p = 0; p < SPEED_RESOLUTION; p++) {
-					float speed = getAmountLog10(p, SPEED_RESOLUTION, 0.5f, 2.0f);
-					var components = DataComponentPatch.builder().set(
-						BoomboxComponents.BOOMBOX_CONFIGURATION,
-						new BoomboxConfiguration(
-							volume, speed
-						)
-					);
-					var builder = LootItem.lootTableItem(BoomboxItems.BOOMBOX).setWeight(weightPerEntry).setQuality(qualityPerEntry).apply(
-						Holder.direct(
-							new SetComponentsFunction(
-								Optional.empty(),
-								components.build()
-							)
-						)
-					);
-					pool.add(applyBoomboxData(builder));
-				}
-			}
-		}
-
 		private void generate() {
 			var table = LootTable.lootTable();
 			var pool = LootPool.lootPool().setRolls(
 				Holder.direct(new ConstantValue(1))
 			);
-			generateBoomboxes(pool,1, 1);
 			pool.add(
 				applyBoomboxData(
-					LootItem.lootTableItem(BoomboxItems.BOOMBOX).setQuality(
-						VOLUME_RESOLUTION*SPEED_RESOLUTION
-					).setWeight(VOLUME_RESOLUTION*SPEED_RESOLUTION)
+					LootItem.lootTableItem(BoomboxItems.BOOMBOX)
 				)
 			);
 			pool.when(

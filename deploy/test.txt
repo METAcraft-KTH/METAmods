@@ -44,6 +44,7 @@ pirkko
 traders
 trample-rules
 djul
+winter-dungeons
 
 #outside metamods
 external leukocyte-plus https://github.com/METAcraft-KTH/LeukocytePlus/releases/download/26.3-1.0.2/leukocyte-plus-1.0.2.jar sha256:73114419e7d4dde6e135aa997d3ccb8166ef9ab711154b6fd2bf1995eb5c3d6a

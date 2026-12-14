@@ -22,9 +22,7 @@ public interface ContainerComponentManipulatorsMixin {
 	private static <T> Stream<T> init(@NotNull Stream<T> original) {
 		//noinspection unchecked
 		return Stream.concat(
-			original, Stream.of(
-				(T) BoomboxComponents.Manipulators.BOOMBOX, (T) BoomboxComponents.Manipulators.BOOMBOX_STORAGE
-			)
+			original, Stream.of((T) BoomboxComponents.Manipulators.BOOMBOX_STORAGE)
 		);
 	}
 
