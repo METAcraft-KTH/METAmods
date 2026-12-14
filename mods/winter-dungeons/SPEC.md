@@ -1,6 +1,6 @@
 # Dungeon System Mod: Spec
 
-A server-side Fabric mod for **Minecraft Java 26.3** that runs admin-built Dungeons: players choose a difficulty on a lectern, wait in a Queue Zone during a 30-second countdown, are teleported in together, and play a timed Run that ends on Boss kill, time-out or wipe. When it ends, everyone is sent to an Exit Point.
+A server-side Fabric mod for **Minecraft Java 26.3** that runs admin-built Dungeons: players choose a difficulty on a lectern, wait in a Queue Zone during a 15-second countdown, are teleported in together, and play a timed Run that ends on Boss kill, time-out or wipe. When it ends, everyone is sent to an Exit Point.
 
 - **Vocabulary:** [GLOSSARY.md](GLOSSARY.md). Capitalised terms (Dungeon, Run, Participant, Trigger…) mean exactly what the glossary says.
 - **Where each decision came from:** the tickets in [wayfinder/](wayfinder/map.md). Each section below links its source.
@@ -38,7 +38,7 @@ Source: [Core behaviour](wayfinder/tickets/01-core-behaviour.md), [Item restrict
 - **Locked Dungeon** (a Run is active): no countdown. Players in the zone see `Winter in progress – 4:12 left`.
 - **Max players:** if a max is set and more players are in the zone, those who entered last aren't counted and see `Winter is full (6/6)`.
 - **Cooldown [user, 2026-12-13]:** who has played a Dungeon can't queue for it again for 5 minutes after the Run ended (`cooldownMinutes` in the config; 0 = off), whether they won, lost, fell or left. Not after a cancelled Run. They aren't counted, so the others can start without them; they see `You just played Winter - you can play again in 14:32` and can't use the lectern. It is real time and saved with the world (`cooldowns.dat`).
-- **Countdown (default 30 s, configurable)** runs while the zone has ≥ 1 counted player **and every counted player carries only Allowed Items** (§6).
+- **Countdown (default 15 s, configurable)** runs while the zone has ≥ 1 counted player **and every counted player carries only Allowed Items** (§6).
   - It **resets to full** when: the zone becomes empty; the difficulty is changed; a restricted item appears on any counted player (someone walks in with one, or picks one up).
   - It does **not** reset when one of several players leaves. That player simply isn't included.
   - If anyone carries restricted items, no countdown runs. The carrier sees which items, and everyone else sees who is blocking.
@@ -167,7 +167,7 @@ Source: [Run mobs](wayfinder/tickets/06-mob-spawning.md).
 
 - A **Trigger** is a named box. It fires **once per Run**, the first time a **living, online** Participant is inside it. The special Trigger `start` fires at Run start and has no box.
 - When a Trigger fires, each of its spawn points spawns its scaled mob count (§5) of its type at its position. If the Boss point belongs to this Trigger, the Boss spawns too. Mobs behind an unfired Trigger don't exist.
-- Spawn points may use **any vanilla mob type** (an illusioner would be invisible with the resource pack, §15). The Boss, his minions and the bridge's snowmen (§16) are the only custom mobs.
+- Spawn points may use **any vanilla mob type**. The Boss, his minions, the bridge's snowmen (§16) and the castle's guards are custom mobs with entity types of their own (§15).
 - **Run mobs** (all mobs spawned by a Run, including the Boss):
   - Tagged with the Run ID; the Boss also gets a Boss tag. Only the **current Run's** Boss dying ends that Run.
   - Persistent (never despawn) while their Run is active.
@@ -252,7 +252,7 @@ Source: [Data model](wayfinder/tickets/10-data-model.md).
 | What | Where | Notes |
 |---|---|---|
 | Dungeon setup | `<world>/dungeons/<name>.json`, one per Dungeon | Written by commands. Can be read, backed up or fixed by hand while the server is stopped. |
-| Shared settings | `config/dungeons.json` | Difficulty table, Boss base values, countdown length (30), Trigger defaults. Ships with the defaults above. `/dungeon reload`. |
+| Shared settings | `config/dungeons.json` | Difficulty table, Boss base values, countdown length (15), Trigger defaults. Ships with the defaults above. `/dungeon reload`. |
 | Allowed Items | data-pack item tag | §6 |
 | Active Runs | world `SavedData` | Dungeon, Run ID, difficulty, Participants, start time. Used to cancel at startup. |
 | Per-player Run state | persistent player attachment | Run ID, saved game mode, Exit Point coordinates, fallen flag. Cleared after the player is sent out. |
@@ -448,9 +448,10 @@ Only blocks in the block tag `dungeons:krampus_smashable` (leaves, wooden fences
 The killing blow starts his death animation (4 s): hazards and minions go, and the Run can no longer be lost (timer or everyone falling). Then he dies and the Run ends as Victory (in the Snowy Valley after the loot ceremony, section 21), with the time of the killing blow.
 
 ### How vanilla clients see him
-- Server-only mob class. Clients get an **illusioner** (2.15× size) as the hitbox, made invisible by the resource pack (plus a wider one, 2.2 blocks, that only takes players' hits and passes them on), with one **item display** per bone riding it. The server plays the Blockbench animations and sends each bone's transformation.
+- Every custom mob has its own server-side (Polymer) entity type, so data packs and selectors tell it from vanilla's mobs: `dungeons:krampus`, `krampus_hitbox`, `evil_elf`, `evil_snowman`, `toy_soldier`, `cursed_reindeer`, `cursed_caroler`, `bridge_snowman`, `gingerbread_arbalist`, `frost_golem`. Only a Run makes them (no `/summon`, never saved).
+- Clients get a display entity with one **item display** per bone riding it, and an invisible **piglin** of the mob's size (Krampus' is 2.15×) to hit (`HitStandIn`, as nether-rifts does it). Bones and piglin exist only for players (Polymer), not in the world. Spectators don't get the piglin, because they would see it as a ghost. Krampus has a wider hitbox too (2.2 blocks) that only takes players' hits and passes them on. **Blockbench Import Library** (BIL, as in nether-rifts) loads the Blockbench models, plays their animations and puts their textures in the shared resource pack; `ModelHolder` adds playing speed, blending between animations, the chain's stretching and where a bone is, which the fights need. What is thrown rides a `dungeons:prop`.
 - Not saved with the world. His chunk is kept loaded while his Run is active. If his Run ends without his death he vanishes.
-- Model and animations come from `krampus.bbmodel` through `tools/krampus/convert.py` (run again after changing a model; it takes several files, e.g. the minions and their props).
+- The models are `src/main/resources/model/dungeons/*.bbmodel`, made from the artist's files by `tools/krampus/convert.py` (run again after changing a model; it takes several files, e.g. the minions and their props).
 
 ### Resource pack
 In METAmods the assets are part of the shared Polymer resource pack, so the mod's own pack below is off by default.
@@ -680,5 +681,6 @@ Polymer items (`mc/item/DungeonItems`), from `/give` or the METAcraft creative t
 - **A tree** is up to 256 touching logs of one kind with naturally grown leaves (or wart blocks) beside them [proposed]. Every log counts as mined by the player: protection, drops and durability.
 - **Names and tooltips** [user]: bold; scythe dark green "Evil Elf Scythe", pickaxe and axe red "Santa's Elf's …", launcher light gray. Tooltips look like metacraft-skins' tokens: powers in blue, a blank line, the controls in gray.
 - **Snowball launcher** (`dungeons:snowball_launcher`) [numbers proposed]: 16 snowballs, shown as the bar on the item. Sneak + right-click switches between **single shot** (fast and precise, every 0.6 s) and **rapid fire** (4 in a row, less precise). Empty, it reloads in 8 s; unused for 3 s, it refills 1 per second. A click up to 0.2 s too early still counts. Clients draw the shoot animation at 20 frames per second at most, so its frames move the whole gun only a little.
+- **Damage [user, 2026-12-14]:** 1.5 hearts per snowball before armour, every one of a burst too.
 - **Freezing:** whoever its snowballs hit is fully frozen for 2.5 s, more per further hit, then thaws. Leather armour protects; players only where they may hurt each other.
 - The scythe, axe and launcher are Allowed Items; the pickaxe isn't.

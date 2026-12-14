@@ -10,6 +10,7 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -21,6 +22,8 @@ import net.minecraft.world.level.block.LeavesBlock;
 import se.metacraft.lib.util.helper.TestHelper;
 import se.metacraft.winter_dungeons.core.loot.MythicLoot;
 import se.metacraft.winter_dungeons.mc.item.DungeonItems;
+
+import java.util.Map;
 
 /** The custom items (SPEC.md section 23) in a player's hand on a real server. */
 final class CustomItemTests {
@@ -42,6 +45,20 @@ final class CustomItemTests {
 	private static ItemStack seenByClient(ServerPlayer player) {
 		return PolymerItemUtils.getPolymerItemStack(player.getMainHandItem(), player.connection.getPacketContext(),
 				player.registryAccess());
+	}
+
+	/** Everywhere a name shows: tooltips, the loot ceremony, and what the launcher says when it switches modes. */
+	static void names(GameTestHelper ctx) {
+		Map.of(DungeonItems.ELF_SCYTHE, "Evil Elf Scythe", DungeonItems.SANTAS_ELF_PICKAXE, "Santa's Elf's Pickaxe",
+				DungeonItems.SANTAS_ELF_AXE, "Santa's Elf's Axe", DungeonItems.SNOWBALL_LAUNCHER, "Snowball Launcher")
+				.forEach((item, name) -> {
+					ServerPlayer player = holding(ctx, item);
+					String server = player.getMainHandItem().getItemName().getString();
+					String client = seenByClient(player).getItemName().getString();
+					ctx.assertTrue(server.equals(name) && client.equals(name), name + " is called " + server + ", on clients " + client);
+					leave(player);
+				});
+		ctx.succeed();
 	}
 
 	private static void leave(ServerPlayer player) {
@@ -155,6 +172,7 @@ final class CustomItemTests {
 		var target = EntityTypes.COW.create(ctx.getLevel(), net.minecraft.world.entity.EntitySpawnReason.COMMAND);
 		target.setNoAi(true);
 		target.setNoGravity(true);
+		target.getAttribute(Attributes.KNOCKBACK_RESISTANCE).setBaseValue(1); // stays in the line of fire
 		target.snapTo(at.getX() + 0.5, at.getY() + 0.8, at.getZ() + 3.5, 0, 0);
 		ctx.getLevel().addFreshEntity(target);
 		player.snapTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, 0, 0);
@@ -168,6 +186,7 @@ final class CustomItemTests {
 		ctx.assertTrue(seenByClient(player).getDamageValue() == 1, "it fired twice at once");
 		// Clicked just before the cooldown ends, it fires once more by itself.
 		ctx.runAfterDelay(10, () -> use(player));
+		long[] fired = {0};
 		// One after the other: it refills while a snowball that never hits is waited for.
 		ctx.startSequence()
 				.thenWaitUntil(() -> ctx.assertTrue(target.isFullyFrozen(), "the target isn't frozen: " + target.getTicksFrozen()))
@@ -175,6 +194,27 @@ final class CustomItemTests {
 					// Nobody ticks a mock player.
 					player.getMainHandItem().inventoryTick(ctx.getLevel(), player, EquipmentSlot.MAINHAND);
 					ctx.assertTrue(seenByClient(player).getDamageValue() == 2, "the second click was lost");
+				})
+				.thenIdle(20)
+				.thenExecute(() -> {
+					// A burst: each of its four snowballs takes 1.5 hearts, though they hit right after each other.
+					target.getAttribute(Attributes.MAX_HEALTH).setBaseValue(100);
+					target.setHealth(100);
+					player.getCooldowns().removeCooldown(id("snowball_launcher")); // a mock player's never runs out
+					player.setShiftKeyDown(true);
+					use(player);
+					player.setShiftKeyDown(false);
+				})
+				.thenIdle(10) // it doesn't fire right after switching
+				.thenExecute(() -> {
+					use(player);
+					fired[0] = ctx.getLevel().getGameTime();
+				})
+				.thenWaitUntil(() -> {
+					player.getMainHandItem().inventoryTick(ctx.getLevel(), player, EquipmentSlot.MAINHAND);
+					// In time, or the frost has done the rest.
+					ctx.assertTrue(target.getHealth() <= 88 && ctx.getLevel().getGameTime() < fired[0] + 40, "the burst left " + target.getHealth() + " of 100, at "
+							+ target.position().subtract(player.position()) + ", ammo used: " + seenByClient(player).getDamageValue());
 				})
 				.thenExecute(() -> {
 					target.discard();

@@ -1,13 +1,16 @@
 package se.metacraft.winter_dungeons.mc.boss;
 
 import se.metacraft.winter_dungeons.core.boss.KrampusShapes;
-import se.metacraft.winter_dungeons.core.boss.Rig;
-import se.metacraft.winter_dungeons.core.boss.RigAnimator;
 import se.metacraft.winter_dungeons.core.bridge.BridgeConfig;
 import se.metacraft.winter_dungeons.core.bridge.BridgeThrow;
 import se.metacraft.winter_dungeons.mc.mixin.DisplayAccessor;
+import se.metacraft.winter_dungeons.mc.mob.DungeonMobs;
+import se.metacraft.winter_dungeons.mc.model.ModelHolder;
+import de.tomalbrc.bil.api.AnimatedEntity;
+import net.fabricmc.fabric.api.networking.v1.context.PacketContext;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.damagesource.DamageSource;
@@ -15,6 +18,7 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Display;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.ClipContext;
@@ -32,14 +36,31 @@ import java.util.UUID;
 
 /**
  * What the minions throw, freeze and call up: snowballs, present bombs, ice patches and ghost reindeer. Moved and
- * checked here rather than by vanilla projectiles; shown by a {@link RigModel}. Gone when the fight ends. The Bridge
+ * checked here rather than by vanilla projectiles; shown by a {@link ModelHolder}. Gone when the fight ends. The Bridge
  * has its own for its snowmen's snowballs.
  */
 public final class KrampusProps {
-	/** An invisible display the model's bones ride on. */
-	private static class Carrier extends Display.ItemDisplay {
+	/** An invisible display the model rides on. */
+	private static class Carrier extends Display.ItemDisplay implements AnimatedEntity {
+		private ModelHolder<Carrier> model;
+
 		private Carrier(ServerLevel level) {
-			super(EntityTypes.ITEM_DISPLAY, level);
+			super(DungeonMobs.PROP, level);
+		}
+
+		@Override
+		public ModelHolder<Carrier> getHolder() {
+			return model;
+		}
+
+		@Override
+		public EntityType<?> getPolymerEntityType(PacketContext context) {
+			return EntityTypes.ITEM_DISPLAY;
+		}
+
+		/** Its own data is an item display's already. */
+		@Override
+		public void modifyRawTrackedData(List<SynchedEntityData.DataValue<?>> data, ServerPlayer player, boolean initial) {
 		}
 
 		@Override
@@ -49,22 +70,17 @@ public final class KrampusProps {
 	}
 
 	private abstract static class Prop {
-		private final Rig rig;
-		private final RigAnimator animator;
-		private final RigModel model;
 		final Carrier carrier;
 		float yaw;
 		int age;
 
-		Prop(ServerLevel level, String rigName, String animation, Vec3 at, float yaw, float size) {
-			this.rig = Rig.load(rigName);
+		Prop(ServerLevel level, String model, String animation, Vec3 at, float yaw, float size) {
 			this.yaw = yaw;
-			animator = new RigAnimator(rig, animation);
 			carrier = new Carrier(level);
 			((DisplayAccessor) carrier).dungeons$setPosRotInterpolationDuration(2);
 			carrier.snapTo(at.x, at.y, at.z, 0f, 0f);
 			level.addFreshEntity(carrier);
-			model = new RigModel(level, carrier, rig, size, rig.place(animator.tick(), yaw));
+			carrier.model = ModelHolder.show(carrier, model, animation, yaw, size, 1, null);
 		}
 
 		/** One tick; false when it is over. */
@@ -79,19 +95,19 @@ public final class KrampusProps {
 		}
 
 		void play(String animation) {
-			animator.start(animation);
+			carrier.model.start(animation);
 		}
 
 		boolean played() {
-			return animator.finished();
+			return carrier.model.finished();
 		}
 
 		void animate() {
-			model.move(rig.place(animator.tick(), yaw));
+			carrier.model.face(yaw);
+			carrier.model.tick(1);
 		}
 
 		void discard() {
-			model.discard();
 			carrier.discard();
 		}
 	}
