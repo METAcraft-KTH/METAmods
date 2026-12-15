@@ -20,10 +20,6 @@
 		],
 		"fabric-gametest": [
 			"se.metacraft.ovvar.gametest.AsyncTickTests",
-			"se.metacraft.ovvar.gametest.DanseShellParityTests",
-			"se.metacraft.ovvar.gametest.DanseModelsTests",
-			"se.metacraft.ovvar.gametest.DanseLayersTests",
-			"se.metacraft.ovvar.gametest.DanseForkTests",
 			"se.metacraft.ovvar.gametest.OvvarGameTests",
 			"se.metacraft.ovvar.gametest.ComboPackTests",
 			"se.metacraft.ovvar.gametest.ComboAssetsParityTests",

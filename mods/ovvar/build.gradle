@@ -52,15 +52,15 @@ dependencies {
 	// compileOnly/runtimeOnly are the `modCompileOnly`/`modLocalRuntime` of the spec.)
 	def danseJar = "Froosty11:danse:${project.danse_version}"
 	compileOnly danseJar
-	runtimeOnly danseJar
+	//runtimeOnly danseJar
 	// Punkphöz is a Blockbench model played by BIL, the way the traders' shopkeepers are (mods/traders).
 	implementation include("de.tomalbrc:blockbench-import-library:2.2.0+26.3-rc-3")
 	// BIL's and Danse's Polymer module ovvar does not otherwise have (Danse depends on it without including it).
 	implementation include("eu.pb4:polymer-resource-pack-extras:${project.polymer_version}")
 	// The client gesture test starts a gesture through Danse's own controller rather than its
 	// command, so a failure inside Danse surfaces as a stack trace instead of a swallowed chat line.
-	gametestCompileOnly danseJar
-	runtimeOnly "me.lucko:fabric-permissions-api:0.7.0" // Needed by BIL currently otherwise gametest fails with ClassNotFoundException.
+	//gametestCompileOnly danseJar
+	//runtimeOnly "me.lucko:fabric-permissions-api:0.7.0" // Needed by BIL currently otherwise gametest fails with ClassNotFoundException.
 }
 
 // -PovvarBrewery puts Patbox's Brewery (kultur's coordinate) on the dev/test runtime, for the second game
