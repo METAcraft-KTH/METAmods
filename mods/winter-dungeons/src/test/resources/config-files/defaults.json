@@ -1,5 +1,5 @@
 {
-  "countdownSeconds": 30,
+  "countdownSeconds": 15,
   "cooldownMinutes": 5,
   "extraPlayerBonus": 0.5,
   "difficulties": {

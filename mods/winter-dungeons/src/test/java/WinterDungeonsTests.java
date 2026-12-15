@@ -1,4 +1,5 @@
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import de.tomalbrc.bil.BIL;
 import eu.pb4.polymer.resourcepack.api.PolymerResourcePackUtils;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.core.Registry;
@@ -30,6 +31,7 @@ import se.metacraft.winter_dungeons.core.loot.SkinLoot;
 import se.metacraft.winter_dungeons.core.queue.Cooldowns;
 import se.metacraft.winter_dungeons.mc.DungeonsMod;
 import se.metacraft.winter_dungeons.mc.loot.SkinTokens;
+import se.metacraft.winter_dungeons.mc.model.DungeonModels;
 import se.metacraft.winter_dungeons.mc.queue.CooldownsData;
 
 import java.nio.file.Files;
@@ -56,8 +58,11 @@ public class WinterDungeonsTests {
 					Registry.register(BuiltInRegistries.TEST_FUNCTION, id("axe"), CustomItemTests::axe);
 					Registry.register(BuiltInRegistries.TEST_FUNCTION, id("scythe"), CustomItemTests::scythe);
 					Registry.register(BuiltInRegistries.TEST_FUNCTION, id("launcher"), CustomItemTests::launcher);
+					Registry.register(BuiltInRegistries.TEST_FUNCTION, id("item_names"), CustomItemTests::names);
+					Registry.register(BuiltInRegistries.TEST_FUNCTION, id("mob_types"), DungeonMobTests::types);
+					Registry.register(BuiltInRegistries.TEST_FUNCTION, id("mob_model"), DungeonMobTests::model);
 				},
-				METAcraftLib::new, METAcraftCore::new, METAConfig::new, MetacraftSkins::new, DungeonsMod::new
+				METAcraftLib::new, METAcraftCore::new, METAConfig::new, MetacraftSkins::new, BIL::new, DungeonsMod::new
 		);
 	}
 
@@ -124,6 +129,22 @@ public class WinterDungeonsTests {
 	}
 
 	@Test
+	public void modelsHaveEveryAnimation() {
+		ModelTests.everyAnimationPlayedExists();
+	}
+
+	@Test
+	public void modelsStandOnTheGroundLookingSouth() {
+		ModelTests.standsOnTheGroundLookingSouth();
+	}
+
+	@Test
+	public void krampusFireFollowsHisBreath() {
+		ModelTests.fireOnlyShowsWhileBreathing();
+		ModelTests.hellfireTurnsOnceAroundWithoutSpinningBack();
+	}
+
+	@Test
 	public void everyMixinApplies() {
 		MixinEnvironment.getCurrentEnvironment().audit();
 	}
@@ -134,10 +155,13 @@ public class WinterDungeonsTests {
 		Files.createDirectories(pack.getParent());
 		PolymerResourcePackUtils.getInstance().build(pack);
 		try (ZipFile zip = new ZipFile(pack.toFile())) {
-			for (String file : new String[] {"dungeons/items/krampus", "dungeons/textures/item", "dungeons/items/snowball_launcher_reloading", "minecraft/textures/gui/sprites/boss_bar/notched_6_progress.png"}) {
+			for (String file : new String[] {"bil/models/item/krampus", "bil/textures/item/evil_elf", "dungeons/textures/item", "dungeons/items/snowball_launcher_reloading", "minecraft/textures/gui/sprites/boss_bar/notched_6_progress.png"}) {
 				assertTrue(zip.stream().anyMatch(e -> e.getName().startsWith("assets/" + file)), file + " is missing");
 			}
 			assertNotNull(zip.getEntry("pack.mcmeta"));
+			for (String model : DungeonModels.NAMES) {
+				assertTrue(ModelTests.clientsTakeEveryBone(zip, model) > 0, model + " isn't in the pack");
+			}
 		}
 	}
 }

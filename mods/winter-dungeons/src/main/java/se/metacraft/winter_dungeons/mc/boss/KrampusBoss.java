@@ -1,5 +1,6 @@
 package se.metacraft.winter_dungeons.mc.boss;
 
+import de.tomalbrc.bil.api.AnimatedEntity;
 import se.metacraft.winter_dungeons.core.boss.BossScaling;
 import se.metacraft.winter_dungeons.core.boss.HitWindows;
 import se.metacraft.winter_dungeons.core.boss.KrampusAttack;
@@ -12,8 +13,6 @@ import se.metacraft.winter_dungeons.core.boss.KrampusStats;
 import se.metacraft.winter_dungeons.core.boss.KrampusTarget;
 import se.metacraft.winter_dungeons.core.boss.MinionKind;
 import se.metacraft.winter_dungeons.core.boss.MobScaling;
-import se.metacraft.winter_dungeons.core.boss.Rig;
-import se.metacraft.winter_dungeons.core.boss.RigAnimator;
 import se.metacraft.winter_dungeons.core.geometry.Point;
 import se.metacraft.winter_dungeons.core.run.Run;
 import se.metacraft.winter_dungeons.mc.DungeonsMod;
@@ -21,6 +20,9 @@ import se.metacraft.winter_dungeons.mc.DungeonsServer;
 import se.metacraft.winter_dungeons.mc.minion.KrampusMinion;
 import se.metacraft.winter_dungeons.mc.minion.KrampusMinions;
 import se.metacraft.winter_dungeons.mc.minion.MinionHost;
+import se.metacraft.winter_dungeons.mc.mob.DungeonMobs;
+import se.metacraft.winter_dungeons.mc.mob.HitStandIn;
+import se.metacraft.winter_dungeons.mc.model.ModelHolder;
 import se.metacraft.winter_dungeons.mc.run.Participants;
 import se.metacraft.winter_dungeons.mc.run.RunController;
 import se.metacraft.winter_dungeons.mc.run.SmashedBlocks;
@@ -46,7 +48,6 @@ import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.monster.Monster;
@@ -58,7 +59,6 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
-import org.joml.Vector3f;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -70,12 +70,12 @@ import java.util.Set;
 import java.util.UUID;
 
 /**
- * Krampus, the Boss (SPEC.md section 15). A server-only mob: vanilla clients get an illusioner, which the
- * resource pack makes invisible, as the hitbox, and see {@link RigModel} riding it. It isn't saved; its chunk
+ * Krampus, the Boss (SPEC.md section 15). Vanilla clients get an invisible hitbox
+ * ({@link HitStandIn}), and see a {@link ModelHolder} riding it. It isn't saved; its chunk
  * is kept loaded while its Run is active. Which attack comes next is decided by {@link KrampusBrain}; this class
  * plays it out against the animation's timing (tick numbers below match the Blockbench animations).
  */
-public final class KrampusBoss extends Monster implements MinionHost {
+public final class KrampusBoss extends Monster implements MinionHost, AnimatedEntity {
 	public static final String NAME = "Krampus";
 
 	private enum State { SPAWN, HUNT, ATTACK, CHARGING, STUNNED, RETURN, RECHARGE, RAGE, DYING }
@@ -129,7 +129,6 @@ public final class KrampusBoss extends Monster implements MinionHost {
 	private final MobScaling minionScaling;
 	private final int fewestMinions;
 	private final KrampusBrain brain;
-	private final RigAnimator animator;
 	private final KrampusEffects effects = new KrampusEffects(this);
 	private final ServerBossEvent bar;
 	private final List<KrampusMinion> minions = new ArrayList<>();
@@ -140,9 +139,9 @@ public final class KrampusBoss extends Monster implements MinionHost {
 	private final Set<UUID> struck = new HashSet<>();
 	private final Map<UUID, Integer> scorchedAt = new HashMap<>();
 
-	private RigModel model;
+	/** {@code null} until he has appeared. */
+	private ModelHolder<KrampusBoss> model;
 	private KrampusHitbox hitbox;
-	private Map<String, Rig.Placement> placements;
 	private State state = State.SPAWN;
 	private int stateTicks;
 	private KrampusAttack attack;
@@ -185,13 +184,12 @@ public final class KrampusBoss extends Monster implements MinionHost {
 	private float stretch = 1;
 
 	public KrampusBoss(ServerLevel level, UUID runId, BossScaling scaling, MobScaling minionScaling) {
-		super(EntityTypes.ILLUSIONER, level);
+		super(DungeonMobs.KRAMPUS, level);
 		this.runId = runId;
 		this.minionScaling = minionScaling;
 		this.fewestMinions = scaling.minions();
 		this.damageTaken = KrampusStats.damageTaken(scaling);
 		this.brain = new KrampusBrain(getRandom()::nextInt);
-		this.animator = new RigAnimator(rig(), "spawn");
 		this.bar = new ServerBossEvent(UUID.randomUUID(),
 				Component.literal(NAME).withStyle(ChatFormatting.RED, ChatFormatting.BOLD),
 				BossEvent.BossBarColor.YELLOW, BossEvent.BossBarOverlay.NOTCHED_6);
@@ -206,18 +204,19 @@ public final class KrampusBoss extends Monster implements MinionHost {
 		xpReward = 0;
 	}
 
-	static Rig rig() {
-		return Rig.load("krampus");
+	@Override
+	public ModelHolder<KrampusBoss> getHolder() {
+		return model;
 	}
 
 	/** Call once he is in the world: the model rides him. */
 	public void appear(ServerLevel level) {
 		facing = getYRot();
 		home = position();
-		placements = rig().place(animator.tick(), facing);
-		model = new RigModel(level, this, rig(), 1f, placements);
+		model = ModelHolder.show(this, "krampus", "spawn", facing, 1, 1, CHAIN);
 		hitbox = new KrampusHitbox(level, this);
 		level.addFreshEntity(hitbox);
+		HitStandIn.attach(hitbox);
 		KrampusEffects.sound(level, position(), "minecraft:entity.ender_dragon.growl", 3f, 0.6f);
 	}
 
@@ -254,8 +253,10 @@ public final class KrampusBoss extends Monster implements MinionHost {
 		}
 		turnModel();
 		stretch += Math.clamp(stretchNow() - stretch, -0.3f, 0.3f);
-		placements = rig().place(animator.tick(playbackSpeed()), facing, CHAIN, stretch);
-		model.move(placements, jolt.toVector3f());
+		model.tick(playbackSpeed());
+		model.face(facing);
+		model.stretch(stretch);
+		model.aside(jolt);
 		jolt = jolt.lengthSqr() < 1e-4 ? Vec3.ZERO : jolt.scale(0.6);
 		if (hurtTicks > 0 && --hurtTicks == 0 && flashAgain) {
 			flashAgain = false;
@@ -294,7 +295,7 @@ public final class KrampusBoss extends Monster implements MinionHost {
 				if (stateTicks % 4 == 0) {
 					level.sendParticles(ParticleTypes.CRIT, getX(), getY() + 4, getZ(), 4, 0.5, 0.2, 0.5, 0.05);
 				}
-				if (animator.finished()) {
+				if (model.finished()) {
 					hunt();
 				}
 			}
@@ -319,7 +320,7 @@ public final class KrampusBoss extends Monster implements MinionHost {
 		state = next;
 		stateTicks = 0;
 		struck.clear();
-		animator.start(animation);
+		model.start(animation);
 	}
 
 	private void hunt() {
@@ -475,10 +476,10 @@ public final class KrampusBoss extends Monster implements MinionHost {
 			} else if (prey != null) {
 				face(prey, TURN);
 			}
-			if (hurtPause > 0 && animator.current().equals("hurt") && !animator.finished() && !walking) {
+			if (hurtPause > 0 && model.current().equals("hurt") && !model.finished() && !walking) {
 				return;
 			}
-			animator.keep(walking ? raging ? "walk_rage" : "walk" : raging ? "idle_rage" : "idle");
+			model.keep(walking ? raging ? "walk_rage" : "walk" : raging ? "idle_rage" : "idle");
 		} else {
 			setYRot(facing);
 		}
@@ -493,15 +494,12 @@ public final class KrampusBoss extends Monster implements MinionHost {
 
 	/** Where a bone's pivot is in the world. */
 	private Vec3 bone(String name) {
-		Vector3f at = placements.get(name).pivot();
-		return position().add(at.x, at.y, at.z);
+		return model.bone(name);
 	}
 
 	/** The way a bone points (its model's north). */
 	private Vec3 boneDirection(String name) {
-		// The placement includes an item display's half turn, so the model's north is +Z here.
-		Vector3f to = placements.get(name).rotation().transform(new Vector3f(0, 0, 1));
-		return new Vec3(to.x, to.y, to.z);
+		return model.direction(name);
 	}
 
 	// ---- phases ----
@@ -538,7 +536,7 @@ public final class KrampusBoss extends Monster implements MinionHost {
 		} else if (stateTicks == 34) {
 			KrampusEffects.sound(level, position(), "minecraft:entity.ravager.roar", 3f, 0.5f);
 		}
-		if (animator.finished()) {
+		if (model.finished()) {
 			home = position(); // where he landed
 			hunt();
 		}
@@ -576,7 +574,7 @@ public final class KrampusBoss extends Monster implements MinionHost {
 			bar.setCreateWorldFog(true);
 			foes.forEach(this::freeze);
 		}
-		if (animator.finished()) {
+		if (model.finished()) {
 			raging = true;
 			summoning = minions.isEmpty();
 			hunt();
@@ -708,7 +706,7 @@ public final class KrampusBoss extends Monster implements MinionHost {
 	/** Attacks play faster than animated: runs every animation tick that passed, so none is skipped. */
 	private void playAttack(ServerLevel level, List<ServerPlayer> foes) {
 		stateTicks--; // counted below, in animation ticks
-		while (state == State.ATTACK && stateTicks < animator.elapsed()) {
+		while (state == State.ATTACK && stateTicks < model.elapsed()) {
 			stateTicks++;
 			tickAttack(level, foes);
 		}
@@ -727,7 +725,7 @@ public final class KrampusBoss extends Monster implements MinionHost {
 			case BELL_OF_TERROR -> tickBell(level);
 			case CHARGE -> tickChargeStart(level);
 		}
-		if (state == State.ATTACK && stateTicks >= rig().lengthTicks(animator.current())) {
+		if (state == State.ATTACK && stateTicks >= model.length()) {
 			if (attack == KrampusAttack.NAUGHTY_SACK) {
 				land(level, landings.size() - landed); // whoever isn't out yet
 			}
@@ -793,20 +791,20 @@ public final class KrampusBoss extends Monster implements MinionHost {
 		hold();
 		String suffix = raging ? "_rage" : "";
 		String end = "recharge_end" + suffix;
-		if (animator.current().equals(end)) {
-			if (animator.finished()) {
+		if (model.current().equals(end)) {
+			if (model.finished()) {
 				hunt();
 			}
 			return;
 		}
-		if (animator.current().equals("recharge_start" + suffix)) {
+		if (model.current().equals("recharge_start" + suffix)) {
 			if (stateTicks == 4) {
 				KrampusEffects.sound(level, position(), "minecraft:block.beacon.activate", 2f, 0.6f);
 			}
-			if (!animator.finished()) {
+			if (!model.finished()) {
 				return;
 			}
-			animator.start("recharge_loop" + suffix);
+			model.start("recharge_loop" + suffix);
 		}
 		double heal = recharge.tick(minions.size());
 		setHealth((float) Math.min(getMaxHealth(), getHealth() + heal * getMaxHealth()));
@@ -829,7 +827,7 @@ public final class KrampusBoss extends Monster implements MinionHost {
 			KrampusEffects.sound(level, position(), "minecraft:block.beacon.ambient", 2f, 0.7f);
 		}
 		if (recharge.over(minions.size()) || getHealth() >= getMaxHealth()) {
-			animator.start(end);
+			model.start(end);
 			KrampusEffects.sound(level, position(), "minecraft:block.beacon.deactivate", 2f, 0.7f);
 			KrampusEffects.sound(level, position(), "minecraft:entity.ravager.roar", 2f, 0.7f);
 		}
@@ -1158,7 +1156,7 @@ public final class KrampusBoss extends Monster implements MinionHost {
 			KrampusEffects.sound(level, position(), "minecraft:entity.ravager.step", 2.5f, 0.6f);
 			KrampusEffects.sound(level, position(), "minecraft:block.note_block.bass", 2.5f, 0.5f + stateTicks * 0.04f);
 		}
-		if (stateTicks >= rig().lengthTicks("charge_start")) {
+		if (stateTicks >= model.length()) {
 			chargeFrom = position();
 			lastCharge = position();
 			charge = new KrampusCharge(raging ? 1.3 : 1.1, chargingHome ? flatHome()
@@ -1314,7 +1312,7 @@ public final class KrampusBoss extends Monster implements MinionHost {
 			showHit(level, source, amount);
 			if (state == State.HUNT && hurtPause == 0) {
 				hurtPause = 50;
-				animator.start("hurt");
+				model.start("hurt");
 			}
 		}
 		return hurt;
@@ -1434,7 +1432,6 @@ public final class KrampusBoss extends Monster implements MinionHost {
 		super.remove(reason);
 		bar.removeAllPlayers();
 		if (model != null) {
-			model.discard();
 			hitbox.discard();
 		}
 		if (level() instanceof ServerLevel level) {

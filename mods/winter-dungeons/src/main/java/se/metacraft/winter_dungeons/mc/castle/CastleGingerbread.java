@@ -12,6 +12,7 @@ import net.minecraft.world.phys.Vec3;
 import se.metacraft.winter_dungeons.mc.boss.KrampusEffects;
 import se.metacraft.winter_dungeons.mc.boss.RiggedMob;
 import se.metacraft.winter_dungeons.mc.minion.KrampusMinions;
+import se.metacraft.winter_dungeons.mc.mob.DungeonMobs;
 
 import java.util.Comparator;
 import java.util.List;
@@ -52,7 +53,7 @@ final class CastleGingerbread extends RiggedMob {
 
 	/** @param firstShot ticks until it may first shoot, so that the two don't shoot at once */
 	CastleGingerbread(ServerLevel level, CastleGuards guards, int firstShot) {
-		super(level, "gingerbread_arbalist", 1);
+		super(DungeonMobs.GINGERBREAD_ARBALIST, level, "gingerbread_arbalist", 1);
 		this.guards = guards;
 		this.firstShot = firstShot;
 		KrampusMinions.set(this, Attributes.MAX_HEALTH, HEALTH);
