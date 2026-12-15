@@ -86,7 +86,7 @@ public final class OvvarEnchantmentClientTests implements FabricClientGameTest {
 					// Polymer sends the server tooltip as lore, each line a white, non-italic parent around the
 					// enchantment's own (red) name, so the colour that shows is the one the text resolves to.
 					java.util.Set<TextColor> shown = new java.util.HashSet<>();
-					curse.visit((style, text) -> {
+					curse.visitWithoutResult((style, text) -> {
 						if (!text.isBlank()) shown.add(style.getColor());
 						return java.util.Optional.empty();
 					}, Style.EMPTY);
