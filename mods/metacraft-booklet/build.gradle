@@ -35,7 +35,7 @@ dependencies {
 	runtimeOnly(project(path: ":mods:metacraft-qol"))
 	runtimeOnly(project(path: ":mods:metacraft-kultur"))
 	runtimeOnly(project(path: ":mods:moredyes"))
-//	runtimeOnly(project(path: ":mods:nether-rifts"))
+	runtimeOnly(project(path: ":mods:nether-rifts"))
 	runtimeOnly(project(path: ":mods:metacraft-player-trading"))
 	runtimeOnly(project(path: ":mods:pirkko"))
 	runtimeOnly(project(path: ":mods:metacraft-repair-fix"))
