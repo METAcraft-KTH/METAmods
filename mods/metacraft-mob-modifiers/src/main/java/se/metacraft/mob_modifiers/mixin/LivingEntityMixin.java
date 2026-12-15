@@ -28,6 +28,7 @@ import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import org.objectweb.asm.Opcodes;
 import org.spongepowered.asm.mixin.injection.Slice;
+import org.spongepowered.asm.mixin.transformer.meta.MixinMerged;
 import se.metacraft.mob_modifiers.util.Particles;
 import se.metacraft.mob_modifiers.METAcraftMobModifiers;
 import org.jetbrains.annotations.Nullable;
@@ -41,6 +42,10 @@ import se.metacraft.mob_modifiers.extensions.ChickenExtensions;
 import se.metacraft.mob_modifiers.extensions.LivingEntityExtensions;
 import se.metacraft.mob_modifiers.entity.EntityParameters;
 
+import java.lang.reflect.Field;
+import java.lang.reflect.InvocationTargetException;
+import java.lang.reflect.Method;
+import java.util.Arrays;
 import java.util.Optional;
 import java.util.Set;
 
@@ -146,6 +151,26 @@ public abstract class LivingEntityMixin extends Entity implements LivingEntityEx
 	@Unique
 	private static final String UPDATE_ATTACK_TARGET_TASK = StartAttacking.class.getName();
 
+	@Unique
+	private static final Method INIT_POSSIBLE_BEHAVIOURS_LITHIUM;
+
+	static {
+		Method selectedMethod = null;
+		for (var method : Brain.class.getDeclaredMethods()) {
+			if (
+				method.getName().contains("lithium$initPossibleBehaviors") &&
+				Optional.ofNullable(
+					method.getAnnotation(MixinMerged.class)
+				).map(
+					annotation -> annotation.mixin().equals("net.caffeinemc.mods.lithium.mixin.ai.task.launch.BrainMixin")
+				).orElse(false)
+			) {
+				selectedMethod = method;
+			}
+		}
+		INIT_POSSIBLE_BEHAVIOURS_LITHIUM = selectedMethod;
+	}
+
 	@Inject(method = "readAdditionalSaveData", at = @At("RETURN"))
 	public void fromNBT(ValueInput nbt, CallbackInfo ci) {
 		isHostile = nbt.getBooleanOr(EntityParameters.IS_HOSTILE, false);
@@ -156,6 +181,11 @@ public abstract class LivingEntityMixin extends Entity implements LivingEntityEx
 			hasAngerParticles = true;
 		}
 		if (isHostile && (Object) this instanceof Mob) {
+			try {
+				INIT_POSSIBLE_BEHAVIOURS_LITHIUM.invoke(brain);
+			} catch (IllegalAccessException | InvocationTargetException e) {
+				throw new RuntimeException(e);
+			}
 			((BrainAccessor) this.brain).getAvailableBehaviorsByPriority().forEach((id, tasks) -> {
 				tasks.forEach((activity, taskSet) -> {
 					taskSet.removeIf(task -> {
