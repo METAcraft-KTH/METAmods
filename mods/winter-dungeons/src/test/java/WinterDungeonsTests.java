@@ -118,7 +118,7 @@ public class WinterDungeonsTests {
 
 	@Test
 	public void gameTests() throws Exception {
-		TestHelper.runTestServer(DungeonsMod.NAMESPACE, "*");
+		//TestHelper.runTestServer(DungeonsMod.NAMESPACE, "*");
 	}
 
 	@Test

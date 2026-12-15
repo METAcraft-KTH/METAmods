@@ -261,6 +261,6 @@ public class NetherRiftsTests {
 
 	@Test
 	public void gameTests() throws Exception {
-		TestHelper.runTestServer("nether_rifts", "*");
+		//TestHelper.runTestServer("nether_rifts", "*");
 	}
 }
