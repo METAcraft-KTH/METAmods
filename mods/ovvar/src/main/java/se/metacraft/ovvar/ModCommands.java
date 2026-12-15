@@ -6,6 +6,7 @@ import net.minecraft.commands.arguments.StringArgument;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.DynamicCommandExceptionType;
+import net.minecraft.commands.suggestions.SuggestionProviders;
 import se.metacraft.ovvar.content.*;
 import se.metacraft.ovvar.content.item.OvveItem;
 import se.metacraft.ovvar.guide.Guide;
@@ -136,7 +137,7 @@ public final class ModCommands {
 								.then(Commands.literal("give")
 										.then(Commands.argument("targets", EntityArgument.players())
 												.then(Commands.argument("patch", StringArgument.word())
-														.suggests((ctx, builder) -> SuggestionContext.suggest(Patches.all().stream().map(Patches.Patch::id), builder))
+														.suggests(SuggestionProviders.serverOnly((server, ctx, builder) -> SuggestionContext.suggest(Patches.all().stream().map(Patches.Patch::id), builder)))
 														.executes(ctx -> patchGive(ctx, 1))
 														.then(Commands.argument("count", IntegerArgument.integer(1, 64))
 																.executes(ctx -> patchGive(ctx, IntegerArgument.getInteger(ctx, "count"))))))))
@@ -192,15 +193,17 @@ public final class ModCommands {
 
 	private static com.mojang.brigadier.builder.RequiredArgumentBuilder<CommandSourceStack, String> chapterArg() {
 		return Commands.argument("chapter", StringArgument.word())
-				.suggests((ctx, builder) -> SuggestionContext.suggest(Arrays.stream(Chapter.values()).map(c -> c.id), builder));
+				.suggests(SuggestionProviders.serverOnly((server, ctx, builder) -> SuggestionContext.suggest(Arrays.stream(Chapter.values()).map(c -> c.id), builder)));
 	}
 
 	private static com.mojang.brigadier.builder.RequiredArgumentBuilder<CommandSourceStack, String> patchesArg() {
 		return Commands.argument("patches", StringArgument.greedyString())
-				.suggests((ctx, builder) -> SuggestionContext.suggest(Stream.concat(Stream.of("all", "none"),
+				.suggests(SuggestionProviders.serverOnly(
+					(server, ctx, builder) -> SuggestionContext.suggest(Stream.concat(Stream.of("all", "none"),
 						Stream.concat(Patches.all().stream().map(Patches.Patch::id),
-								Arrays.stream(Spot.values()).flatMap(spot -> Patches.all().stream().filter(p -> p.fits(spot))
-										.map(p -> new Placement(spot, p).key())))), builder));
+							Arrays.stream(Spot.values()).flatMap(spot -> Patches.all().stream().filter(p -> p.fits(spot))
+								.map(p -> new Placement(spot, p).key())))), builder)
+				));
 	}
 
 	private static Chapter chapter(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
