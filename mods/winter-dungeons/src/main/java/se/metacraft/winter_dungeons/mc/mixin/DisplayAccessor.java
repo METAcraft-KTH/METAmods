@@ -1,11 +1,9 @@
 package se.metacraft.winter_dungeons.mc.mixin;
 
 import com.mojang.math.Transformation;
-import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.util.Brightness;
 import net.minecraft.world.entity.Display;
 import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.gen.Accessor;
 import org.spongepowered.asm.mixin.gen.Invoker;
 
 /** Display setters are private: the board sign always faces the player, Krampus' bones move every tick. */
@@ -31,9 +29,4 @@ public interface DisplayAccessor {
 
 	@Invoker("setGlowColorOverride")
 	void dungeons$setGlowColorOverride(int rgb);
-
-	@Accessor("DATA_TRANSFORMATION_INTERPOLATION_START_DELTA_TICKS_ID")
-	static EntityDataAccessor<Integer> dungeons$interpolationStart() {
-		throw new AssertionError();
-	}
 }

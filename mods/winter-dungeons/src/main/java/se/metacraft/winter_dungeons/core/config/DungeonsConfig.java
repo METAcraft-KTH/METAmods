@@ -66,7 +66,7 @@ public record DungeonsConfig(int countdownSeconds, double extraPlayerBonus,
 		table.put(Difficulty.EASY, new DifficultySettings(1.0, 1.0, 1.0, 1.0));
 		table.put(Difficulty.NORMAL, new DifficultySettings(1.5, 1.25, 1.5, 1.0));
 		table.put(Difficulty.HARD, new DifficultySettings(2.0, 1.5, 2.0, 1.0));
-		return new DungeonsConfig(30, 0.5, table, new BossSettings(5.0, 1.5), SpectatorMode.LOCK);
+		return new DungeonsConfig(15, 0.5, table, new BossSettings(5.0, 1.5), SpectatorMode.LOCK);
 	}
 
 	public DifficultySettings difficulty(Difficulty difficulty) {

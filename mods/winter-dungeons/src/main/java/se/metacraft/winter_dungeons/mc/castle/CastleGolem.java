@@ -14,6 +14,7 @@ import net.minecraft.world.phys.Vec3;
 import se.metacraft.winter_dungeons.mc.boss.KrampusEffects;
 import se.metacraft.winter_dungeons.mc.boss.RiggedMob;
 import se.metacraft.winter_dungeons.mc.minion.KrampusMinions;
+import se.metacraft.winter_dungeons.mc.mob.DungeonMobs;
 
 import java.util.Comparator;
 import java.util.List;
@@ -40,7 +41,7 @@ final class CastleGolem extends RiggedMob {
 	private Vec3 aim;
 
 	CastleGolem(ServerLevel level, CastleGuards guards) {
-		super(level, "frost_golem", 1);
+		super(DungeonMobs.FROST_GOLEM, level, "frost_golem", 1);
 		this.guards = guards;
 		KrampusMinions.set(this, Attributes.MAX_HEALTH, HEALTH);
 		KrampusMinions.set(this, Attributes.ARMOR, ARMOR);

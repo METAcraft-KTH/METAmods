@@ -198,7 +198,7 @@ exactly as before.
 **B5 ☐ Changing the difficulty**
 Steps: Alex and Sam both stand in the zone, Sam has the menu open. During the countdown, Alex clicks Red Wool.
 Expected: both see `A: Alex set difficulty to Hard – countdown restarted` for about 3 s. The countdown goes
-back to 30 (`Winter (Hard) – starting in 30s · 2 players`). Sam's open menu updates: Hard now has the glint
+back to 15 (`Winter (Hard) – starting in 15s · 2 players`). Sam's open menu updates: Hard now has the glint
 and `✔ Selected`. Clicking the already-selected wool doesn't restart anything.
 
 **B6 ☐ Refusals (no book view in any case)**
@@ -225,7 +225,7 @@ in red. After the Run, the menu shows Normal selected again. (Once, with `settim
 
 **C1 ☐ Countdown and start (1 player)**
 Steps: Alex (Survival, Allowed Items only) walks into the zone and waits.
-Expected: `A: Winter (Normal) – starting in 30s · 1 player`, counting down. For the last 5 s the text is
+Expected: `A: Winter (Normal) – starting in 15s · 1 player`, counting down. For the last 5 s the text is
 `A: Winter – starting in 5` … `1`, with a click sound each second. At 0: Alex is teleported to the Start
 Point facing the corridor, is in **Adventure**, and sees `T: Winter` / `Normal · 1:00`.
 
@@ -590,7 +590,7 @@ Done by the server owner and a friend, on **vanilla** clients, before going live
 Accept the resource pack when joining. Useful: `/effect give @s minecraft:resistance infinite 3 true`,
 `/damage @e[tag=dungeons.boss,limit=1] <n> minecraft:player_attack by @s`.
 
-- **N1 ☐ Model:** he is fully textured (no purple/black), moves smoothly, and no illusioner is visible, also to a
+- **N1 ☐ Model:** he is fully textured (no purple/black), moves smoothly, and no piglin is visible, also to a
   fallen Participant. Declining the pack and rejoining shows purple boxes instead, and nothing breaks.
 - **N2 ☐ Phase 1:** quick claws up close; Chain Whip (7.5 blocks, knockback + slow), Hellfire Breath (spins, circle of fire that leaves no burning ground, never hurts him) and Charge (bends towards you).
 - **N3 ☐ Charge:** red line; a hit costs 6 hearts through any armour, launches you up and back, and he brakes; a second player hit while he brakes loses less. Never more than 25 blocks. Smashes leaves/fences and runs into stone: stunned with stars and takes more damage. After the Run every smashed block is back.
@@ -907,7 +907,7 @@ Boards can appear in front of the 9 polished-cinnabar squares (list in `ValleyLa
 - **AE9 ☐ Cart reset costs 5:** in the village, click the "send the cart back" chat button (or `/dungeoncart reset`) twice. Its hover says it costs 5 rank points, and chat says `... sent the cart back to the start (-5 rank points)`. At the end, Details shows `Cart resets -10 (2 × 5)` and the Total is 10 lower. Hovering it shows who sent it back.
 
 ## AF. Loot ceremony after Krampus (SPEC §21)
-Quick way: start a Run, get into the arena, then `/kill @e[type=illusioner]` (or beat him).
+Quick way: start a Run, get into the arena, then `/kill @e[type=dungeons:krampus]` (or beat him).
 - **AF1 ☐ Start:** Victory title at his death and the rank in chat and the action bar, nobody is sent out. Then three chests appear. They weren't there during the fight.
 - **AF2 ☐ Choosing (2 players):** one stands before the chests (action bar `Choose your reward: right-click the chest you want to keep`, no title), the other looks down from above and can't leave the view (sneak, left-click). The watcher sees whose turn it is and the seconds left.
 - **AF3 ☐ Opening:** right-click a chest. The lid rattles faster and faster, then opens; the item floats over it with its name above, glowing. 2 s later the other two open with their items. Names don't overlap. The item is in your inventory.

@@ -2,8 +2,9 @@ package se.metacraft.winter_dungeons.mc.minion;
 
 import se.metacraft.winter_dungeons.core.boss.MinionKind;
 import se.metacraft.winter_dungeons.mc.boss.KrampusBoss;
-import se.metacraft.winter_dungeons.mc.boss.RigModel;
 import se.metacraft.winter_dungeons.mc.boss.RiggedMob;
+import se.metacraft.winter_dungeons.mc.mob.DungeonMobs;
+import se.metacraft.winter_dungeons.mc.model.ModelHolder;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -17,7 +18,7 @@ import net.minecraft.world.phys.Vec3;
 import java.util.List;
 
 /**
- * One of Krampus' minions, with him or in a maze: like him, an invisible illusioner to vanilla clients with a {@link RigModel} on it. It
+ * One of Krampus' minions, with him or in a maze: like him, an invisible hitbox to vanilla clients with a {@link ModelHolder} on it. It
  * hunts the nearest foe and plays one action at a time; what the actions do is up to each kind. Times are
  * animation ticks, so an empowered minion (Cursed Carol) acts faster. Never saved.
  */
@@ -37,7 +38,7 @@ public abstract class KrampusMinion extends RiggedMob {
 	private int inFightAt;
 
 	KrampusMinion(ServerLevel level, MinionHost host, MinionKind kind, boolean strong) {
-		super(level, kind.rig(), strong ? MinionKind.STRONG_SIZE : 1);
+		super(DungeonMobs.minion(kind), level, kind.rig(), strong ? MinionKind.STRONG_SIZE : 1);
 		this.host = host;
 		this.kind = kind;
 		this.strong = strong;

@@ -4,6 +4,8 @@ addCoreDependencies()
 addConfigDependency()
 
 dependencies {
+	// Plays the mobs' Blockbench models, as nether-rifts' are.
+	implementation include("de.tomalbrc:blockbench-import-library:2.2.0+26.3-rc-3")
 	// Its Skin Tokens are in the loot ceremony's chests (SkinTokens). Never a `depends`: without it they hold normal loot.
 	compileOnly project(path: ":mods:metacraft-skins")
 	runtimeOnly project(path: ":mods:metacraft-skins")

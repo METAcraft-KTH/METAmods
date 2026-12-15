@@ -1,8 +1,9 @@
 package se.metacraft.winter_dungeons.mc.boss;
 
+import de.tomalbrc.bil.api.AnimatedEntity;
 import se.metacraft.winter_dungeons.core.boss.KrampusShapes;
-import se.metacraft.winter_dungeons.core.boss.Rig;
-import se.metacraft.winter_dungeons.core.boss.RigAnimator;
+import se.metacraft.winter_dungeons.mc.mob.HitStandIn;
+import se.metacraft.winter_dungeons.mc.model.ModelHolder;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -10,10 +11,9 @@ import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.phys.Vec3;
-import org.joml.Vector3f;
 
 import java.util.HashMap;
 import java.util.HashSet;
@@ -23,21 +23,20 @@ import java.util.Set;
 import java.util.UUID;
 
 /**
- * A small modelled mob: to vanilla clients an illusioner (made invisible by the resource pack) with a
- * {@link RigModel} on it. It plays one action at a time, counted in animation ticks; what it does is up to the
- * subclass. Its rig needs the animations spawn, idle, walk, hurt and death. Never saved.
+ * A small modelled mob: to vanilla clients an invisible hitbox ({@link HitStandIn}) with a
+ * {@link ModelHolder} on it. It plays one action at a time, counted in animation ticks; what it does is up to the
+ * subclass. Its model needs the animations spawn, idle, walk, hurt and death. Never saved.
  */
-public abstract class RiggedMob extends Monster {
+public abstract class RiggedMob extends Monster implements AnimatedEntity {
 	private static final int TURN = 16;
 	/** The death animation plays this much faster than modelled (user, 2026-12-05: it was too slow). */
 	private static final float DEATH_SPEED = 2f;
 
-	private final Rig rig;
+	private final String modelName;
 	private final float size;
-	private final RigAnimator animator;
 	private final Map<String, Integer> readyAt = new HashMap<>();
-	private RigModel model;
-	private Map<String, Rig.Placement> placements;
+	/** {@code null} until it has appeared. */
+	private ModelHolder<RiggedMob> model;
 	private boolean spawning = true;
 	/** The action being played, or {@code null}. */
 	private String action;
@@ -53,19 +52,23 @@ public abstract class RiggedMob extends Monster {
 	public float facing;
 
 	/** @param size 1 = as modelled */
-	public RiggedMob(ServerLevel level, String rigName, float size) {
-		super(EntityTypes.ILLUSIONER, level);
-		this.rig = Rig.load(rigName);
+	public RiggedMob(EntityType<? extends Monster> type, ServerLevel level, String modelName, float size) {
+		super(type, level);
+		this.modelName = modelName;
 		this.size = size;
-		this.animator = new RigAnimator(rig, "spawn");
 		xpReward = 0;
 	}
 
 	/** Call once it is in the world. */
 	public void appear(ServerLevel level) {
 		facing = getYRot();
-		placements = rig.place(animator.tick(), facing);
-		model = new RigModel(level, this, rig, size, placements);
+		// Every other tick: there can be many of them.
+		model = ModelHolder.show(this, modelName, "spawn", facing, size, 2, null);
+	}
+
+	@Override
+	public ModelHolder<RiggedMob> getHolder() {
+		return model;
 	}
 
 	// ---- for the kinds ----
@@ -103,7 +106,7 @@ public abstract class RiggedMob extends Monster {
 		this.action = action;
 		actionTicks = 0;
 		actionCount++;
-		animator.start(animation);
+		model.start(animation);
 	}
 
 	protected void done(int pause) {
@@ -113,11 +116,11 @@ public abstract class RiggedMob extends Monster {
 	}
 
 	protected boolean over() {
-		return actionTicks >= rig.lengthTicks(animator.current());
+		return actionTicks >= model.length();
 	}
 
 	protected String animation() {
-		return animator.current();
+		return model.current();
 	}
 
 	protected String action() {
@@ -130,7 +133,7 @@ public abstract class RiggedMob extends Monster {
 			return false;
 		}
 		int count = actionCount;
-		int until = animator.elapsed();
+		int until = model.elapsed();
 		while (count == actionCount && actionTicks < until) {
 			actionTicks++;
 			act(level, foes, action, actionTicks);
@@ -188,8 +191,7 @@ public abstract class RiggedMob extends Monster {
 
 	/** Where a bone's pivot is in the world. */
 	protected Vec3 bone(String name) {
-		Vector3f at = placements.get(name).pivot();
-		return position().add(at.x * size, at.y * size, at.z * size);
+		return model.bone(name);
 	}
 
 	protected void sound(ServerLevel level, String id, float volume, float pitch) {
@@ -217,15 +219,11 @@ public abstract class RiggedMob extends Monster {
 			turn();
 			whileAlive(level);
 		}
-		Rig.Pose pose = animator.tick(isDeadOrDying() ? DEATH_SPEED : actionSpeed());
+		model.tick(isDeadOrDying() ? DEATH_SPEED : actionSpeed());
 		hurtTicks = Math.max(0, hurtTicks - 1);
 		hurtPause = Math.max(0, hurtPause - 1);
-		// Every other tick: there can be many of them.
-		if (tickCount % 2 == 0) {
-			placements = rig.place(pose, facing);
-			model.move(placements);
-		}
-		model.show(hurtTicks > 0, false);
+		model.face(facing);
+		model.show(hurtTicks > 0, false, false);
 	}
 
 	private void turn() {
@@ -237,8 +235,8 @@ public abstract class RiggedMob extends Monster {
 			} else {
 				facePrey(TURN); // also while backing off
 			}
-			if (!(animator.current().equals("hurt") && !animator.finished())) {
-				animator.keep(moved > 0.03 ? moveAnimation(moved > 0.16) : "idle");
+			if (!(model.current().equals("hurt") && !model.finished())) {
+				model.keep(moved > 0.03 ? moveAnimation(moved > 0.16) : "idle");
 			}
 		} else {
 			setYRot(facing);
@@ -255,7 +253,7 @@ public abstract class RiggedMob extends Monster {
 		}
 		if (spawning) {
 			hold();
-			spawning = !animator.finished();
+			spawning = !model.finished();
 			return;
 		}
 		think(level);
@@ -289,7 +287,7 @@ public abstract class RiggedMob extends Monster {
 		hurtTicks = 5;
 		if (action == null && hurtPause == 0 && !isDeadOrDying()) {
 			hurtPause = 25;
-			animator.start("hurt");
+			model.start("hurt");
 		}
 		return true;
 	}
@@ -299,7 +297,7 @@ public abstract class RiggedMob extends Monster {
 		super.die(source);
 		action = null;
 		if (model != null) {
-			animator.start("death");
+			model.start("death");
 		}
 	}
 
@@ -309,17 +307,9 @@ public abstract class RiggedMob extends Monster {
 			return;
 		}
 		setDeltaMovement(0, getDeltaMovement().y, 0);
-		if (++deathTicks >= Math.ceil(rig.lengthTicks("death") / DEATH_SPEED) + 2) {
+		if (++deathTicks >= Math.ceil(model.length() / DEATH_SPEED) + 2) {
 			level.sendParticles(ParticleTypes.POOF, getX(), getY() + 0.5, getZ(), 15, 0.5, 0.3, 0.5, 0.05);
 			remove(RemovalReason.KILLED);
-		}
-	}
-
-	@Override
-	public void remove(RemovalReason reason) {
-		super.remove(reason);
-		if (model != null) {
-			model.discard();
 		}
 	}
 

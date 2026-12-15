@@ -23,6 +23,8 @@ import se.metacraft.winter_dungeons.mc.item.ToolAbilities;
 import se.metacraft.winter_dungeons.mc.jigsaw.Jigsaws;
 import se.metacraft.winter_dungeons.mc.loot.LootCeremony;
 import se.metacraft.winter_dungeons.mc.maze.Maze;
+import se.metacraft.winter_dungeons.mc.mob.DungeonMobs;
+import se.metacraft.winter_dungeons.mc.model.DungeonModels;
 import se.metacraft.winter_dungeons.mc.presents.Presents;
 import se.metacraft.winter_dungeons.mc.queue.AllowedItemsTag;
 import se.metacraft.winter_dungeons.mc.queue.Entrances;
@@ -56,6 +58,8 @@ public final class DungeonsMod implements ModInitializer {
 		PolymerResourcePackUtils.addModAssets(MOD_ID);
 		PolymerResourcePackUtils.markAsRequired();
 		DungeonItems.init();
+		DungeonMobs.init();
+		DungeonModels.init();
 		CommandRegistrationCallback.EVENT.register(
 				(dispatcher, buildContext, selection) -> DungeonCommands.register(dispatcher));
 		ServerLifecycleEvents.SERVER_STARTING.register(ValleyMap::install);

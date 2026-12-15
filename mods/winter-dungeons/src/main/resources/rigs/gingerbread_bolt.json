@@ -1,1 +1,0 @@
-{"bones":[{"name":"root","parent":null,"origin":[0,0,0],"rotation":[0,0,0]},{"name":"bolt","parent":"root","origin":[0,0,0],"rotation":[0,0,0],"centre":[0,0,0]}],"animations":{"fly":{"length":1,"loop":"loop","tracks":{}}}}

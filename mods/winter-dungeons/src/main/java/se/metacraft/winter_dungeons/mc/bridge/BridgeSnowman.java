@@ -6,6 +6,7 @@ import se.metacraft.winter_dungeons.core.sound.SoundMoment;
 import se.metacraft.winter_dungeons.mc.boss.KrampusEffects;
 import se.metacraft.winter_dungeons.mc.boss.RiggedMob;
 import se.metacraft.winter_dungeons.mc.minion.KrampusMinions;
+import se.metacraft.winter_dungeons.mc.mob.DungeonMobs;
 import se.metacraft.winter_dungeons.mc.sound.Sounds;
 import se.metacraft.winter_dungeons.mc.util.Look;
 import net.minecraft.core.particles.ParticleTypes;
@@ -39,7 +40,7 @@ final class BridgeSnowman extends RiggedMob {
 	 * @param firstBarrage ticks until the first one, so that the three don't throw at once
 	 */
 	BridgeSnowman(ServerLevel level, Bridge bridge, int barrageTicks, int firstBarrage) {
-		super(level, "evil_snowman", 1);
+		super(DungeonMobs.BRIDGE_SNOWMAN, level, "evil_snowman", 1);
 		this.bridge = bridge;
 		this.config = bridge.config();
 		this.barrageTicks = barrageTicks;

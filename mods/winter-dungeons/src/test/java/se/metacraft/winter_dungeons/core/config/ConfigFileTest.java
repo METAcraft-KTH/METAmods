@@ -27,7 +27,7 @@ class ConfigFileTest {
 		DungeonsConfig config = file.load();
 
 		assertTrue(Files.isRegularFile(configDir.resolve("dungeons.json")));
-		assertEquals(30, config.countdownSeconds());
+		assertEquals(15, config.countdownSeconds());
 		assertEquals(new DifficultySettings(1.0, 1.0, 1.0, 1.0), config.difficulty(Difficulty.EASY));
 		assertEquals(new DifficultySettings(1.5, 1.25, 1.5, 1.0), config.difficulty(Difficulty.NORMAL));
 		assertEquals(new DifficultySettings(2.0, 1.5, 2.0, 1.0), config.difficulty(Difficulty.HARD));
@@ -48,7 +48,7 @@ class ConfigFileTest {
 		Path path = configDir.resolve("dungeons.json");
 		ConfigFile file = new ConfigFile(path, sound -> true);
 		file.load();
-		Files.writeString(path, Files.readString(path).replace("\"countdownSeconds\": 30", "\"countdownSeconds\": 10"));
+		Files.writeString(path, Files.readString(path).replace("\"countdownSeconds\": 15", "\"countdownSeconds\": 10"));
 
 		DungeonsConfig config = file.load();
 
@@ -63,7 +63,7 @@ class ConfigFileTest {
 
 		DungeonsConfig config = new ConfigFile(path, sound -> true).load();
 
-		assertEquals(30, config.countdownSeconds());
+		assertEquals(15, config.countdownSeconds());
 		assertEquals(new DifficultySettings(3.0, 1.5, 2.0, 1.0), config.difficulty(Difficulty.HARD));
 		assertEquals(new DifficultySettings(1.5, 1.25, 1.5, 1.0), config.difficulty(Difficulty.NORMAL));
 	}

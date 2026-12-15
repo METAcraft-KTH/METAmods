@@ -1,26 +1,28 @@
-"""Turns Blockbench models (krampus.bbmodel, its minions and their props) into what the mod needs:
-
-  - resource pack: one item model per bone + the texture (src/main/resources/assets/...)
-  - server: the skeleton and the baked animations (src/main/resources/rigs/<name>.json)
+"""Turns the artist's Blockbench models (krampus.bbmodel, its minions and their props) into the ones the mod ships:
+src/main/resources/model/dungeons/<name>.bbmodel, loaded and played by Blockbench Import Library (BIL), which also puts
+their textures and models in the resource pack.
 
 Usage (from the project folder):
   python -I tools/krampus/convert.py "<path to>/krampus.bbmodel" [more .bbmodel files ...]
 
-Only needs the standard library. Run it again whenever the model or its animations change.
+Only needs the standard library. Run it again whenever a model or its animations change. What it fits to BIL:
+  - BIL turns around the x and y axes of rotations and the x axis of positions in keyframes: written the other way round;
+  - a "step" keyframe holds its value until the next one; BIL looks for "step" on that next one;
+  - bones in SKIP_BONES are left out, and so is everything BIL doesn't read.
 """
-import base64
 import json
-import shutil
-import struct
 import sys
-import zlib
+import uuid
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 RES = ROOT / "src/main/resources"
-PACK = RES / "assets/dungeons"
+MODELS = RES / "model/dungeons"
 SKIP_BONES = {"hitbox"}
 AXES = "xyz"
+FLIPPED = {"rotation": (-1, -1, 1), "position": (-1, 1, 1), "scale": (1, 1, 1)}
+# Bones that are a prop of their own too: (model, bone) -> name of the prop.
+PROPS = {("gingerbread_arbalist", "bolt"): "gingerbread_bolt"}
 
 
 def number(value):
@@ -28,57 +30,84 @@ def number(value):
     return int(value) if value == int(value) else value
 
 
-def write(path, data):
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(data, separators=(",", ":")), encoding="utf-8", newline="\n")
+def write_model(name, size, bones, animations, texture):
+    """bones: name, parent (before its children), origin, rotation, cubes. animations: name -> length, loop and
+    tracks[bone][channel] = rows of [time, x, y, z] (+ [1] if the value holds until the next row).
+    texture: a data URL."""
+    def identify(what):
+        return str(uuid.uuid5(uuid.NAMESPACE_URL, f"dungeons:{name}/{what}"))  # the same on every run
+
+    nodes, outliner, elements = {}, [], []
+    for bone in bones:
+        node = {"name": bone["name"], "uuid": identify(bone["name"]), "origin": bone["origin"],
+                "rotation": bone["rotation"], "export": True, "children": []}
+        for i, cube in enumerate(bone["cubes"]):
+            cube = {"name": bone["name"], "type": "cube", "uuid": identify(f"{bone['name']}/{i}"), **cube}
+            elements.append(cube)
+            node["children"].append(cube["uuid"])
+        nodes[bone["name"]] = node
+        (nodes[bone["parent"]]["children"] if bone["parent"] else outliner).append(node)
+
+    played = []
+    for animation, data in animations.items():
+        animators = {}
+        for bone, channels in data["tracks"].items():
+            keyframes = []
+            for channel, rows in channels.items():
+                held = False
+                for row in rows:
+                    point = {a: number(v * f) for a, v, f in zip(AXES, row[1:4], FLIPPED[channel])}
+                    keyframes.append({"channel": channel, "data_points": [point], "time": row[0],
+                                      "interpolation": "step" if held else "linear"})
+                    held = len(row) > 4
+            animators[nodes[bone]["uuid"]] = {"name": bone, "type": "bone", "keyframes": keyframes}
+        played.append({"uuid": identify(f"animation/{animation}"), "name": animation, "loop": data["loop"],
+                       "length": data["length"], "snapping": 20, "animators": animators})
+
+    model = {"meta": {"format_version": "4.10", "model_format": "free", "box_uv": False}, "name": name,
+             "resolution": {"width": size[0], "height": size[1]}, "elements": elements, "outliner": outliner,
+             "textures": [{"name": f"{name}.png", "id": "0", "uuid": identify("texture"), "source": texture}],
+             "animations": played}
+    MODELS.mkdir(parents=True, exist_ok=True)
+    (MODELS / f"{name}.bbmodel").write_text(json.dumps(model, separators=(",", ":")) + "\n", encoding="utf-8", newline="\n")
+    print(f"{name}: {len(bones)} bones, {len(elements)} cubes, {len(animations)} animations")
 
 
-def blank_png(width, height):
-    def chunk(kind, body):
-        return struct.pack(">I", len(body)) + kind + body + struct.pack(">I", zlib.crc32(kind + body))
-    rows = (b"\0" + b"\0\0\0\0" * width) * height
-    return (b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", width, height, 8, 6, 0, 0, 0))
-            + chunk(b"IDAT", zlib.compress(rows, 9)) + chunk(b"IEND", b""))
+def write_prop(name, size, bone, texture):
+    """One bone as a model of its own, around the middle of its cubes."""
+    low = [min(c["from"][i] for c in bone["cubes"]) for i in range(3)]
+    high = [max(c["to"][i] for c in bone["cubes"]) for i in range(3)]
+    middle = [(a + b) / 2 for a, b in zip(low, high)]
+    cubes = [{**c, **{k: [number(v - m) for v, m in zip(c[k], middle)] for k in ("from", "to", "origin")}}
+             for c in bone["cubes"]]
+    still = {"origin": [0, 0, 0], "rotation": [0, 0, 0]}
+    write_model(name, size, [{"name": "root", "parent": None, "cubes": [], **still},
+                             {"name": bone["name"], "parent": "root", "cubes": cubes, **still}],
+                {"fly": {"length": 1, "loop": "loop", "tracks": {}}}, texture)
 
 
-def element(cube, centre, size):
-    shift = [8 - c for c in centre]
-    inflate = float(cube.get("inflate", 0))
-    out = {
-        "from": [number(v + s - inflate) for v, s in zip(cube["from"], shift)],
-        "to": [number(v + s + inflate) for v, s in zip(cube["to"], shift)],
-    }
-    rotation = cube.get("rotation") or [0, 0, 0]
-    turned = [i for i in range(3) if rotation[i]]
-    if len(turned) > 1:
-        sys.exit(f"{cube['name']}: only one rotation axis per cube is possible in an item model")
-    if turned:
-        out["rotation"] = {"angle": number(rotation[turned[0]]), "axis": AXES[turned[0]],
-                           "origin": [number(v + s) for v, s in zip(cube["origin"], shift)]}
-    if min(out["from"]) < -16 or max(out["to"]) > 32:
-        sys.exit(f"{cube['name']}: outside the -16..32 range of an item model")
-    out["faces"] = {}
-    for side, face in cube["faces"].items():
-        if face.get("texture") is None:
-            continue
-        uv = [face["uv"][0] * 16 / size[0], face["uv"][1] * 16 / size[1],
-              face["uv"][2] * 16 / size[0], face["uv"][3] * 16 / size[1]]
-        out["faces"][side] = {"uv": [round(v, 5) for v in uv], "texture": "#0", "tintindex": 0}
-        if face.get("rotation"):
-            out["faces"][side]["rotation"] = face["rotation"]
-    return out
+def write_all(name, size, bones, animations, texture):
+    write_model(name, size, bones, animations, texture)
+    for bone in bones:
+        if (name, bone["name"]) in PROPS:
+            write_prop(PROPS[name, bone["name"]], size, bone, texture)
+
+
+def cube_of(element):
+    cube = {"from": [number(v) for v in element["from"]], "to": [number(v) for v in element["to"]],
+            "origin": [number(v) for v in element.get("origin") or [0, 0, 0]],
+            "rotation": [number(v) for v in element.get("rotation") or [0, 0, 0]]}
+    if element.get("inflate"):
+        cube["inflate"] = number(element["inflate"])
+    cube["faces"] = {side: {"uv": face["uv"], "texture": 0, **({"rotation": face["rotation"]} if face.get("rotation") else {})}
+                     for side, face in element["faces"].items() if face.get("texture") is not None}
+    return cube
 
 
 def convert(source):
-    rig = Path(source).stem
     data = json.loads(Path(source).read_text(encoding="utf-8"))
-    size = (data["resolution"]["width"], data["resolution"]["height"])
-    groups = {g["uuid"]: g for g in data["groups"]}
+    groups = {g["uuid"]: g for g in data.get("groups", [])}
     cubes = {e["uuid"]: e for e in data["elements"]}
-
-    for folder in (f"models/item/{rig}", f"items/{rig}"):
-        shutil.rmtree(PACK / folder, ignore_errors=True)
-
     bones = []
 
     def walk(node, parent):
@@ -86,22 +115,10 @@ def convert(source):
         name = group["name"]
         if name in SKIP_BONES:
             return
-        bone = {"name": name, "parent": parent, "origin": [number(v) for v in group["origin"]],
-                "rotation": [number(v) for v in (group.get("rotation") or [0, 0, 0])]}
         own = [cubes[c] for c in node["children"] if isinstance(c, str) and c in cubes]
-        own = [c for c in own if c.get("export", True)]
-        if own:
-            low = [min(c["from"][i] for c in own) for i in range(3)]
-            high = [max(c["to"][i] for c in own) for i in range(3)]
-            centre = [(a + b) / 2 for a, b in zip(low, high)]
-            bone["centre"] = [number(v) for v in centre]
-            write(PACK / f"models/item/{rig}/{name}.json",
-                  {"textures": {"0": f"dungeons:item/{rig}", "particle": f"dungeons:item/{rig}"},
-                   "elements": [element(c, bone["centre"], size) for c in own]})
-            write(PACK / f"items/{rig}/{name}.json",
-                  {"model": {"type": "minecraft:model", "model": f"dungeons:item/{rig}/{name}",
-                             "tints": [{"type": "minecraft:custom_model_data", "index": 0, "default": 0xFFFFFF}]}})
-        bones.append(bone)
+        bones.append({"name": name, "parent": parent, "origin": [number(v) for v in group["origin"]],
+                      "rotation": [number(v) for v in group.get("rotation") or [0, 0, 0]],
+                      "cubes": [cube_of(c) for c in own if c.get("export", True)]})
         for child in node["children"]:
             if not isinstance(child, str):
                 walk(child, name)
@@ -124,28 +141,19 @@ def convert(source):
                 point = key["data_points"][0]
                 row = [number(key["time"])] + [number(point[a]) for a in AXES]
                 if key["interpolation"] == "step":
-                    row.append(1)  # holds its value until the next keyframe
+                    row.append(1)
                 channels.setdefault(key["channel"], []).append(row)
             if channels:
                 tracks[animator["name"]] = channels
         animations[animation["name"]] = {"length": number(animation["length"]), "loop": animation["loop"],
                                          "tracks": tracks}
-
-    write(RES / f"rigs/{rig}.json", {"bones": bones, "animations": animations})
-    texture = base64.b64decode(data["textures"][0]["source"].split(",", 1)[1])
-    target = PACK / f"textures/item/{rig}.png"
-    target.parent.mkdir(parents=True, exist_ok=True)
-    target.write_bytes(texture)
-    print(f"{rig}: {len(bones)} bones, {sum('centre' in b for b in bones)} models, {len(animations)} animations")
+    write_all(Path(source).stem, (data["resolution"]["width"], data["resolution"]["height"]), bones, animations,
+              data["textures"][0]["source"])
 
 
 def main(sources):
     for source in sources:
         convert(source)
-    # The Boss's and his minions' hitbox is an illusioner to vanilla clients (a mob that never spawns naturally); make it invisible.
-    hidden = RES / "assets/minecraft/textures/entity/illager/illusioner.png"
-    hidden.parent.mkdir(parents=True, exist_ok=True)
-    hidden.write_bytes(blank_png(64, 64))
 
 
 if __name__ == "__main__":

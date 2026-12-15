@@ -1,5 +1,6 @@
 package se.metacraft.winter_dungeons.mc.item;
 
+import net.fabricmc.fabric.api.item.v1.DefaultItemComponentEvents;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.Registry;
 import net.minecraft.core.component.DataComponents;
@@ -99,9 +100,12 @@ public final class DungeonItems {
 		powers.forEach(power -> lines.add(line(power, ChatFormatting.BLUE)));
 		lines.add(Component.empty());
 		controls.forEach(control -> lines.add(line(control, ChatFormatting.GRAY)));
-		return Registry.register(BuiltInRegistries.ITEM, key, item.apply(properties.setId(key)
-				.component(DataComponents.ITEM_NAME, Component.literal(name).withStyle(colour, ChatFormatting.BOLD))
+		Item registered = Registry.register(BuiltInRegistries.ITEM, key, item.apply(properties.setId(key)
 				.component(DataComponents.LORE, new ItemLore(lines))
 				.component(DataComponents.USE_COOLDOWN, new UseCooldown(ONE_TICK, Optional.of(id(path))))));
+		// Not in the properties: vanilla puts the translation key (item.dungeons...) over a name set there.
+		DefaultItemComponentEvents.MODIFY.register(context -> context.modify(registered, (components, lookup, changed) ->
+				components.set(DataComponents.ITEM_NAME, Component.literal(name).withStyle(colour, ChatFormatting.BOLD))));
+		return registered;
 	}
 }
