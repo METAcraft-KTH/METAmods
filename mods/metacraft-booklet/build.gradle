@@ -31,7 +31,7 @@ dependencies {
 
 	// Dev/test runtime only: the mods the book has chapters for, so the chapters load and their
 	// item icons resolve. None of them is a dependency of the shipped mod.
-//	runtimeOnly(project(path: ":mods:ovvar"))
+	runtimeOnly(project(path: ":mods:ovvar"))
 	runtimeOnly(project(path: ":mods:metacraft-qol"))
 	runtimeOnly(project(path: ":mods:metacraft-kultur"))
 	runtimeOnly(project(path: ":mods:moredyes"))
@@ -62,7 +62,7 @@ dependencies {
 	gametestCompileOnly("eu.pb4:factorytools:0.12.1+26.3")
 	gametestCompileOnly("eu.pb4:polymer-virtual-entity:${project.polymer_version}")
 	gametestCompileOnly("eu.pb4:polymer-blocks:${project.polymer_version}")
-//	gametestCompileOnly(project(path: ":mods:ovvar"))
+	gametestCompileOnly(project(path: ":mods:ovvar"))
 	gametestCompileOnly(project(path: ":mods:metacraft-qol"))
 }
 

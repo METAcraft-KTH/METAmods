@@ -15,7 +15,7 @@ import eu.pb4.polydecorations.item.DecorationsDataComponents;
 import eu.pb4.polydecorations.item.DecorationsItems;
 import eu.pb4.simpleimagerenderer.renderer.RegionImageRenderer;
 import eu.pb4.simpleimagerenderer.renderer.RendererSettings;
-/*import se.metacraft.ovvar.content.Chapter;
+import se.metacraft.ovvar.content.Chapter;
 import se.metacraft.ovvar.content.Piece;
 import se.metacraft.ovvar.content.Looks;
 import se.metacraft.ovvar.content.ModComponents;
@@ -24,7 +24,7 @@ import se.metacraft.ovvar.content.Patches;
 import se.metacraft.ovvar.content.Placement;
 import se.metacraft.ovvar.content.Spot;
 import se.metacraft.ovvar.content.SpotPlacements;
-import se.metacraft.ovvar.content.item.OvveItem;*/
+import se.metacraft.ovvar.content.item.OvveItem;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestDedicatedServerConnection;
@@ -332,7 +332,7 @@ public final class BookletRenders implements FabricClientGameTest {
 
 	private static void build(ServerLevel level) {
 		// ---- ovvar
-		/*ItemStack front = ovve(Chapter.DATA, List.of(
+		ItemStack front = ovve(Chapter.DATA, List.of(
 				new Placement(Spot.FRONT_TOP_LEFT, Patches.get("itk")),
 				new Placement(Spot.FRONT_TOP_RIGHT, Patches.get("nyckeln0x0")),
 				new Placement(Spot.FRONT_LOW_LEFT, Patches.get("it")),
@@ -362,7 +362,7 @@ public final class BookletRenders implements FabricClientGameTest {
 		stand.setItemSlot(EquipmentSlot.LEGS, ovve(Chapter.IT, List.of(
 				new Placement(Spot.FRONT_LOW_RIGHT, Patches.get("kommn")),
 				new Placement(Spot.SLEEVE_OUT_TOP_R, Patches.get("data")))));
-		level.addFreshEntity(stand);*/
+		level.addFreshEntity(stand);
 
 		// ---- canvas: a 2×2 wall of planks with a 32×32 picture across four canvases on its south face,
 		// the face the camera sees; its lower left corner not painted yet, and a painter at it
@@ -717,7 +717,7 @@ public final class BookletRenders implements FabricClientGameTest {
 		return new SignText(messages, messages, DyeColor.BLACK, false);
 	}
 
-	/*private static ItemStack ovve(Chapter chapter, List<Placement> placements) {
+	private static ItemStack ovve(Chapter chapter, List<Placement> placements) {
 		ItemStack ovve = new ItemStack(ModContent.ovve(chapter));
 		OvveItem.setTopUp(ovve, true);
 		Looks.setSewn(ovve, SpotPlacements.fromList(placements).getOrThrow());
@@ -738,7 +738,7 @@ public final class BookletRenders implements FabricClientGameTest {
 			m.setItemSlot(EquipmentSlot.CHEST, top);
 		}
 		level.addFreshEntity(m);
-	}*/
+	}
 
 	/** The picture on the canvas wall: METAcraft's icon at 32×32. */
 	private static BufferedImage picture() {
