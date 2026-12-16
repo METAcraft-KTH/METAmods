@@ -1,0 +1,38 @@
+version = project.winter_dungeons_version
+
+addCoreDependencies()
+addConfigDependency()
+
+loom {
+	accessWidenerPath = file("src/main/resources/winter-dungeons.classtweaker")
+}
+
+dependencies {
+	// Plays the mobs' Blockbench models, as nether-rifts' are.
+	implementation include("de.tomalbrc:blockbench-import-library:2.2.0+26.3-rc-3")
+	// Its Skin Tokens are in the loot ceremony's chests (SkinTokens). Never a `depends`: without it they hold normal loot.
+	compileOnly project(path: ":mods:metacraft-skins")
+	runtimeOnly project(path: ":mods:metacraft-skins")
+	testImplementation project(path: ":mods:metacraft-skins")
+	// @ParameterizedTest; the same version as the JUnit that fabric-loader-junit brings
+	testImplementation("org.junit.jupiter:junit-jupiter-params:5.10.0")
+}
+
+// Server commands (e.g. `stop`) can be typed or piped in.
+tasks.named('runServer') {
+	standardInput = System.in
+}
+
+// metacraft-skins brings these optional mods to dev runs. The tests start only the mods they name, and a mod's data
+// doesn't load without its blocks and items.
+configurations.testRuntimeClasspath {
+	exclude module: 'moredyes'
+	exclude module: 'metacraft-resource-packs'
+}
+
+// metacraft-skins puts its skins there only while the folder is missing: the tests need today's, not an earlier run's.
+test {
+	doFirst {
+		delete 'config/metacraft-skins'
+	}
+}

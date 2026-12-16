@@ -1,0 +1,5 @@
+version = project.djul_version
+
+dependencies {
+	implementation(include("org.yaml:snakeyaml:${project.snakeyaml_version}"))
+}

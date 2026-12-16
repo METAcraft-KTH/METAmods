@@ -1,9 +1,12 @@
-import nu.metacraft.lib.METAcraftLib;
-import nu.metacraft.lib.util.helper.TestHelper;
+import se.metacraft.lib.METAcraftLib;
+import se.metacraft.lib.util.helper.TestHelper;
 import org.junit.jupiter.api.extension.BeforeAllCallback;
 import org.junit.jupiter.api.extension.ExtensionContext;
 
 public class TestInit implements BeforeAllCallback, ExtensionContext.Store.CloseableResource {
+
+	/** Every lib game test's id starts with this, so a run selects them alone. */
+	public static final String TEST_PREFIX = "lib/";
 
 	private static boolean started = false;
 
@@ -11,6 +14,7 @@ public class TestInit implements BeforeAllCallback, ExtensionContext.Store.Close
 		TestHelper.init(
 				() -> {
 					TestPlayerData.init();
+					TestEntityLoading.init();
 				},
 				METAcraftLib::new
 		);

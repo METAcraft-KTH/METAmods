@@ -1,0 +1,14 @@
+{
+	"required": true,
+	"minVersion": "0.8",
+	"package": "se.metacraft.kultur.clienttest.mixin",
+	"compatibilityLevel": "JAVA_25",
+	"client": [
+		"PolymerHelloMixin",
+		"SameJvmRegistriesMixin",
+		"ServerPackAutoAcceptMixin"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	}
+}

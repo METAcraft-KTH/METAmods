@@ -18,7 +18,7 @@
 	"environment": "*",
 	"entrypoints": {
 		"main": [
-			"nu.metacraft.resource_packs.ResourcePacks"
+			"se.metacraft.resource_packs.ResourcePacks"
 		]
 	},
 	"mixins": [
@@ -28,6 +28,7 @@
 		"fabricloader": ">=${loader_version}",
 		"minecraft": "~${minecraft_version}",
 		"fabric-api": "*",
-		"metacraft-lib": "*"
+		"metacraft-lib": "*",
+		"metacraft-config": "*"
 	}
 }

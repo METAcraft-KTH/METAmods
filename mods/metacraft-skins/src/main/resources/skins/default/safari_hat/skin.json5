@@ -1,0 +1,8 @@
+{
+	name: "Safari Hat",
+	rarity: "common",
+	released: "2026/11/09",
+	obtainable: true,
+	kind: "helmet",
+	look: { model: "safari_hat.json", dyeable: true, color: "#C2A878" },
+}

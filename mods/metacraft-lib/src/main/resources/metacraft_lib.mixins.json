@@ -1,7 +1,7 @@
 {
 	"required": true,
 	"minVersion": "0.8",
-	"package": "nu.metacraft.lib.mixin",
+	"package": "se.metacraft.lib.mixin",
 	"compatibilityLevel": "JAVA_25",
 	"mixins": [
 		"AbstractCookingRecipeMixin",
@@ -17,8 +17,10 @@
 		"DimensionStorageFileFixMixin",
 		"EntityAccessor",
 		"FabricRecipeProviderMixin",
+		"FieldDecoderAccessor",
 		"GameTestServerMixin",
 		"ItemEntityAccessor",
+		"LivingEntityAccessor",
 		"MinecraftServerAccessor",
 		"MinecraftServerMixin",
 		"NbtPathAccessor",
@@ -35,7 +37,6 @@
 		"RegistryLayerAccessor",
 		"RegistryLoadTaskPendingRegistrationMixin",
 		"RegistryOpsAccessor",
-		"RegistryOpsAccessor$HolderLookupAdapter",
 		"ServerCommonPacketListenerImplMixin",
 		"ServerGamePacketListenerImplMixin",
 		"ServerLevelMixin",
@@ -50,6 +51,7 @@
 		"StatsCounterAccessor",
 		"StructureTemplateAccessor",
 		"StructureTemplateAccessor$Palette",
+		"SulfurCubeExploitsFixMixin",
 		"TagValueInputAccessor",
 		"TimerQueueMixin",
 		"ValidationContextAccessor"

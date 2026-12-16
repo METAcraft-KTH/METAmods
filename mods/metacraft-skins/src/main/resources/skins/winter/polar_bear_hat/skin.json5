@@ -1,0 +1,8 @@
+{
+	name: "Polar Bear Hat",
+	rarity: "uncommon",
+	released: "2026/12/01",
+	obtainable: true,
+	kind: "helmet",
+	look: { model: "polar_bear_hat.json" },
+}

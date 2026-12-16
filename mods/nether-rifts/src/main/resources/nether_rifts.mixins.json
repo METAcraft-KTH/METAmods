@@ -1,0 +1,31 @@
+{
+	"required": true,
+	"minVersion": "0.8",
+	"package": "se.metacraft.nether_rifts.mixin",
+	"compatibilityLevel": "JAVA_25",
+	"mixins": [
+		"AnimationComponentAccessor",
+		"AnimationPlayerAccessor",
+		"BaseFireBlockMixin",
+		"EnchantmentHelperMixin",
+		"GhastShootFireballGoalMixin",
+		"HoglinAccessor",
+		"InteractionAccessor",
+		"LargeFireballMixin",
+		"LivingEntityMixin",
+		"MobAccessor",
+		"MobMixin",
+		"PiglinAiInvoker",
+		"PiglinAiMixin",
+		"PiglinMixin",
+		"PiglinSpecificSensorMixin",
+		"PortalShapeAccessor",
+		"ProjectileMixin",
+		"ProjectileReflectionMixin",
+		"StriderMixin"
+	],
+	"client": [],
+	"injectors": {
+		"defaultRequire": 1
+	}
+}

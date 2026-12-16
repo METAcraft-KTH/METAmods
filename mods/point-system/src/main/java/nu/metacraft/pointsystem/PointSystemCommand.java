@@ -10,15 +10,17 @@ import com.mojang.brigadier.exceptions.DynamicCommandExceptionType;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import com.mojang.brigadier.suggestion.Suggestions;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
+import net.minecraft.commands.CommandPermissionLevels;
 import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.commands.arguments.GameProfileArgument;
 import net.minecraft.commands.arguments.ScoreHolderArgument;
+import net.minecraft.commands.suggestions.SuggestionProviders;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.ServerScoreboard;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.server.permissions.Permissions;
 import net.minecraft.server.players.NameAndId;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.scores.Objective;
@@ -45,7 +47,7 @@ public class PointSystemCommand {
 	public void register(CommandDispatcher<CommandSourceStack> dispatcher) {
 		dispatcher.register(
 			literal("pointsystem")
-				.requires(obj -> obj.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER))
+				.requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
 				.then(
 					literal("reload")
 						.executes(this::reload)
@@ -97,7 +99,7 @@ public class PointSystemCommand {
 								.then(
 									argument("points", IntegerArgumentType.integer())
 										.executes(ctx -> {
-											ScoreHolder player = ScoreHolderArgument.getName(ctx, "player");
+											ScoreHolder player = ScoreHolderArgument.getName(ctx, "player", ScoreHolderArgument.EMPTY_WILDCARD);
 											UUID playerUuid = getUuid(ctx, player);
 											int points = IntegerArgumentType.getInteger(ctx, "points");
 											int minigameId = getCurrentMinigameId(ctx);
@@ -106,7 +108,7 @@ public class PointSystemCommand {
 										.then(
 											argument("minigame_id", IntegerArgumentType.integer())
 												.executes(ctx -> {
-													ScoreHolder player = ScoreHolderArgument.getName(ctx, "player");
+													ScoreHolder player = ScoreHolderArgument.getName(ctx, "player", ScoreHolderArgument.EMPTY_WILDCARD);
 													UUID playerUuid = getUuid(ctx, player);
 													int points = IntegerArgumentType.getInteger(ctx, "points");
 													int minigameId = IntegerArgumentType.getInteger(ctx, "minigame_id");
@@ -182,7 +184,7 @@ public class PointSystemCommand {
 							literal("add")
 								.then(
 									argument("type", StringArgumentType.word())
-										.suggests(this::suggestTeamType)
+										.suggests(SuggestionProviders.serverOnly(this::suggestTeamType))
 										.then(
 											argument("code", StringArgumentType.word())
 												.then(
@@ -216,7 +218,7 @@ public class PointSystemCommand {
 												.then(
 													argument("teams", StringArgumentType.greedyString())
 														.executes(ctx -> {
-															ScoreHolder player = ScoreHolderArgument.getName(ctx, "player");
+															ScoreHolder player = ScoreHolderArgument.getName(ctx, "player", ScoreHolderArgument.EMPTY_WILDCARD);
 															UUID playerUuid = getUuid(ctx, player);
 															String input = StringArgumentType.getString(ctx, "teams");
 
@@ -287,7 +289,7 @@ public class PointSystemCommand {
 		return score.value();
 	}
 
-	private CompletableFuture<Suggestions> suggestTeamType(CommandContext<CommandSourceStack> ctx, SuggestionsBuilder builder) {
+	private CompletableFuture<Suggestions> suggestTeamType(MinecraftServer server, CommandContext<?> ctx, SuggestionsBuilder builder) {
 		builder.suggest("uni");
 		builder.suggest("city");
 		return builder.buildFuture();

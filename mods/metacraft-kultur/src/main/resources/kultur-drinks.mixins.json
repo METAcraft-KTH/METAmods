@@ -1,0 +1,13 @@
+{
+	"required": true,
+	"minVersion": "0.8",
+	"package": "se.metacraft.kultur.drinks.mixin",
+	"plugin": "se.metacraft.kultur.drinks.DrinksMixinPlugin",
+	"compatibilityLevel": "JAVA_21",
+	"mixins": [
+		"ConsumableMixin"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	}
+}

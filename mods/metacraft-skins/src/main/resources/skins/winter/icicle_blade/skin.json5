@@ -1,0 +1,8 @@
+{
+	name: "Icicle Blade",
+	rarity: "rare",
+	released: "2026/12/01",
+	obtainable: true,
+	kind: "sword",
+	look: { model: "icicle_blade.json" },
+}

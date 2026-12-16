@@ -1,0 +1,15 @@
+{
+	"required": true,
+	"minVersion": "0.8",
+	"package": "se.metacraft.ovvar.clienttest.mixin",
+	"compatibilityLevel": "JAVA_25",
+	"client": [
+		"PolymerHelloMixin",
+		"ServerPackAutoAcceptMixin",
+		"ServerPackAppliedMixin",
+		"ArmSwayMixin"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	}
+}

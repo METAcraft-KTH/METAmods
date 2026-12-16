@@ -1,0 +1,8 @@
+{
+	name: "Candy Cane Pickaxe",
+	rarity: "rare",
+	released: "2026/12/01",
+	obtainable: true,
+	kind: "pickaxe",
+	look: { model: "candy_cane_pickaxe.json" },
+}

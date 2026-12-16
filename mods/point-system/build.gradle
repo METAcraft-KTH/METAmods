@@ -1,5 +1,5 @@
 version = point_system_version
-
+addConfigDependency()
 addProjectDependency(":mods:metacraft-player-specific-scoreboards")
 
 dependencies {

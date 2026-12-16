@@ -1,0 +1,8 @@
+{
+	name: "Peeled Banana Hat",
+	rarity: "uncommon",
+	released: "2026/11/09",
+	obtainable: true,
+	kind: "helmet",
+	look: { model: "banana_hat_peeled.json" },
+}

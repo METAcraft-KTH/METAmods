@@ -1,0 +1,8 @@
+{
+	name: "Yeti Head",
+	rarity: "rare",
+	released: "2026/12/01",
+	obtainable: true,
+	kind: "helmet",
+	look: { model: "yeti_head.json" },
+}

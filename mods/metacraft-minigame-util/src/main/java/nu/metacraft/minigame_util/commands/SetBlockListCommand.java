@@ -3,7 +3,9 @@ package nu.metacraft.minigame_util.commands;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.exceptions.DynamicCommandExceptionType;
 import net.minecraft.commands.CommandBuildContext;
+import net.minecraft.commands.CommandPermissionLevels;
 import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.CompoundTagArgument;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.network.chat.Component;
@@ -26,12 +28,12 @@ public class SetBlockListCommand {
 	) {
 		dispatcher.register(
 			literal("set-block-break-rules").requires(
-					player -> player.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER)
+				Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS)
 			).then(
 				argument("data", CompoundTagArgument.compoundTag()).executes(ctx -> {
 					var data = CompoundTagArgument.getCompoundTag(ctx, "data");
 					var list = BlockPredicateList.CODEC.parse(
-							ctx.getSource().registryAccess().createSerializationContext(NbtOps.INSTANCE),
+							ctx.getSource().holderGetters().createSerializationContext(NbtOps.INSTANCE),
 							data
 					).getPartialOrThrow(GENERIC::create);
 					MinigameUtilState.getInstance(ctx.getSource().getServer()).setCanBreak(list);

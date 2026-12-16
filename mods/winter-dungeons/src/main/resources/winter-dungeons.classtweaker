@@ -1,0 +1,2 @@
+classTweaker v2 official
+extendable method net/minecraft/world/entity/LivingEntity canBeAffected (Lnet/minecraft/world/effect/MobEffectInstance;)Z

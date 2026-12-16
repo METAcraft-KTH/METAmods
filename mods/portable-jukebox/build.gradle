@@ -1,9 +1,26 @@
 version = project.portable_jukebox_version
 
 addPolymerDependency()
+addCoreDependencies()
 addSGUIDependency()
+addConfigDependency()
+
+setupRunDatagen("portable-jukebox")
+
+fabricApi {
+	configureTests {
+		createSourceSet = true
+		modId = "portable-jukebox"
+		enableGameTests = true // Default is true
+		enableClientGameTests = true // Default is true
+		eula = true // By setting this to true, you agree to the Minecraft EULA.
+	}
+}
 
 dependencies {
-	compileOnly("maven.modrinth:lithium:$lithium_version-fabric")
+	implementation("maven.modrinth:lithium:$lithium_version-fabric")
+	implementation("eu.pb4:polymer-virtual-entity:${project.polymer_version}")
+	implementation("eu.pb4:polymer-blocks:${project.polymer_version}")
+	implementation("eu.pb4:polymer-resource-pack:${project.polymer_version}")
 	compileOnly("maven.modrinth:ledger:$ledger_version")
 }

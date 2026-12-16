@@ -1,24 +1,28 @@
 package se.metacraft.portalopening;
 
 import com.google.common.collect.ImmutableList;
-import com.mojang.brigadier.arguments.DoubleArgumentType;
-import com.mojang.brigadier.arguments.IntegerArgumentType;
-import com.mojang.brigadier.arguments.StringArgumentType;
+import net.minecraft.commands.arguments.DoubleArgument;
+import net.minecraft.commands.arguments.IntegerArgument;
+import net.minecraft.commands.arguments.StringArgument;
 import com.mojang.brigadier.builder.ArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.DynamicCommandExceptionType;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import com.mojang.brigadier.suggestion.SuggestionProvider;
-import me.lucko.fabric.api.permissions.v0.Permissions;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
+import net.fabricmc.fabric.api.permission.v1.PermissionPredicates;
 import net.minecraft.commands.CommandSourceStack;
-import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.suggestions.SuggestionContext;
 import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.commands.arguments.coordinates.BlockPosArgument;
+import net.minecraft.commands.suggestions.SuggestionProviders;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.permissions.PermissionLevel;
+import se.metacraft.lib.METAcraftLib;
 import org.apache.commons.lang3.mutable.MutableInt;
 
 import java.util.ArrayList;
@@ -31,35 +35,43 @@ import static net.minecraft.commands.Commands.literal;
 
 public class Commands {
 
-	private static final SuggestionProvider<CommandSourceStack> WAVES = (ctx, builder) -> {
-		return SharedSuggestionProvider.suggest(
+	private static final SuggestionProvider<CommandSourceStack> WAVES = SuggestionProviders.serverOnly(
+		(server, ctx, builder) -> {
+			return SuggestionContext.suggest(
 				IntStream.iterate(
-						0, num -> num < PortalOpening.getConfig().getWaves().size(), num -> num + 1
+					0, num -> num < PortalOpening.getConfig().getWaves().size(), num -> num + 1
 				).mapToObj(String::valueOf),
 				builder
-		);
-	};
+			);
+		}
+	);
 
-	private static final SuggestionProvider<CommandSourceStack> SPAWN_NAMES = (ctx, builder) -> {
-		return SharedSuggestionProvider.suggest(
-				PortalOpeningDimensionData.getInstance(ctx.getSource().getLevel()).getCurrentSpawnNames(),
+	private static final SuggestionProvider<CommandSourceStack> SPAWN_NAMES = SuggestionProviders.serverOnly(
+		(server, ctx, builder) -> {
+			return SuggestionContext.suggest(
+				PortalOpeningDimensionData.getInstance((ServerLevel) ctx.getSource().level()).getCurrentSpawnNames(),
 				builder
-		);
-	};
+			);
+		}
+	);
 
-	private static final SuggestionProvider<CommandSourceStack> X_OR_Z_AXIS = (ctx, builder) -> {
-		return SharedSuggestionProvider.suggest(
+	private static final SuggestionProvider<CommandSourceStack> X_OR_Z_AXIS = SuggestionProviders.serverOnly(
+		(server, ctx, builder) -> {
+			return SuggestionContext.suggest(
 				ImmutableList.of(Direction.Axis.X.getName(), Direction.Axis.Z.getName()),
 				builder
-		);
-	};
+			);
+		}
+	);
 
-	private static final SuggestionProvider<CommandSourceStack> DIRECTION = (ctx, builder) -> {
-		return SharedSuggestionProvider.suggest(
+	private static final SuggestionProvider<CommandSourceStack> DIRECTION = SuggestionProviders.serverOnly(
+		(server, ctx, builder) -> {
+			return SuggestionContext.suggest(
 				Stream.concat(Arrays.stream(Direction.values()).map(Direction::getName), Stream.of("null")),
 				builder
-		);
-	};
+			);
+		}
+	);
 
 	private static final SimpleCommandExceptionType AXIS_ERROR = new SimpleCommandExceptionType(
 			Component.literal("Invalid Axis")
@@ -72,7 +84,7 @@ public class Commands {
 	public static void init() {
 		CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> {
 			dispatcher.register(
-				literal("rift").requires(Permissions.require("metacraft.portal_opening.rift", 2)).then(
+				literal("rift").requires(PermissionPredicates.require(METAcraftLib.getID("portal_opening.rift"), PermissionLevel.GAMEMASTERS)).then(
 					literal("raid").then(
 						literal("next-wave").executes(ctx -> {
 							var data = PortalOpeningDimensionData.getInstance(ctx.getSource().getLevel());
@@ -85,8 +97,8 @@ public class Commands {
 						})
 					).then(
 						literal("set-wave").then(
-							argument("wave", IntegerArgumentType.integer(0)).suggests(WAVES).executes(ctx -> {
-								int waveIndex = IntegerArgumentType.getInteger(ctx, "wave");
+							argument("wave", IntegerArgument.integer(0)).suggests(WAVES).executes(ctx -> {
+								int waveIndex = IntegerArgument.getInteger(ctx, "wave");
 								var data = PortalOpeningDimensionData.getInstance(ctx.getSource().getLevel());
 								data.setWave(waveIndex);
 								data.getWave().ifPresentOrElse(
@@ -98,8 +110,8 @@ public class Commands {
 						)
 					).then(
 						literal("spawn").then(
-							argument("name", StringArgumentType.string()).suggests(SPAWN_NAMES).executes(ctx -> {
-								String name = StringArgumentType.getString(ctx, "name");
+							argument("name", StringArgument.string()).suggests(SPAWN_NAMES).executes(ctx -> {
+								String name = StringArgument.getString(ctx, "name");
 								var data = PortalOpeningDimensionData.getInstance(ctx.getSource().getLevel());
 								if (data.isRaidHappening()) {
 									if (data.getCurrentSpawnNames().contains(name)) {
@@ -124,10 +136,10 @@ public class Commands {
 				).then(
 					literal("create").then(
 						argument("pos", BlockPosArgument.blockPos()).then(
-							argument("size", IntegerArgumentType.integer()).executes(ctx -> {
+							argument("size", IntegerArgument.integer()).executes(ctx -> {
 								var pos = BlockPosArgument.getBlockPos(ctx, "pos");
 								boolean createdRift = PortalOpeningDimensionData.getInstance(ctx.getSource().getLevel()).createNetherPortalRift(
-										pos, IntegerArgumentType.getInteger(ctx, "size"), null
+										pos, IntegerArgument.getInteger(ctx, "size"), null
 								);
 								if (createdRift) {
 									ctx.getSource().sendSuccess(() -> Component.literal("Spawned Nether Rift at " + pos), true);
@@ -140,7 +152,7 @@ public class Commands {
 								xOrZAxis("axis").executes(ctx -> {
 									var pos = BlockPosArgument.getBlockPos(ctx, "pos");
 									boolean createdRift = PortalOpeningDimensionData.getInstance(ctx.getSource().getLevel()).createNetherPortalRift(
-											pos, IntegerArgumentType.getInteger(ctx, "size"), getXOrZAxis(ctx, "axis")
+											pos, IntegerArgument.getInteger(ctx, "size"), getXOrZAxis(ctx, "axis")
 									);
 									if (createdRift) {
 										ctx.getSource().sendSuccess(() -> Component.literal("Spawned Nether Rift at " + pos), true);
@@ -156,14 +168,14 @@ public class Commands {
 				).then(
 					literal("apocalypse").then(
 						argument("players", EntityArgument.players()).then(
-							argument("range", IntegerArgumentType.integer(0)).then(
-								argument("amount", IntegerArgumentType.integer(1)).executes(ctx -> {
+							argument("range", IntegerArgument.integer(0)).then(
+								argument("amount", IntegerArgument.integer(1)).executes(ctx -> {
 									var data = PortalOpeningDimensionData.getInstance(ctx.getSource().getLevel());
-									int riftCount = IntegerArgumentType.getInteger(ctx, "amount");
+									int riftCount = IntegerArgument.getInteger(ctx, "amount");
 									var random = ctx.getSource().getLevel().getRandom();
 									var players = new ArrayList<>(EntityArgument.getPlayers(ctx, "players"));
 									int numRifts = 0;
-									int range = IntegerArgumentType.getInteger(ctx, "range");
+									int range = IntegerArgument.getInteger(ctx, "range");
 									riftLoop: for (int i = 0; i < riftCount; i++) {
 										int size = (int) Math.round(Math.abs(random.nextGaussian() * 10));
 										var player = players.get(random.nextInt(players.size()));
@@ -217,9 +229,9 @@ public class Commands {
 				).then(
 					literal("add").then(
 						argument("pos", BlockPosArgument.blockPos()).then(
-							argument("size", IntegerArgumentType.integer()).executes(ctx -> {
+							argument("size", IntegerArgument.integer()).executes(ctx -> {
 								BlockPos pos = BlockPosArgument.getBlockPos(ctx, "pos");
-								int size = IntegerArgumentType.getInteger(ctx, "size");
+								int size = IntegerArgument.getInteger(ctx, "size");
 								var data = PortalOpeningDimensionData.getInstance(ctx.getSource().getLevel());
 								if (data.addExistingNetherPortalRift(pos, size)) {
 									ctx.getSource().sendSuccess(
@@ -301,10 +313,10 @@ public class Commands {
 				).then(
 					literal("set-launch").then(
 						argument("pos", BlockPosArgument.blockPos()).then(
-							argument("direction", StringArgumentType.string()).suggests(DIRECTION).then(
-								argument("strength", DoubleArgumentType.doubleArg(0)).then(
-									argument("offset", DoubleArgumentType.doubleArg(0)).executes(ctx -> {
-										var directionString = StringArgumentType.getString(ctx, "direction");
+							argument("direction", StringArgument.string()).suggests(DIRECTION).then(
+								argument("strength", DoubleArgument.doubleArg(0)).then(
+									argument("offset", DoubleArgument.doubleArg(0)).executes(ctx -> {
+										var directionString = StringArgument.getString(ctx, "direction");
 										Direction direction;
 										if (directionString.equals("null")) {
 											direction = null;
@@ -312,8 +324,8 @@ public class Commands {
 											direction = Direction.byName(directionString);
 										}
 										var pos = BlockPosArgument.getBlockPos(ctx, "pos");
-										var strength = DoubleArgumentType.getDouble(ctx, "strength");
-										var offset = DoubleArgumentType.getDouble(ctx, "offset");
+										var strength = DoubleArgument.getDouble(ctx, "strength");
+										var offset = DoubleArgument.getDouble(ctx, "offset");
 										var data = PortalOpeningDimensionData.getInstance(ctx.getSource().getLevel());
 										MutableInt num = new MutableInt(0);
 										data.getRiftAt(pos).ifPresentOrElse(rift -> {
@@ -338,7 +350,7 @@ public class Commands {
 	}
 
 	private static Direction.Axis getXOrZAxis(CommandContext<CommandSourceStack> ctx, String name) throws CommandSyntaxException {
-		var axis = Direction.Axis.byName(StringArgumentType.getString(ctx, name));
+		var axis = Direction.Axis.byName(StringArgument.getString(ctx, name));
 		if (axis == null || axis == Direction.Axis.Y) {
 			throw AXIS_ERROR.create();
 		}
@@ -346,7 +358,7 @@ public class Commands {
 	}
 
 	private static ArgumentBuilder<CommandSourceStack, ?> xOrZAxis(String name) {
-		return argument(name, StringArgumentType.word()).suggests(X_OR_Z_AXIS);
+		return argument(name, StringArgument.word()).suggests(X_OR_Z_AXIS);
 	}
 
 }

@@ -1,0 +1,76 @@
+{
+	"textures": {
+		"eye": "minecraft:block/end_portal_frame_eye",
+		"particle": "minecraft:block/end_portal_frame_eye"
+	},
+	"elements": [
+		{
+			"from": [
+				4,
+				6.5,
+				4
+			],
+			"to": [
+				12,
+				9.5,
+				12
+			],
+			"faces": {
+				"up": {
+					"uv": [
+						4,
+						4,
+						12,
+						12
+					],
+					"texture": "#eye"
+				},
+				"down": {
+					"uv": [
+						4,
+						2,
+						12,
+						4
+					],
+					"texture": "#eye"
+				},
+				"north": {
+					"uv": [
+						4,
+						0,
+						12,
+						3
+					],
+					"texture": "#eye"
+				},
+				"south": {
+					"uv": [
+						4,
+						0,
+						12,
+						3
+					],
+					"texture": "#eye"
+				},
+				"east": {
+					"uv": [
+						4,
+						0,
+						12,
+						3
+					],
+					"texture": "#eye"
+				},
+				"west": {
+					"uv": [
+						4,
+						0,
+						12,
+						3
+					],
+					"texture": "#eye"
+				}
+			}
+		}
+	]
+}

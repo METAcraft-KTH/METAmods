@@ -1,0 +1,8 @@
+{
+	name: "Trapper Hat",
+	rarity: "common",
+	released: "2026/12/01",
+	obtainable: true,
+	kind: "helmet",
+	look: { model: "trapper_hat.json" },
+}

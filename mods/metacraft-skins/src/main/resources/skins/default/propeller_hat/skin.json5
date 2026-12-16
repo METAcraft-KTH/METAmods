@@ -1,0 +1,8 @@
+{
+	name: "Propeller Hat",
+	rarity: "rare",
+	released: "2026/11/09",
+	obtainable: true,
+	kind: "helmet",
+	look: { model: "propeller_hat.json" },
+}

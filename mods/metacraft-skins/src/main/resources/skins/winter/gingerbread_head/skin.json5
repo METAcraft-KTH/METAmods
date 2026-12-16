@@ -1,0 +1,8 @@
+{
+	name: "Gingerbread Head",
+	rarity: "common",
+	released: "2026/12/01",
+	obtainable: true,
+	kind: "helmet",
+	look: { model: "gingerbread_head.json" },
+}

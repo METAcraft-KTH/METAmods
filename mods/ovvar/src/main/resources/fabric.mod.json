@@ -1,0 +1,67 @@
+{
+	"schemaVersion": 1,
+	"id": "ovvar",
+	"version": "${version}",
+	"name": "Ovvar",
+	"description": "Student overalls (ovvar) with sewn-on patches for vanilla clients, via Polymer. Players only need the auto-served resource pack.",
+	"authors": [
+		"Edvin"
+	],
+	"contact": {
+		"sources": "${git_repo}",
+		"homepage": "${website}",
+		"issues": "${issues}"
+	},
+	"license": "MIT",
+	"environment": "*",
+	"entrypoints": {
+		"main": [
+			"se.metacraft.ovvar.Ovvar"
+		],
+		"fabric-gametest": [
+			"se.metacraft.ovvar.gametest.AsyncTickTests",
+			"se.metacraft.ovvar.gametest.OvvarGameTests",
+			"se.metacraft.ovvar.gametest.ComboPackTests",
+			"se.metacraft.ovvar.gametest.ComboAssetsParityTests",
+			"se.metacraft.ovvar.gametest.ClientHandshakeTests",
+			"se.metacraft.ovvar.gametest.ChestWrapTests",
+			"se.metacraft.ovvar.gametest.FrackTests",
+			"se.metacraft.ovvar.gametest.WardrobeTests",
+			"se.metacraft.ovvar.gametest.BlockbenchManifestTests",
+			"se.metacraft.ovvar.gametest.PatchAcquiringTests",
+			"se.metacraft.ovvar.gametest.ShaderLayoutTests",
+			"se.metacraft.ovvar.gametest.EnchantmentTests",
+			"se.metacraft.ovvar.gametest.EnderPocketsTests",
+			"se.metacraft.ovvar.gametest.KeyringTests",
+			"se.metacraft.ovvar.gametest.ChapterArtTests",
+			"se.metacraft.ovvar.gametest.ChapterTests",
+			"se.metacraft.ovvar.gametest.ChapterMigrationTests",
+			"se.metacraft.ovvar.gametest.MobOvvarTests",
+			"se.metacraft.ovvar.gametest.PunkphozTests"
+		],
+		"fabric-datagen": [
+			"se.metacraft.ovvar.datagen.OvvarDataGenerator"
+		]
+	},
+	"mixins": [
+		"ovvar.mixins.json",
+		"ovvar-danse.mixins.json"
+	],
+	"depends": {
+		"fabricloader": ">=0.19.2",
+		"minecraft": "~${minecraft_version}",
+		"java": ">=25",
+		"fabric-api": "*",
+		"metacraft-config": "*",
+		"polymer-core": "*",
+		"polymer-resource-pack": "*",
+		"polymer-virtual-entity": "*",
+		"sgui": "*",
+		"metacraft-bundles": "*",
+		"booklet": "*",
+		"bil": ">=2.0.5"
+	},
+	"suggests": {
+		"metacraft-resource-packs": "*"
+	}
+}

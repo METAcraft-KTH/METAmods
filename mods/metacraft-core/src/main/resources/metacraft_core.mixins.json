@@ -1,8 +1,9 @@
 {
 	"required": true,
 	"minVersion": "0.8",
-	"package": "nu.metacraft.core.mixin",
+	"package": "se.metacraft.core.mixin",
 	"compatibilityLevel": "JAVA_25",
+	"plugin": "com.moulberry.mixinconstraints.ConstraintsMixinPlugin",
 	"mixins": [
 		"AbstractContainerMenuAccessor",
 		"AvatarAccessor",
@@ -38,6 +39,7 @@
 		"PlayerAccessor",
 		"PlayerListMixin",
 		"PlayerMixin",
+		"PortalProcessorAccessor",
 		"ServerBossEventMixin",
 		"ServerChunkCacheAccessor",
 		"ServerCommonPacketListenerImplMixin",
@@ -50,5 +52,6 @@
 	],
 	"injectors": {
 		"defaultRequire": 1
-	}
+	},
+	"mixinextras": {"minVersion": "0.5.5"}
 }

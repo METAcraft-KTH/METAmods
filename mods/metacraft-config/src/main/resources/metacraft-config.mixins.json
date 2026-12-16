@@ -1,0 +1,40 @@
+{
+	"required": true,
+	"package": "se.metacraft.config.mixin",
+	"compatibilityLevel": "JAVA_25",
+	"mixins": [
+		"ComponentSerializationMixin",
+		"JsonObjectMixin",
+		"TranslatableContentsAccessor",
+		"codec.CodecMixin",
+		"codec.DelegatingOpsMixin",
+		"codec.DelegatingOpsMixin$DelegateRecordBuilderMixin",
+		"codec.EitherMapCodecAccessor",
+		"codec.KeyDispatchCodecAccessor",
+		"codec.MapCodecMixin",
+		"codec.MappedCodecAccessor",
+		"codec.MappedDecoderAccessor",
+		"codec.MappedMapCodecAccessor",
+		"codec.MappedMapDecoderAccessor",
+		"codec.OptionalFieldCodecAccessor",
+		"codec.OrCompressedCodecAccessor",
+		"codec.OrCompressedMapCodecAccessor",
+		"codec.PairMapCodecAccessor",
+		"codec.RecordCodecBuilderAccessor",
+		"codec.RecordCodecBuilderAccessor$MapCodec",
+		"codec.RecordCodecBuilderMixin",
+		"codec.RecordCodecBuilderMixin$Instance",
+		"codec.RecursiveCodecAccessor",
+		"codec.RecursiveMapCodecAccessor",
+		"codec.RegistryFileCodecAccessor",
+		"codec.RegistryFixedCodecAccessor",
+		"codec.SimpleCodecAccessor",
+		"codec.SimpleMapCodecAccessor",
+		"codec.StrictEitherAccessor",
+		"codec.StringRepresentableCodecAccessor",
+		"codec.UnitCodecAccessor"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	}
+}

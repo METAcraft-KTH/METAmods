@@ -6,18 +6,18 @@ import net.minecraft.world.level.GameType;
 import org.apache.commons.lang3.mutable.MutableObject;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
-import nu.metacraft.cutscenes.Cutscenes;
-import nu.metacraft.cutscenes.cutscene.Cutscene;
-import nu.metacraft.cutscenes.cutscene.MultiplayerCutsceneManager;
-import nu.metacraft.cutscenes.transitions.RunCommandTransition;
-import nu.metacraft.cutscenes.transitions.SetGameModeTransition;
-import nu.metacraft.cutscenes.transitions.config.TransitionConfig;
-import nu.metacraft.cutscenes.util.IntervalMap;
-import nu.metacraft.cutscenes.util.helper.CutsceneHelper;
-import nu.metacraft.core.METAcraftCore;
-import nu.metacraft.lib.METAcraftLib;
-import nu.metacraft.lib.util.helper.TestHelper;
-import nu.metacraft.resource_packs.ResourcePacks;
+import se.metacraft.cutscenes.Cutscenes;
+import se.metacraft.cutscenes.cutscene.Cutscene;
+import se.metacraft.cutscenes.cutscene.MultiplayerCutsceneManager;
+import se.metacraft.cutscenes.transitions.RunCommandTransition;
+import se.metacraft.cutscenes.transitions.SetGameModeTransition;
+import se.metacraft.cutscenes.transitions.config.TransitionConfig;
+import se.metacraft.cutscenes.util.IntervalMap;
+import se.metacraft.cutscenes.util.helper.CutsceneHelper;
+import se.metacraft.core.METAcraftCore;
+import se.metacraft.lib.METAcraftLib;
+import se.metacraft.lib.util.helper.TestHelper;
+import se.metacraft.resource_packs.ResourcePacks;
 
 import java.util.List;
 import java.util.Optional;
@@ -220,7 +220,7 @@ public class CutsceneTests {
 
 
 								context.runAtTickTime(5, () -> {
-									data.getValue().player.connection.disconnect(Component.empty());
+									data.getValue().player.connection.disconnectForShutdown(); // Needed to make sure disconnect is handled.
 								});
 								context.runAtTickTime(6, () -> {
 									data.setValue(data.getValue().withPlayer(TestHelper.addMockPlayer(context, name, uuid)));
@@ -232,7 +232,7 @@ public class CutsceneTests {
 								});
 
 								context.runAtTickTime(8, () -> {
-									data.getValue().player.connection.disconnect(Component.empty());
+									data.getValue().player.connection.disconnectForShutdown(); // Needed to make sure disconnect is handled.
 								});
 
 								context.runAtTickTime(13, () -> {
@@ -272,8 +272,8 @@ public class CutsceneTests {
 								manager.addToCutscene(sceneName, extraPlayer.getValue());
 
 								context.runAtTickTime(5, () -> {
-									data.getValue().player.connection.disconnect(Component.empty());
-									extraPlayer.getValue().connection.disconnect(Component.empty());
+									data.getValue().player.connection.disconnectForShutdown(); // Needed to make sure disconnect is handled.
+									extraPlayer.getValue().connection.disconnectForShutdown(); // Needed to make sure disconnect is handled.
 								});
 								context.runAtTickTime(6, () -> {
 									manager.endCutscene(sceneName);
@@ -301,7 +301,7 @@ public class CutsceneTests {
 
 
 								context.runAtTickTime(5, () -> {
-									data.getValue().player.connection.disconnect(Component.empty());
+									data.getValue().player.connection.disconnectForShutdown(); // Needed to make sure disconnect is handled.
 								});
 								context.runAtTickTime(6, () -> {
 									data.setValue(data.getValue().withPlayer(TestHelper.addMockPlayer(context, name, uuid)));
