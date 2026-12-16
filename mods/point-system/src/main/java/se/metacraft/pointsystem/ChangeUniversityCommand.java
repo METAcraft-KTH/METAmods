@@ -1,11 +1,11 @@
 package se.metacraft.pointsystem;
 
 import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import java.util.UUID;
 import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.arguments.StringArgument;
 
 import static net.minecraft.commands.Commands.argument;
 import static net.minecraft.commands.Commands.literal;
@@ -21,9 +21,9 @@ public class ChangeUniversityCommand {
 		dispatcher.register(
 			literal("change-university")
 				.then(
-					argument("codes", StringArgumentType.greedyString())
+					argument("codes", StringArgument.greedyString())
 						.executes(ctx -> {
-							String input = StringArgumentType.getString(ctx, "codes");
+							String input = StringArgument.getString(ctx, "codes");
 							UUID uuid = ctx.getSource().getPlayerOrException().getUUID();
 							return joinOnlyTeams(ctx, uuid, input);
 						})

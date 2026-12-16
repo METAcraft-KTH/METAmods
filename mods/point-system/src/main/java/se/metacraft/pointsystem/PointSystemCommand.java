@@ -1,9 +1,6 @@
 package se.metacraft.pointsystem;
 
 import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.arguments.BoolArgumentType;
-import com.mojang.brigadier.arguments.IntegerArgumentType;
-import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.DynamicCommandExceptionType;
@@ -13,9 +10,7 @@ import com.mojang.brigadier.suggestion.SuggestionsBuilder;
 import net.minecraft.commands.CommandPermissionLevels;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
-import net.minecraft.commands.arguments.EntityArgument;
-import net.minecraft.commands.arguments.GameProfileArgument;
-import net.minecraft.commands.arguments.ScoreHolderArgument;
+import net.minecraft.commands.arguments.*;
 import net.minecraft.commands.suggestions.SuggestionProviders;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
@@ -60,10 +55,10 @@ public class PointSystemCommand {
 						)
 				).then(
 					literal("reset-minigame").then(
-						argument("minigame", IntegerArgumentType.integer()).then(
+						argument("minigame", IntegerArgument.integer()).then(
 							literal("i-confirm-that-this-resets-all-points-for-given-minigame").executes(
 								ctx -> reset(
-									ctx, IntegerArgumentType.getInteger(ctx, "minigame")
+									ctx, IntegerArgument.getInteger(ctx, "minigame")
 								)
 							)
 						)
@@ -80,11 +75,11 @@ public class PointSystemCommand {
 					)
 				).then(
 					literal("reset-minigame-player").then(
-						argument("minigame", IntegerArgumentType.integer()).then(
+						argument("minigame", IntegerArgument.integer()).then(
 							argument("player", GameProfileArgument.gameProfile()).then(
 								literal("i-confirm-that-given-players-will-lose-all-their-points-for-given-minigame").executes(
 									ctx -> reset(
-										ctx, IntegerArgumentType.getInteger(ctx, "minigame"),
+										ctx, IntegerArgument.getInteger(ctx, "minigame"),
 										GameProfileArgument.getGameProfiles(ctx, "player")
 									)
 								)
@@ -97,21 +92,21 @@ public class PointSystemCommand {
 						.then(
 							argument("player", ScoreHolderArgument.scoreHolder())
 								.then(
-									argument("points", IntegerArgumentType.integer())
+									argument("points", IntegerArgument.integer())
 										.executes(ctx -> {
 											ScoreHolder player = ScoreHolderArgument.getName(ctx, "player", ScoreHolderArgument.EMPTY_WILDCARD);
 											UUID playerUuid = getUuid(ctx, player);
-											int points = IntegerArgumentType.getInteger(ctx, "points");
+											int points = IntegerArgument.getInteger(ctx, "points");
 											int minigameId = getCurrentMinigameId(ctx);
 											return addPoints(ctx, playerUuid, points, minigameId);
 										})
 										.then(
-											argument("minigame_id", IntegerArgumentType.integer())
+											argument("minigame_id", IntegerArgument.integer())
 												.executes(ctx -> {
 													ScoreHolder player = ScoreHolderArgument.getName(ctx, "player", ScoreHolderArgument.EMPTY_WILDCARD);
 													UUID playerUuid = getUuid(ctx, player);
-													int points = IntegerArgumentType.getInteger(ctx, "points");
-													int minigameId = IntegerArgumentType.getInteger(ctx, "minigame_id");
+													int points = IntegerArgument.getInteger(ctx, "points");
+													int minigameId = IntegerArgument.getInteger(ctx, "minigame_id");
 													return addPoints(ctx, playerUuid, points, minigameId);
 												})
 										)
@@ -127,8 +122,8 @@ public class PointSystemCommand {
 						.executes(this::renderAll)
 				).then(
 					literal("show-own-scores").then(
-						argument("value", BoolArgumentType.bool()).executes(
-								ctx -> showOwnScores(ctx, BoolArgumentType.getBool(ctx, "value"))
+						argument("value", BooleanArgument.bool()).executes(
+								ctx -> showOwnScores(ctx, BooleanArgument.getBool(ctx, "value"))
 						)
 					)
 				)
@@ -154,9 +149,9 @@ public class PointSystemCommand {
 						.then(
 							literal("add")
 								.then(
-									argument("id", IntegerArgumentType.integer())
+									argument("id", IntegerArgument.integer())
 										.executes(ctx -> {
-											int id = IntegerArgumentType.getInteger(ctx, "id");
+											int id = IntegerArgument.getInteger(ctx, "id");
 											PointSystem pointSystem = getPointSystem(ctx);
 											pointSystem.addExcludedMinigame(id);
 											ctx.getSource().sendSuccess(() -> Component.literal("Minigame id " + id +  " will now be excluded."), true);
@@ -167,9 +162,9 @@ public class PointSystemCommand {
 						.then(
 							literal("remove")
 								.then(
-									argument("id", IntegerArgumentType.integer())
+									argument("id", IntegerArgument.integer())
 										.executes(ctx -> {
-											int id = IntegerArgumentType.getInteger(ctx, "id");
+											int id = IntegerArgument.getInteger(ctx, "id");
 											PointSystem pointSystem = getPointSystem(ctx);
 											pointSystem.removeExcludedMinigame(id);
 											ctx.getSource().sendSuccess(() -> Component.literal("Minigame id " + id +  " will no longer be excluded."), true);
@@ -183,25 +178,25 @@ public class PointSystemCommand {
 						.then(
 							literal("add")
 								.then(
-									argument("type", StringArgumentType.word())
+									argument("type", StringArgument.word())
 										.suggests(SuggestionProviders.serverOnly(this::suggestTeamType))
 										.then(
-											argument("code", StringArgumentType.word())
+											argument("code", StringArgument.word())
 												.then(
-													argument("short_name", StringArgumentType.string())
+													argument("short_name", StringArgument.string())
 														.executes(ctx -> {
-															String type = StringArgumentType.getString(ctx, "type");
-															String code = StringArgumentType.getString(ctx, "code");
-															String shortName = StringArgumentType.getString(ctx, "short_name");
+															String type = StringArgument.getString(ctx, "type");
+															String code = StringArgument.getString(ctx, "code");
+															String shortName = StringArgument.getString(ctx, "short_name");
 															return this.addTeam(ctx, type, code, shortName, null);
 														})
 														.then(
-															argument("full_name", StringArgumentType.string())
+															argument("full_name", StringArgument.string())
 																.executes(ctx -> {
-																	String type = StringArgumentType.getString(ctx, "type");
-																	String code = StringArgumentType.getString(ctx, "code");
-																	String shortName = StringArgumentType.getString(ctx, "short_name");
-																	String fullName = StringArgumentType.getString(ctx, "full_name");
+																	String type = StringArgument.getString(ctx, "type");
+																	String code = StringArgument.getString(ctx, "code");
+																	String shortName = StringArgument.getString(ctx, "short_name");
+																	String fullName = StringArgument.getString(ctx, "full_name");
 																	return this.addTeam(ctx, type, code, shortName, fullName);
 																})
 														)
@@ -216,11 +211,11 @@ public class PointSystemCommand {
 										.then(
 											argument("player", ScoreHolderArgument.scoreHolder())
 												.then(
-													argument("teams", StringArgumentType.greedyString())
+													argument("teams", StringArgument.greedyString())
 														.executes(ctx -> {
 															ScoreHolder player = ScoreHolderArgument.getName(ctx, "player", ScoreHolderArgument.EMPTY_WILDCARD);
 															UUID playerUuid = getUuid(ctx, player);
-															String input = StringArgumentType.getString(ctx, "teams");
+															String input = StringArgument.getString(ctx, "teams");
 
 															return this.joinOnlyTeams(ctx, playerUuid, input);
 														})
@@ -234,10 +229,10 @@ public class PointSystemCommand {
 						.then(
 							argument("players", EntityArgument.players())
 								.then(
-									argument("teams", StringArgumentType.greedyString())
+									argument("teams", StringArgument.greedyString())
 										.executes(ctx -> {
 											Collection<ServerPlayer> players = EntityArgument.getPlayers(ctx, "players");
-											String input = StringArgumentType.getString(ctx, "teams");
+											String input = StringArgument.getString(ctx, "teams");
 											return this.joinScoreboardTeamsBalanced(ctx, players, input);
 										})
 								)

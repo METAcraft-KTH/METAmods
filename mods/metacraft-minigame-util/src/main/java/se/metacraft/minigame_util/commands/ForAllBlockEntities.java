@@ -2,20 +2,21 @@ package se.metacraft.minigame_util.commands;
 
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.RedirectModifier;
-import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.DynamicCommandExceptionType;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.BiPredicate;
 import net.minecraft.commands.CommandBuildContext;
+import net.minecraft.commands.CommandPermissionLevels;
 import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.IdentifierArgument;
+import net.minecraft.commands.arguments.IntegerArgument;
 import net.minecraft.core.SectionPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
-import net.minecraft.server.permissions.Permissions;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.chunk.LevelChunk;
@@ -37,9 +38,9 @@ public class ForAllBlockEntities {
 	) {
 		dispatcher.register(
 			literal("for-all-block-entities").requires(
-					player -> player.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER)
+				Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS)
 			).then(
-				argument("range", IntegerArgumentType.integer(0)).then(
+				argument("range", IntegerArgument.integer(0)).then(
 					argument("id", IdentifierArgument.id()).fork(
 						dispatcher.getRoot(), getRedirect((ctx, e) -> {
 							var id = IdentifierArgument.getId(ctx, "id");
@@ -86,7 +87,7 @@ public class ForAllBlockEntities {
 			BiPredicate<CommandContext<CommandSourceStack>, BlockEntity> isValid
 	) {
 		return ctx -> {
-			int range = IntegerArgumentType.getInteger(ctx, "range");
+			int range = IntegerArgument.getInteger(ctx, "range");
 			List<CommandSourceStack> sources = new ArrayList<>();
 			int cX = SectionPos.posToSectionCoord(ctx.getSource().getPosition().x());
 			int cZ = SectionPos.posToSectionCoord(ctx.getSource().getPosition().z());
