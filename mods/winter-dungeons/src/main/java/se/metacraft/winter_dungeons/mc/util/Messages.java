@@ -193,6 +193,12 @@ public final class Messages {
 						.append(look.value(" in " + Clock.format(elapsedTicks))));
 	}
 
+	/** Everybody at the loot ceremony sees it when somebody's chest holds a custom item (user, 2026-12-16). */
+	public static void mythicTitle(ServerPlayer player, String finder, Component item) {
+		title(player, Component.literal("✦ MYTHIC ✦").withStyle(ChatFormatting.LIGHT_PURPLE, ChatFormatting.BOLD),
+				Component.literal(finder + " found ").withStyle(ChatFormatting.GRAY).append(item));
+	}
+
 	/** Who made the Snowy Valley: chat after a Victory there (user, 2026-12-13). */
 	public static List<Component> credits(Look look) {
 		return List.of(Component.empty(),

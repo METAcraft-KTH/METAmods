@@ -31,6 +31,7 @@ import se.metacraft.winter_dungeons.mc.queue.Entrances;
 import se.metacraft.winter_dungeons.mc.queue.QueueZones;
 import se.metacraft.winter_dungeons.mc.rails.Rails;
 import se.metacraft.winter_dungeons.mc.room.RoomController;
+import se.metacraft.winter_dungeons.mc.run.Beds;
 import se.metacraft.winter_dungeons.mc.run.RunController;
 import se.metacraft.winter_dungeons.mc.run.RunEntities;
 import se.metacraft.winter_dungeons.mc.run.RunItems;
@@ -101,6 +102,7 @@ public final class DungeonsMod implements ModInitializer {
 		// Before DifficultyBoards, so a fallen spectator's right-click is blocked before the board sees it.
 		Spectating.init();
 		LootCeremony.init();
+		Beds.init();
 		Rails.init();
 		RoomController.init();
 		Jigsaws.init();
