@@ -1,7 +1,7 @@
 {
 	"required": true,
 	"minVersion": "0.8",
-	"package": "nu.metacraft.pointsystem.mixin",
+	"package": "se.metacraft.pointsystem.mixin",
 	"compatibilityLevel": "JAVA_21",
 	"mixins": [
 		"ScoreboardMixin",

@@ -18,7 +18,7 @@
   "environment": "*",
   "entrypoints": {
     "main": [
-      "nu.metacraft.minigame_util.MinigameUtil"
+		"se.metacraft.minigame_util.MinigameUtil"
     ]
   },
   "mixins": [

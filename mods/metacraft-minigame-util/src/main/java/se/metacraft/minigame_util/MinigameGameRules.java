@@ -1,4 +1,4 @@
-package nu.metacraft.minigame_util;
+package se.metacraft.minigame_util;
 
 import net.fabricmc.fabric.api.gamerule.v1.GameRuleBuilder;
 import net.minecraft.core.Registry;

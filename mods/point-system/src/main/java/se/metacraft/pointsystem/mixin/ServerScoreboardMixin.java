@@ -1,4 +1,4 @@
-package nu.metacraft.pointsystem.mixin;
+package se.metacraft.pointsystem.mixin;
 
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.ServerScoreboard;
@@ -7,7 +7,7 @@ import net.minecraft.world.scores.DisplaySlot;
 import net.minecraft.world.scores.Objective;
 import net.minecraft.world.scores.Score;
 import net.minecraft.world.scores.ScoreHolder;
-import nu.metacraft.pointsystem.PointSystemMod;
+import se.metacraft.pointsystem.PointSystemMod;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;

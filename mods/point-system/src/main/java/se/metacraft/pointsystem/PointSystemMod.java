@@ -1,4 +1,4 @@
-package nu.metacraft.pointsystem;
+package se.metacraft.pointsystem;
 
 import com.mojang.logging.LogUtils;
 import net.fabricmc.api.ModInitializer;

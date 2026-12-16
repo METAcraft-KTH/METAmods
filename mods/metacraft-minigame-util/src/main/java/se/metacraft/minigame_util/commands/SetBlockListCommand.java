@@ -1,4 +1,4 @@
-package nu.metacraft.minigame_util.commands;
+package se.metacraft.minigame_util.commands;
 
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.exceptions.DynamicCommandExceptionType;
@@ -9,9 +9,8 @@ import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.CompoundTagArgument;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.network.chat.Component;
-import net.minecraft.server.permissions.Permissions;
-import nu.metacraft.minigame_util.BlockPredicateList;
-import nu.metacraft.minigame_util.MinigameUtilState;
+import se.metacraft.minigame_util.BlockPredicateList;
+import se.metacraft.minigame_util.MinigameUtilState;
 
 import static net.minecraft.commands.Commands.argument;
 import static net.minecraft.commands.Commands.literal;

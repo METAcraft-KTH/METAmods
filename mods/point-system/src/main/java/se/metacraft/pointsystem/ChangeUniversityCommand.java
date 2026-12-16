@@ -1,4 +1,4 @@
-package nu.metacraft.pointsystem;
+package se.metacraft.pointsystem;
 
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.StringArgumentType;

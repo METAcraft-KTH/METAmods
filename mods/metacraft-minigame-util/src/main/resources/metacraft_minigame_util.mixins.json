@@ -1,7 +1,7 @@
 {
 	"required": true,
 	"minVersion": "0.8",
-	"package": "nu.metacraft.minigame_util.mixin",
+	"package": "se.metacraft.minigame_util.mixin",
 	"compatibilityLevel": "JAVA_21",
 	"mixins": [
 		"PlayerMixin",

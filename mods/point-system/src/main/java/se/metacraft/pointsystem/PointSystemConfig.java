@@ -1,4 +1,4 @@
-package nu.metacraft.pointsystem;
+package se.metacraft.pointsystem;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;

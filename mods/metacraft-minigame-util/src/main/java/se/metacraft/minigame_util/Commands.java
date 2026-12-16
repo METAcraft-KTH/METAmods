@@ -1,8 +1,8 @@
-package nu.metacraft.minigame_util;
+package se.metacraft.minigame_util;
 
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
-import nu.metacraft.minigame_util.commands.ForAllBlockEntities;
-import nu.metacraft.minigame_util.commands.SetBlockListCommand;
+import se.metacraft.minigame_util.commands.ForAllBlockEntities;
+import se.metacraft.minigame_util.commands.SetBlockListCommand;
 
 public class Commands {
 

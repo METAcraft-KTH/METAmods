@@ -1,4 +1,4 @@
-package nu.metacraft.pointsystem;
+package se.metacraft.pointsystem;
 
 import com.mojang.authlib.GameProfile;
 import it.unimi.dsi.fastutil.ints.Int2IntMap;
@@ -24,7 +24,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.players.NameAndId;
 import net.minecraft.world.scores.*;
 import net.minecraft.world.scores.criteria.ObjectiveCriteria;
-import nu.metacraft.pointsystem.mixin.UtilAccessor;
+import se.metacraft.pointsystem.mixin.UtilAccessor;
 import se.metacraft.player_specific_scoreboards.PlayerScoreboards;
 import se.metacraft.player_specific_scoreboards.util.PlayerScoreboard;
 

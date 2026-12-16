@@ -1,4 +1,4 @@
-package nu.metacraft.minigame_util.commands;
+package se.metacraft.minigame_util.commands;
 
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.RedirectModifier;

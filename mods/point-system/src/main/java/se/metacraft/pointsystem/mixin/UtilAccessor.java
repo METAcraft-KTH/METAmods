@@ -1,4 +1,4 @@
-package nu.metacraft.pointsystem.mixin;
+package se.metacraft.pointsystem.mixin;
 
 import net.minecraft.TracingExecutor;
 import net.minecraft.util.Util;

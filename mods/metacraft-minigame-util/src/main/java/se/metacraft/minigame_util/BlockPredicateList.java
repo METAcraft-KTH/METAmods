@@ -1,4 +1,4 @@
-package nu.metacraft.minigame_util;
+package se.metacraft.minigame_util;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;

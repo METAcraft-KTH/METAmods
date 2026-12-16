@@ -1,4 +1,4 @@
-package nu.metacraft.pointsystem;
+package se.metacraft.pointsystem;
 
 import com.google.gson.Gson;
 import com.google.gson.JsonDeserializer;

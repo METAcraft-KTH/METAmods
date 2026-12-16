@@ -1,4 +1,4 @@
-package nu.metacraft.minigame_util;
+package se.metacraft.minigame_util;
 
 import net.fabricmc.api.ModInitializer;
 import org.apache.logging.log4j.LogManager;
