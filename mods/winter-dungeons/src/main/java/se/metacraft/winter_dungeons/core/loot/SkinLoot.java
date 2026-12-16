@@ -59,7 +59,7 @@ public final class SkinLoot {
 			Rank.S_PLUS, new Odds(95, 9, 58, 33));
 
 	/**
-	 * The turn's lucky chest (user, 2026-12-13: one of the five is a bit better): somewhat likelier a skin, and a top one
+	 * A copper chest ({@link CopperChests}; user, 2026-12-13: one of the five is a bit better; since 2026-12-16 earned with presents): somewhat likelier a skin, and a top one
 	 * about a quarter likelier. What the rank can't get isn't in there either.
 	 */
 	private static final Map<Rank, Odds> LUCKY_ODDS = Map.of(
@@ -80,7 +80,7 @@ public final class SkinLoot {
 	/**
 	 * The skin in one chest; empty if it holds normal loot.
 	 *
-	 * @param lucky  whether it is the turn's lucky chest
+	 * @param lucky  whether it is a copper chest
 	 * @param usable whether the server has this skin; one it hasn't is never drawn, and the others of its tier get
 	 *               likelier
 	 */
