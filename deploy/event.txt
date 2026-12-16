@@ -1,0 +1,15 @@
+metacraft-core
+metacraft-cutscenes
+metacraft-config
+metacraft-config-gui
+metacraft-lib
+metacraft-minigame-util
+metacraft-moderation
+metacraft-pause
+metacraft-player-specific-scoreboards
+metacraft-resource-packs
+metacraft-shaders
+metacraft-zones
+moredyes
+ovvar
+ovvar-client
