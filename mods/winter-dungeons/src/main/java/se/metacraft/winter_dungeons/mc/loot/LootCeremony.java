@@ -5,6 +5,7 @@ import se.metacraft.winter_dungeons.core.dungeon.ValleyLayout;
 import se.metacraft.winter_dungeons.core.geometry.BlockBox;
 import se.metacraft.winter_dungeons.core.geometry.BlockLocation;
 import se.metacraft.winter_dungeons.core.geometry.Point;
+import se.metacraft.winter_dungeons.core.loot.CopperChests;
 import se.metacraft.winter_dungeons.core.loot.LootTurns;
 import se.metacraft.winter_dungeons.core.loot.MythicLoot;
 import se.metacraft.winter_dungeons.core.run.EndCause;
@@ -55,7 +56,9 @@ import net.minecraft.util.Brightness;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Display;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.LightningBolt;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
@@ -63,6 +66,7 @@ import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.ChestBlock;
 import net.minecraft.world.level.block.state.BlockState;
@@ -121,11 +125,17 @@ public final class LootCeremony {
 	private static final double NAME_ABOVE = 0.42;
 	private static final float NAME_SIZE = 0.5f;
 	private static final int CHOSEN_GLOW = 0xFFD54A;
+	/** A custom item someone got glows in this colour, rises higher and is bigger (user, 2026-12-16). */
+	private static final int MYTHIC_GLOW = 0xD14BFF;
+	private static final float MYTHIC_SIZE = 0.85f;
+	private static final double MYTHIC_HIGHER = 0.45;
+	/** How long the light column over a custom item stands. */
+	private static final int MYTHIC_TICKS = Clock.ticks(4);
 	/** The lid's block event, as vanilla's chests send it: how many look into it. */
 	private static final int LID_EVENT = 1;
 
 	/** What came out of a chest. */
-	private record Shown(Display.ItemDisplay item, Display.TextDisplay name, Vec3 above, int since) {
+	private record Shown(Display.ItemDisplay item, Display.TextDisplay name, Vec3 above, int since, double higher) {
 	}
 
 	private final Run run;
@@ -138,6 +148,10 @@ public final class LootCeremony {
 	/** What is in this turn's chests, from the left. */
 	private final List<ItemStack> contents = new ArrayList<>();
 	private final List<Shown> shown = new ArrayList<>();
+	/** This turn's copper chests: better odds, earned with presents (user, 2026-12-16). */
+	private Set<Integer> copper = Set.of();
+	/** Chests a custom item came out of, and since when: a light column stands over them. */
+	private final Map<Integer, Integer> mythic = new HashMap<>();
 	private boolean chestsStand;
 	/** When the jumping lids fall shut again; -1 if they are shut. */
 	private int lidShutsAt = -1;
@@ -200,6 +214,9 @@ public final class LootCeremony {
 			score.ifPresent(s -> RunScores.announce(player, look, s));
 		}
 		StoryTeller.santa(server, run, "Krampus is beaten! He left five chests behind - each of you may open two, and keep what's inside.");
+		if (CopperChests.chance(presents(score)) > 0) {
+			StoryTeller.santa(server, run, "And thank you for the presents! Some of the chests may be made of copper - those hold better things.");
+		}
 		DungeonsMod.LOGGER.info("Run {} of {}: the Boss is dead - loot ceremony for {} Participant(s)", run.id(),
 				run.dungeonName(), online.size());
 		return true;
@@ -273,6 +290,11 @@ public final class LootCeremony {
 			buildUp(level);
 		}
 		shown.forEach(this::move);
+		mythic.forEach((chest, since) -> {
+			if (age - since < MYTHIC_TICKS) {
+				mythicColumn(level, chest, age - since);
+			}
+		});
 	}
 
 	private void happened(MinecraftServer server, ServerLevel level, LootTurns.Event event) {
@@ -292,11 +314,15 @@ public final class LootCeremony {
 			}
 			case TURN_OVER -> {
 				clearShown();
+				mythic.clear();
 				lidShutsAt = -1;
 				for (int chest = 0; chest < LootTurns.CHESTS; chest++) {
 					lid(level, chest, false);
 				}
 				sound(level, middle(LootTurns.CHESTS / 2), SoundEvents.CHEST_CLOSE, 0.7f, 1f);
+				if (!copper.isEmpty()) {
+					sound(level, middle(LootTurns.CHESTS / 2), SoundEvents.COPPER_CHEST_CLOSE, 0.7f, 1f);
+				}
 			}
 			case FINISHED -> {
 			}
@@ -307,30 +333,46 @@ public final class LootCeremony {
 
 	private void turnStarted(MinecraftServer server, ServerLevel level) {
 		ServerPlayer player = chooser(server).orElseThrow();
+		copper = CopperChests.choose(presents(score), LootTurns.CHESTS, random);
 		placeChests(server, level);
 		contents.clear();
-		int lucky = random.nextInt(LootTurns.CHESTS); // nobody is told which
+		mythic.clear();
 		for (int chest = 0; chest < LootTurns.CHESTS; chest++) {
 			Vec3 at = middle(chest);
-			boolean better = chest == lucky;
+			boolean better = copper.contains(chest);
 			contents.add(rollMythic(better).or(() -> rollSkin(better)).orElseGet(() -> roll(server, level, player, at)));
 		}
 		watching.remove(player.getUUID());
 		putDown(server, player);
 		Vec3 middle = middle(LootTurns.CHESTS / 2);
 		Sounds.playAt(level, middle.x, middle.y, middle.z, run, SoundMoment.LOOT_TURN);
-		DungeonsMod.LOGGER.info("Run {} of {}: {} chooses between {} (lucky chest: {})", run.id(), run.dungeonName(),
-				player.getName().getString(), contents, lucky + 1);
+		DungeonsMod.LOGGER.info("Run {} of {}: {} chooses between {} (copper chests: {})", run.id(), run.dungeonName(),
+				player.getName().getString(), contents, copper.stream().map(chest -> chest + 1).toList());
 	}
 
+	/** Presents the party turned in: they earn copper chests. 0 without a score. */
+	private static int presents(Optional<RunScore> score) {
+		return score.map(RunScore::presents).orElse(0);
+	}
+
+	/** Every turn the chests are put down anew: some may be copper ones now, or not any more. */
 	private void placeChests(MinecraftServer server, ServerLevel level) {
-		BlockState chest = Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, Direction.SOUTH);
 		for (int i = 0; i < LootTurns.CHESTS; i++) {
-			RunJournalData.get(server).set(level, pos(i), chest, run.id());
+			boolean isCopper = copper.contains(i);
+			Block block = isCopper ? Blocks.COPPER_CHEST.weathering().unaffected() : Blocks.CHEST;
+			BlockState chest = block.defaultBlockState()
+					.setValue(ChestBlock.FACING, Direction.SOUTH);
+			boolean changed = RunJournalData.get(server).set(level, pos(i), chest, run.id());
+			Vec3 at = middle(i);
 			if (!chestsStand) {
-				Vec3 at = middle(i);
 				particles(level, ParticleTypes.POOF, at, 20, 0.4, 0.03);
 				particles(level, ParticleTypes.END_ROD, at, 12, 0.5, 0.05);
+			}
+			if (isCopper) {
+				// A copper chest shows itself: sparks and a chime, also when it was copper already.
+				particles(level, ParticleTypes.ELECTRIC_SPARK, at.add(0, 0.3, 0), 25, 0.45, 0.15);
+				particles(level, ParticleTypes.WAX_ON, at.add(0, 0.3, 0), 10, 0.4, 0.05);
+				sound(level, at, SoundEvents.AMETHYST_BLOCK_CHIME, 1f, changed ? 1.2f : 1.5f);
 			}
 		}
 		chestsStand = true;
@@ -398,6 +440,12 @@ public final class LootCeremony {
 					new SoundCue(SoundMoment.LOOT_BUILD_UP, Math.pow(2, 1.5 * progress)));
 		}
 		turns.chosen().forEach(chest -> sparks(level, middle(chest), tick, progress));
+		for (int chest : turns.chosen()) {
+			if (copper.contains(chest)) {
+				// A copper chest charges up: ever more crackling sparks.
+				particles(level, ParticleTypes.ELECTRIC_SPARK, middle(chest).add(0, 0.4, 0), (int) (1 + 6 * progress), 0.4, 0.1);
+			}
+		}
 	}
 
 	/** Two sparks circle a chest, closer and higher as it gets ready. */
@@ -426,10 +474,70 @@ public final class LootCeremony {
 		Look look = Look.of(run.dungeonName());
 		Component got = look.prefix().append(look.value(player.getName().getString())).append(look.label(" got "))
 				.append(rewards(look));
-		Participants.online(server, run).forEach(p -> p.sendSystemMessage(got));
+		List<ServerPlayer> everybody = Participants.online(server, run);
+		everybody.forEach(p -> p.sendSystemMessage(got));
+		for (int chest : turns.chosen()) {
+			if (copper.contains(chest)) {
+				copperOpens(level, chest);
+			}
+			ItemStack item = contents.get(chest);
+			if (DungeonItems.isOurs(item)) {
+				mythicFound(level, chest, player, item, everybody);
+			}
+		}
 		List<ItemStack> items = turns.chosen().stream().map(contents::get).toList();
 		DungeonsMod.LOGGER.info("Run {} of {}: {} got {}", run.id(), run.dungeonName(), player.getName().getString(), items);
 		items.forEach(item -> give(player, item.copy(), look));
+	}
+
+	/** A chosen copper chest opens with a (harmless) bolt of lightning and a shower of sparks (user, 2026-12-16). */
+	private void copperOpens(ServerLevel level, int chest) {
+		Vec3 at = middle(chest);
+		LightningBolt bolt = EntityTypes.LIGHTNING_BOLT.create(level, EntitySpawnReason.EVENT);
+		if (bolt != null) {
+			bolt.snapTo(at.x, at.y + 0.5, at.z);
+			bolt.setVisualOnly(true); // no fire, no damage, the chest stays as it is
+			level.addFreshEntity(bolt);
+		}
+		particles(level, ParticleTypes.ELECTRIC_SPARK, at.add(0, 0.6, 0), 80, 0.5, 0.6);
+		particles(level, ParticleTypes.WAX_ON, at.add(0, 0.8, 0), 40, 0.6, 0.2);
+		particles(level, ParticleTypes.SCRAPE, at.add(0, 0.8, 0), 30, 0.6, 0.2);
+		sound(level, at, SoundEvents.COPPER_CHEST_OPEN, 1f, 0.8f);
+	}
+
+	/**
+	 * Somebody got a custom item (user, 2026-12-16): everybody gets a title, the item glows purple and floats higher and
+	 * bigger, and a column of light stands over its chest for a while ({@link #mythicColumn}).
+	 */
+	private void mythicFound(ServerLevel level, int chest, ServerPlayer finder, ItemStack item, List<ServerPlayer> everybody) {
+		mythic.put(chest, age);
+		Vec3 at = middle(chest);
+		particles(level, ParticleTypes.TOTEM_OF_UNDYING, at.add(0, 1, 0), 80, 0.4, 0.6);
+		particles(level, ParticleTypes.PORTAL, at.add(0, 0.6, 0), 60, 0.6, 0.4);
+		particles(level, ParticleTypes.REVERSE_PORTAL, at.add(0, 0.5, 0), 80, 0.5, 0.1);
+		sound(level, at, SoundEvents.UI_TOAST_CHALLENGE_COMPLETE.value(), 1f, 1f);
+		sound(level, at, SoundEvents.BEACON_ACTIVATE, 1f, 1.3f);
+		sound(level, at, SoundEvents.TOTEM_USE, 0.6f, 1.2f);
+		String name = finder.getName().getString();
+		everybody.forEach(p -> Messages.mythicTitle(p, name, name(item)));
+	}
+
+	/** A rising column of light and a ring that slowly widens, over a chest a custom item came out of. */
+	private void mythicColumn(ServerLevel level, int chest, int since) {
+		Vec3 at = middle(chest);
+		for (int i = 0; i < 3; i++) {
+			double y = at.y + 0.5 + ((since * 0.25 + i * 1.3) % 4);
+			level.sendParticles(ParticleTypes.END_ROD, at.x, y, at.z, 1, 0.05, 0.05, 0.05, 0);
+		}
+		double radius = 0.6 + 0.4 * Math.sin(since * 0.15);
+		for (int i = 0; i < 3; i++) {
+			double a = since * 0.35 + i * 2 * Math.PI / 3;
+			level.sendParticles(ParticleTypes.WITCH, at.x + Math.cos(a) * radius, at.y + 0.2, at.z + Math.sin(a) * radius,
+					1, 0, 0, 0, 0);
+		}
+		if (since % 10 == 0) {
+			level.sendParticles(ParticleTypes.TOTEM_OF_UNDYING, at.x, at.y + 1.6, at.z, 6, 0.3, 0.3, 0.3, 0.15);
+		}
 	}
 
 	/** The names of what is in the chosen chests: {@code Golden Apple ×3 and Diamond}. */
@@ -601,19 +709,23 @@ public final class LootCeremony {
 		return -1;
 	}
 
+	/** The block event only reaches the block it names: a chest or a copper chest. */
 	private static void lid(ServerLevel level, int chest, boolean open) {
-		level.blockEvent(pos(chest), Blocks.CHEST, LID_EVENT, open ? 1 : 0);
+		BlockPos pos = pos(chest);
+		level.blockEvent(pos, level.getBlockState(pos).getBlock(), LID_EVENT, open ? 1 : 0);
 	}
 
 	/** The lid opens and the item comes out with its name. */
 	private void open(ServerLevel level, int chest, boolean chosen) {
 		lid(level, chest, true);
 		Vec3 at = middle(chest);
-		sound(level, at, SoundEvents.CHEST_OPEN, 0.8f, chosen ? 1f : 0.9f);
+		boolean isCopper = copper.contains(chest);
+		sound(level, at, isCopper ? SoundEvents.COPPER_CHEST_OPEN : SoundEvents.CHEST_OPEN, 0.8f, chosen ? 1f : 0.9f);
 		if (!chosen) {
-			particles(level, ParticleTypes.CRIT, at.add(0, 0.5, 0), 10, 0.2, 0.1);
+			particles(level, isCopper ? ParticleTypes.ELECTRIC_SPARK : ParticleTypes.CRIT, at.add(0, 0.5, 0), 10, 0.2, 0.1);
 		}
 		ItemStack stack = contents.get(chest);
+		boolean isMythic = chosen && DungeonItems.isOurs(stack);
 		Vec3 floor = at.add(0, -0.5, 0);
 
 		Display.ItemDisplay item = new Display.ItemDisplay(EntityTypes.ITEM_DISPLAY, level);
@@ -624,11 +736,11 @@ public final class LootCeremony {
 			((ItemDisplayAccessor) item).dungeons$setItemTransform(ItemDisplayContext.FIXED);
 		}
 		DisplayAccessor itemLook = (DisplayAccessor) item;
-		itemLook.dungeons$setTransformation(scaled(ITEM_SIZE));
+		itemLook.dungeons$setTransformation(scaled(isMythic ? MYTHIC_SIZE : ITEM_SIZE));
 		itemLook.dungeons$setPosRotInterpolationDuration(2);
 		itemLook.dungeons$setBrightnessOverride(Brightness.FULL_BRIGHT);
 		if (chosen) {
-			itemLook.dungeons$setGlowColorOverride(CHOSEN_GLOW);
+			itemLook.dungeons$setGlowColorOverride(isMythic ? MYTHIC_GLOW : CHOSEN_GLOW);
 			item.setGlowingTag(true);
 		}
 		item.snapTo(floor.x, floor.y + ITEM_FROM, floor.z, 0f, 0f);
@@ -644,7 +756,7 @@ public final class LootCeremony {
 		name.snapTo(floor.x, floor.y + ITEM_FROM + NAME_ABOVE, floor.z, 0f, 0f);
 		RunEntities.add(level, name, run.id());
 
-		shown.add(new Shown(item, name, floor, age));
+		shown.add(new Shown(item, name, floor, age, isMythic ? MYTHIC_HIGHER : 0));
 	}
 
 	private static Transformation scaled(float size) {
@@ -656,7 +768,7 @@ public final class LootCeremony {
 		int since = age - what.since();
 		double rise = Math.clamp((double) since / RISE_TICKS, 0, 1);
 		double eased = 1 - (1 - rise) * (1 - rise);
-		double y = what.above().y + ITEM_FROM + (ITEM_TO - ITEM_FROM) * eased;
+		double y = what.above().y + ITEM_FROM + (ITEM_TO + what.higher() - ITEM_FROM) * eased;
 		what.item().setPos(what.above().x, y, what.above().z);
 		what.item().setYRot(since * TURN_DEGREES % 360);
 		what.name().setPos(what.above().x, y + NAME_ABOVE, what.above().z);

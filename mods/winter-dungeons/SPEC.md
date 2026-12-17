@@ -80,6 +80,7 @@ Source: [Core behaviour](wayfinder/tickets/01-core-behaviour.md), [Game mode](wa
 - Participants' items lose no durability.
 - The action bar says `Krampus is invulnerable – kill his minions! (3 left) · 8:42 left` instead while that is so (§15).
 - Nothing is item-checked inside. Loot and drops can be kept.
+- **No beds [user, 2026-12-16]:** right-clicking a bed does nothing (no sleeping, no spawn point) for a Participant of an active Run, or for anybody in the Snowy Valley. Chat says `You can't sleep or set your spawn in the dungeon` (`mc/run/Beds`).
 - Admins changing a Participant's game mode (e.g. `/gamemode`) is not prevented. The saved mode is still restored at the end.
 
 ### Falling (no real death)
@@ -154,7 +155,8 @@ Source: [Item restriction](wayfinder/tickets/04-item-restriction.md).
   - **Armour:** all helmets, chestplates, leggings and boots (every material, incl. leather, chainmail, turtle shell), plus shields.
   - **Weapons:** swords, axes, spears, maces, tridents, bows, crossbows, and all arrows (normal, tipped, spectral).
   - **Food:** everything edible, including golden and enchanted golden apples, **except chorus fruit**.
-- Everything else is restricted (e.g. elytra, firework rockets, potions, totems, milk buckets, ender pearls, carved pumpkins, mob heads, shulker boxes, bundles).
+  - **Potions [user, 2026-12-16]:** drinkable, splash and lingering potions whose every effect is Speed, Strength, Invisibility, Instant Health or Regeneration, in any strength or length. Not in the tag: potions are checked by their effects (`core/queue/AllowedPotions`). Water and other potions without effects aren't allowed.
+- Everything else is restricted (e.g. elytra, firework rockets, other potions, totems, milk buckets, ender pearls, carved pumpkins, mob heads, shulker boxes, bundles).
 - Checked across the main inventory, hotbar, armour slots and offhand of every counted player in the Queue Zone. Empty slots are fine.
 - Messages: carrier sees `Remove restricted items: Ender Pearl, Elytra`, others see `Waiting: Alex has restricted items`.
 - Deliberate blocking is accepted. No kick-out.
@@ -633,6 +635,8 @@ In the Snowy Valley the party isn't sent out when Krampus dies. Rules in `core/l
 - **Rank first [user]:** the party's rank is worked out at Krampus' death and shown before the first turn: the chat line of section 20, and `Your rank: A · 245 points` in the action bar. It isn't shown again at the end.
 - **Choosing:** the action bar (no title [user]) says `Choose 2 chests: right-click the ones you want to keep · 0:54`, then `Choose 1 more: …`; the others see `Alex is choosing their rewards`. A spark circles the first one; a choice can't be taken back [proposed]. Nothing opens before both are chosen. Whoever chooses stands in front of them in Adventure mode, takes no damage and can't go further than 5 blocks. After 1 min [user] the missing ones are chosen at random [proposed].
 - **Opening [user]:** a 3 s build-up (the lid jumps ever faster, rising notes, circling sparks); both chosen chests open together and the items float out with their names over them, glowing gold. They go straight into the player's inventory, and chat tells everybody. **2 s later the other three open** and show what it could have been. After 4 s they close and it is the next one's turn.
+- **Copper chest opening [user, 2026-12-16; look proposed]:** while building up a chosen copper chest crackles with ever more electric sparks; when it opens a harmless lightning bolt strikes it (no fire, no damage) with a shower of sparks, wax and scrape particles and the copper chest's own sound. Unchosen copper chests open with the copper sound and a few sparks.
+- **Mythic reward [user, 2026-12-16; look proposed]:** when a chosen chest holds a custom item, everybody gets the title `✦ MYTHIC ✦` / `Alex found Evil Elf Scythe`; the item glows purple, is bigger and floats higher; totem, portal and reverse-portal particles burst out with the challenge-complete, beacon and totem sounds, and for 4 s a column of light rises over the chest inside a slowly widening ring.
 - **Custom items [user]:** the highest tier, above the top skins: the four items of section 23, only for rank S (7% per chest) and S+ (15% per chest), all four equally likely (`core/loot/MythicLoot`). Every chest rolls for this first, also without METAcraft Skins.
 - **Skins by rank [user]:** each other chest rolls for a winter skin of METAcraft Skins, given as its Skin Token (what floats out of the chest is the skin itself, with its name); the better the party's rank, the likelier and the rarer (`core/loot/SkinLoot`). No limit per day. Without that mod, or if it lacks the skins, a chest holds normal loot.
 
@@ -645,7 +649,7 @@ In the Snowy Valley the party isn't sent out when Krampus dies. Rules in `core/l
 | S | 80% | 27 / 53 / 20 |
 | S+ | 95% | 9 / 58 / 33 |
 
-- **Lucky chest [user: one of the five is a bit better; numbers proposed]:** each turn one chest, at random, has better odds within the rank; nobody is told which (the server log says). Custom items: S 9%, S+ 19%. Skins:
+- **Copper chests [user, 2026-12-16; was the lucky chest of 2026-12-13]:** the boosted chests are copper chests, so everybody sees them. How many a turn has comes from the presents the party turned in (`core/loot/CopperChests`, rolled anew each turn): chance = 1.2 × (max(0, min(10, presents) − 1.5) / 8.5)^1.8, rounded to 4 decimals. Its whole part is certain, the rest is the chance of one more; never more than 3. So 0–1 presents give none, 5 give 24%, 9 give 96%, 10 give 1 certain and 20% of a second. Which chests are copper is random. When the curve gives the party any chance, Santa says so at the start. Their better odds within the rank: custom items S 9%, S+ 19%. Skins:
 
 | Rank | Skin | of those: common / rare / top |
 |---|---|---|

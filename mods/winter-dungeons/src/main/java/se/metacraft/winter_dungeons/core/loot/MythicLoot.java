@@ -17,7 +17,7 @@ public final class MythicLoot {
 	private MythicLoot() {
 	}
 
-	/** In percent: how likely a chest holds one; a little likelier in the turn's lucky chest. */
+	/** In percent: how likely a chest holds one; a little likelier in a copper chest ({@link CopperChests}). */
 	public static int chance(Rank rank, boolean lucky) {
 		return switch (rank) {
 			case S_PLUS -> lucky ? 19 : 15;
