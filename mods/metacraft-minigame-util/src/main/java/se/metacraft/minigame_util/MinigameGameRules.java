@@ -1,5 +1,6 @@
 package se.metacraft.minigame_util;
 
+import eu.pb4.polymer.rsm.api.RegistrySyncUtils;
 import net.fabricmc.fabric.api.gamerule.v1.GameRuleBuilder;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -20,9 +21,11 @@ public class MinigameGameRules {
 	private static <T> GameRule<@NotNull T> register(
 			String id, GameRuleBuilder<T> gameRuleBuilder
 	) {
-		return Registry.register(
+		var rule = Registry.register(
 				BuiltInRegistries.GAME_RULE, METAcraftCore.getID(id),
 				gameRuleBuilder.build()
 		);
+		RegistrySyncUtils.setServerEntry(BuiltInRegistries.GAME_RULE, rule);
+		return rule;
 	}
 }
