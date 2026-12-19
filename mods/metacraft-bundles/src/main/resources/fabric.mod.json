@@ -18,7 +18,10 @@
 	"environment": "*",
 	"entrypoints": {
 		"main": [
-			"nu.metacraft.bundles.METAcraftBundles"
+			"se.metacraft.bundles.METAcraftBundles"
+		],
+		"fabric-gametest": [
+			"se.metacraft.bundles.gametest.BundlesGameTests"
 		]
 	},
 	"mixins": [
@@ -28,6 +31,7 @@
 		"fabricloader": ">=${loader_version}",
 		"fabric-api": "*",
 		"minecraft": "~${minecraft_version}",
-		"polymer-core": "*"
+		"polymer-core": "*",
+		"metacraft-config": "*"
 	}
 }

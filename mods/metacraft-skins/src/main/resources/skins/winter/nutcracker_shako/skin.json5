@@ -1,0 +1,8 @@
+{
+	name: "Nutcracker Shako",
+	rarity: "common",
+	released: "2026/12/01",
+	obtainable: true,
+	kind: "helmet",
+	look: { model: "nutcracker_shako.json" },
+}

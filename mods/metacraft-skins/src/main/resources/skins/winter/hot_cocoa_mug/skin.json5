@@ -1,0 +1,8 @@
+{
+	name: "Hot Cocoa Mug",
+	rarity: "common",
+	released: "2026/12/01",
+	obtainable: true,
+	kind: "helmet",
+	look: { model: "hot_cocoa_mug.json" },
+}

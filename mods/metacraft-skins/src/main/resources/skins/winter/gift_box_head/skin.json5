@@ -1,0 +1,8 @@
+{
+	name: "Gift Box Head",
+	rarity: "common",
+	released: "2026/12/01",
+	obtainable: true,
+	kind: "helmet",
+	look: { model: "gift_box_head.json" },
+}

@@ -1,0 +1,8 @@
+{
+	name: "Snow Globe",
+	rarity: "common",
+	released: "2026/12/01",
+	obtainable: true,
+	kind: "helmet",
+	look: { model: "snow_globe.json" },
+}

@@ -1,0 +1,8 @@
+{
+	name: "Penguin Hat",
+	rarity: "uncommon",
+	released: "2026/12/01",
+	obtainable: true,
+	kind: "helmet",
+	look: { model: "penguin_hat.json" },
+}

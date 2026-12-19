@@ -1,0 +1,6 @@
+{
+	"parent": "portable_jukebox:item/portable_jukebox",
+	"textures": {
+		"0": "portable_jukebox:item/portable_jukebox_tier_2"
+	}
+}

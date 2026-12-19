@@ -1,0 +1,30 @@
+{
+	"required": true,
+	"minVersion": "0.8",
+	"package": "se.metacraft.moredyes.mixin",
+	"compatibilityLevel": "JAVA_21",
+	"mixins": [
+		"BannerDuplicateRecipeMixin",
+		"BlockEntityTypeAccessor",
+		"CatAccessor",
+		"CauldronInteractionsMixin",
+		"CushionMixin",
+		"DyeItemMixin",
+		"DyeRecipeMixin",
+		"FlintAndSteelItemMixin",
+		"LoomBannerViewMixin",
+		"LoomMenuMixin",
+		"MobMixin",
+		"PoiTypeAccessor",
+		"PoiTypesAccessor",
+		"RegistryLoadTaskMixin",
+		"ServerCommonPacketListenerImplMixin",
+		"SheepAccessor",
+		"SheepMixin",
+		"SignBlockEntityMixin",
+		"WolfAccessor"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	}
+}

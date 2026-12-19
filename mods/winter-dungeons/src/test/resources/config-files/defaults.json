@@ -1,0 +1,456 @@
+{
+  "countdownSeconds": 15,
+  "cooldownMinutes": 5,
+  "extraPlayerBonus": 0.5,
+  "difficulties": {
+    "easy": {
+      "mobHealth": 1.0,
+      "mobDamage": 1.0,
+      "mobCount": 1.0,
+      "timeLimit": 1.0
+    },
+    "normal": {
+      "mobHealth": 1.5,
+      "mobDamage": 1.25,
+      "mobCount": 1.5,
+      "timeLimit": 1.0
+    },
+    "hard": {
+      "mobHealth": 2.0,
+      "mobDamage": 1.5,
+      "mobCount": 2.0,
+      "timeLimit": 1.0
+    }
+  },
+  "boss": {
+    "healthMultiplier": 5.0,
+    "damageMultiplier": 1.5,
+    "players": [
+      {
+        "health": 1.45,
+        "minions": 3,
+        "damage": 1.0
+      },
+      {
+        "health": 2.6,
+        "minions": 4,
+        "damage": 1.0
+      },
+      {
+        "health": 3.6,
+        "minions": 6,
+        "damage": 1.0
+      },
+      {
+        "health": 5.2,
+        "minions": 8,
+        "damage": 1.05
+      },
+      {
+        "health": 7.0,
+        "minions": 10,
+        "damage": 1.1
+      },
+      {
+        "health": 8.5,
+        "minions": 11,
+        "damage": 1.15
+      }
+    ]
+  },
+  "spectatorMode": "lock",
+  "schemes": {
+    "default": {
+      "name": "gold",
+      "label": "gray",
+      "value": "white"
+    },
+    "winter": {
+      "name": "aqua",
+      "label": "dark_aqua",
+      "value": "white"
+    },
+    "christmas": {
+      "name": [
+        "#E3262E",
+        "#F5C542",
+        "#2E9E44"
+      ],
+      "bold": true,
+      "label": "#3FA34D",
+      "value": "white"
+    }
+  },
+  "sounds": {
+    "boardOpen": {
+      "sound": "minecraft:item.book.page_turn",
+      "volume": 1.0,
+      "pitch": 1.0,
+      "enabled": true
+    },
+    "difficultyClick": {
+      "sound": "minecraft:ui.button.click",
+      "volume": 0.5,
+      "pitch": 1.0,
+      "enabled": true
+    },
+    "difficultyChime": {
+      "sound": "minecraft:block.note_block.chime",
+      "volume": 1.0,
+      "pitch": 1.0,
+      "enabled": true
+    },
+    "countdownStart": {
+      "sound": "minecraft:block.amethyst_block.chime",
+      "volume": 1.0,
+      "pitch": 1.0,
+      "enabled": true
+    },
+    "countdownFinal": {
+      "sound": "minecraft:block.note_block.chime",
+      "volume": 0.8,
+      "pitch": 1.0,
+      "enabled": true
+    },
+    "countdownBlocked": {
+      "sound": "minecraft:block.note_block.bass",
+      "volume": 1.0,
+      "pitch": 0.5,
+      "enabled": true
+    },
+    "runTeleport": {
+      "sound": "minecraft:entity.enderman.teleport",
+      "volume": 1.0,
+      "pitch": 1.0,
+      "enabled": true
+    },
+    "runHorn": {
+      "sound": "minecraft:item.goat_horn.sound.0",
+      "volume": 1.0,
+      "pitch": 1.0,
+      "enabled": true
+    },
+    "triggerFired": {
+      "sound": "minecraft:entity.evoker.prepare_summon",
+      "volume": 1.0,
+      "pitch": 1.0,
+      "enabled": true
+    },
+    "bossSpawn": {
+      "sound": "minecraft:entity.wither.spawn",
+      "volume": 0.7,
+      "pitch": 1.0,
+      "enabled": true
+    },
+    "participantFellHit": {
+      "sound": "minecraft:item.mace.smash_ground_heavy",
+      "volume": 1.0,
+      "pitch": 1.0,
+      "enabled": true
+    },
+    "participantFellBell": {
+      "sound": "minecraft:block.note_block.bell",
+      "volume": 1.0,
+      "pitch": 0.6,
+      "enabled": true
+    },
+    "oneMinuteLeft": {
+      "sound": "minecraft:block.bell.use",
+      "volume": 1.0,
+      "pitch": 1.0,
+      "enabled": true
+    },
+    "lastTenSeconds": {
+      "sound": "minecraft:block.note_block.hat",
+      "volume": 0.8,
+      "pitch": 1.0,
+      "enabled": true
+    },
+    "victory": {
+      "sound": "minecraft:ui.toast.challenge_complete",
+      "volume": 1.0,
+      "pitch": 1.0,
+      "enabled": true
+    },
+    "timeUp": {
+      "sound": "minecraft:block.beacon.deactivate",
+      "volume": 1.0,
+      "pitch": 0.7,
+      "enabled": true
+    },
+    "defeated": {
+      "sound": "minecraft:block.beacon.deactivate",
+      "volume": 1.0,
+      "pitch": 0.7,
+      "enabled": true
+    },
+    "runCancelled": {
+      "sound": "minecraft:block.note_block.didgeridoo",
+      "volume": 1.0,
+      "pitch": 0.5,
+      "enabled": true
+    },
+    "railsStation": {
+      "sound": "minecraft:block.blastfurnace.fire_crackle",
+      "volume": 1.5,
+      "pitch": 1.0,
+      "enabled": true
+    },
+    "railsReturned": {
+      "sound": "minecraft:block.fire.extinguish",
+      "volume": 0.6,
+      "pitch": 1.0,
+      "enabled": true
+    },
+    "railsTurned": {
+      "sound": "minecraft:block.lever.click",
+      "volume": 1.0,
+      "pitch": 0.8,
+      "enabled": true
+    },
+    "railsGate": {
+      "sound": "minecraft:entity.generic.explode",
+      "volume": 4.0,
+      "pitch": 0.9,
+      "enabled": true
+    },
+    "snowmanBarrage": {
+      "sound": "minecraft:entity.snow_golem.ambient",
+      "volume": 3.0,
+      "pitch": 0.5,
+      "enabled": true
+    },
+    "snowmanThrow": {
+      "sound": "minecraft:entity.snow_golem.shoot",
+      "volume": 3.0,
+      "pitch": 0.6,
+      "enabled": true
+    },
+    "snowmanClaw": {
+      "sound": "minecraft:entity.player.attack.strong",
+      "volume": 1.0,
+      "pitch": 0.8,
+      "enabled": true
+    },
+    "snowmanImmune": {
+      "sound": "minecraft:block.anvil.land",
+      "volume": 3.0,
+      "pitch": 1.7,
+      "enabled": true
+    },
+    "jigsawSelected": {
+      "sound": "minecraft:entity.item_frame.rotate_item",
+      "volume": 1.0,
+      "pitch": 1.2,
+      "enabled": true
+    },
+    "jigsawReleased": {
+      "sound": "minecraft:entity.item_frame.rotate_item",
+      "volume": 1.0,
+      "pitch": 0.8,
+      "enabled": true
+    },
+    "jigsawTaken": {
+      "sound": "minecraft:block.vault.insert_item_fail",
+      "volume": 1.0,
+      "pitch": 1.0,
+      "enabled": true
+    },
+    "jigsawLocked": {
+      "sound": "minecraft:block.chest.locked",
+      "volume": 1.0,
+      "pitch": 1.0,
+      "enabled": true
+    },
+    "jigsawSwapped": {
+      "sound": "minecraft:block.wood.place",
+      "volume": 1.0,
+      "pitch": 1.0,
+      "enabled": true
+    },
+    "jigsawSolved": {
+      "sound": "minecraft:entity.player.levelup",
+      "volume": 1.5,
+      "pitch": 1.2,
+      "enabled": true
+    },
+    "jigsawUnlocked": {
+      "sound": "minecraft:block.beacon.activate",
+      "volume": 1.5,
+      "pitch": 1.2,
+      "enabled": true
+    },
+    "ornamentsTurnedIn": {
+      "sound": "minecraft:block.amethyst_block.chime",
+      "volume": 2.0,
+      "pitch": 1.2,
+      "enabled": true
+    },
+    "ornamentsComplete": {
+      "sound": "minecraft:entity.player.levelup",
+      "volume": 2.0,
+      "pitch": 0.8,
+      "enabled": true
+    },
+    "presentCollected": {
+      "sound": "minecraft:entity.player.levelup",
+      "volume": 0.8,
+      "pitch": 1.8,
+      "enabled": true
+    },
+    "presentsTurnedIn": {
+      "sound": "minecraft:entity.player.levelup",
+      "volume": 1.5,
+      "pitch": 1.4,
+      "enabled": true
+    },
+    "lootTurn": {
+      "sound": "minecraft:block.bell.use",
+      "volume": 1.0,
+      "pitch": 1.4,
+      "enabled": true
+    },
+    "lootBuildUp": {
+      "sound": "minecraft:block.note_block.chime",
+      "volume": 1.5,
+      "pitch": 0.6,
+      "enabled": true
+    },
+    "lootOpened": {
+      "sound": "minecraft:entity.player.levelup",
+      "volume": 1.5,
+      "pitch": 1.0,
+      "enabled": true
+    },
+    "lootOthers": {
+      "sound": "minecraft:block.note_block.pling",
+      "volume": 1.0,
+      "pitch": 0.7,
+      "enabled": true
+    }
+  },
+  "resourcePack": {
+    "enabled": false,
+    "address": "localhost",
+    "port": 25580,
+    "url": "",
+    "required": false
+  },
+  "rooms": {
+    "checkpointDamage": 4.0,
+    "presentSpacing": 8.0,
+    "jigsawShuffle": {
+      "easy": {
+        "4x4": 12,
+        "5x5": 20
+      },
+      "normal": {
+        "4x4": 16,
+        "5x5": 26
+      },
+      "hard": {
+        "4x4": 20,
+        "5x5": 32
+      }
+    },
+    "rails": {
+      "fuel": {
+        "easy": 1.08,
+        "normal": 1.04,
+        "hard": 1.0
+      },
+      "rails": 1.3,
+      "cartSpeed": 3.0,
+      "returnSeconds": 5,
+      "chestSpacing": 8.0
+    },
+    "bridge": {
+      "health": 40.0,
+      "damage": 6.0,
+      "clawDamage": 1.5,
+      "clawReach": 3.0,
+      "clawFrom": 2.6,
+      "knockback": 0.7,
+      "knockbackUp": 0.3,
+      "hitboxScale": 1.2,
+      "reach": 45.0,
+      "aimHeight": 1.0,
+      "throwSpeed": 2.2,
+      "gravity": 0.012,
+      "spread": 0.02,
+      "mostSpread": 0.5,
+      "barrageTicks": 120,
+      "shortestBarrageTicks": 60,
+      "wakeDistance": 64.0
+    },
+    "maze": {
+      "difficulties": {
+        "easy": {
+          "loops": 0.08,
+          "ornamentReach": 0.75,
+          "extraOrnaments": 0
+        },
+        "normal": {
+          "loops": 0.04,
+          "ornamentReach": 0.9,
+          "extraOrnaments": 1
+        },
+        "hard": {
+          "loops": 0.0,
+          "ornamentReach": 1.0,
+          "extraOrnaments": 2
+        }
+      },
+      "ornamentSpacing": 20.0,
+      "mobSpacing": 10.0,
+      "mobStarterWalk": 16.0,
+      "mobRange": 24.0,
+      "mobHidden": 8.0,
+      "roomMobs": 3
+    },
+    "players": [
+      {
+        "chests": 4,
+        "snowmanHealth": 0.6,
+        "ornaments": 4,
+        "farthestOrnament": 0.5,
+        "presents": 4
+      },
+      {
+        "chests": 6,
+        "snowmanHealth": 0.8,
+        "ornaments": 6,
+        "farthestOrnament": 0.75,
+        "presents": 4
+      },
+      {
+        "chests": 8,
+        "snowmanHealth": 1.0,
+        "ornaments": 9,
+        "farthestOrnament": 1.0,
+        "presents": 4
+      },
+      {
+        "chests": 10,
+        "snowmanHealth": 1.3,
+        "ornaments": 11,
+        "farthestOrnament": 1.0,
+        "presents": 4
+      },
+      {
+        "chests": 12,
+        "snowmanHealth": 1.6,
+        "ornaments": 13,
+        "farthestOrnament": 1.0,
+        "presents": 4
+      },
+      {
+        "chests": 14,
+        "snowmanHealth": 1.9,
+        "ornaments": 15,
+        "farthestOrnament": 1.0,
+        "presents": 4
+      }
+    ]
+  }
+}

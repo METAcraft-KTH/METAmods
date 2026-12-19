@@ -18,10 +18,10 @@
 	"environment": "*",
 	"entrypoints": {
 		"main": [
-			"nu.metacraft.revival.METAcraftRevival"
+			"se.metacraft.revival.METAcraftRevival"
 		],
 		"fabric-datagen": [
-			"nu.metacraft.revival.RevivalDatagen"
+			"se.metacraft.revival.RevivalDatagen"
 		]
 	},
 	"mixins": [
@@ -31,6 +31,7 @@
 		"fabricloader": ">=${loader_version}",
 		"fabric-api": "*",
 		"minecraft": "~${minecraft_version}",
-		"metacraft-core": "*"
+		"metacraft-core": "*",
+		"metacraft-config": "*"
 	}
 }

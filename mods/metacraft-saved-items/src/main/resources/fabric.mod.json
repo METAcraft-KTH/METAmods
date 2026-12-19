@@ -18,7 +18,7 @@
 	"environment": "*",
 	"entrypoints": {
 		"main": [
-			"nu.metacraft.saved_items.SavedItems"
+			"se.metacraft.saved_items.SavedItems"
 		]
 	},
 	"mixins": [
@@ -28,7 +28,8 @@
 		"fabricloader": ">=${loader_version}",
 		"minecraft": "~${minecraft_version}",
 		"fabric-api": "*",
-		"metacraft-lib": "*"
+		"metacraft-lib": "*",
+		"metacraft-config": "*"
 	},
 	"accessWidener": "metacraft_saved_items.classtweaker",
 	"suggests": {

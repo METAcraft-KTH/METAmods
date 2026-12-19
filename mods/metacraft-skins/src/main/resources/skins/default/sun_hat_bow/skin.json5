@@ -1,0 +1,8 @@
+{
+	name: "Sun Hat",
+	rarity: "common",
+	released: "2026/11/09",
+	obtainable: true,
+	kind: "helmet",
+	look: { model: "sun_hat_bow.json", dyeable: true, color: "#FF69B4" },
+}

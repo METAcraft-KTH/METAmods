@@ -37,7 +37,9 @@ generated/
 # fabric j-unit
 
 mods/**/config/
+mods/**/polymer/
 !**/src/**/config/
+!**/src/**/polymer/
 crash-reports/
 .fabric/
 
@@ -48,3 +50,12 @@ hs_err_*.log
 replay_*.log
 *.hprof
 *.jfr
+
+# Local working notes
+/.scratch/
+/skin/
+/GLOSSARY.md
+mods/ovvar/tools/shaderpatcher/web/dist/
+
+# Python bytecode from tools/ scripts
+__pycache__/

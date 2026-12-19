@@ -1,0 +1,8 @@
+{
+	name: "Candy Sword",
+	rarity: "rare",
+	released: "2026/12/01",
+	obtainable: true,
+	kind: "sword",
+	look: { model: "candy_sword.json" },
+}

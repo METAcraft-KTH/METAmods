@@ -1,0 +1,42 @@
+{
+	"textures": {
+		"plane": "end_opening:item/wisp_teal_1",
+		"particle": "end_opening:item/wisp_teal_1"
+	},
+	"elements": [
+		{
+			"from": [
+				0,
+				0,
+				8
+			],
+			"to": [
+				16,
+				16,
+				8
+			],
+			"faces": {
+				"north": {
+					"uv": [
+						0,
+						0,
+						16,
+						16
+					],
+					"texture": "#plane"
+				},
+				"south": {
+					"uv": [
+						0,
+						0,
+						16,
+						16
+					],
+					"texture": "#plane"
+				}
+			},
+			"shade": false,
+			"light_emission": 15
+		}
+	]
+}
