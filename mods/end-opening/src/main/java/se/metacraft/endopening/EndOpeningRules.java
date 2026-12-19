@@ -1,5 +1,6 @@
 package se.metacraft.endopening;
 
+import eu.pb4.polymer.rsm.api.RegistrySyncUtils;
 import net.fabricmc.fabric.api.gamerule.v1.GameRuleBuilder;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -17,5 +18,6 @@ public class EndOpeningRules {
 	);
 
 	public static void init() {
+		RegistrySyncUtils.setServerEntry(BuiltInRegistries.GAME_RULE, ALLOW_JOIN);
 	}
 }
