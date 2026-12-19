@@ -24,8 +24,8 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.players.NameAndId;
 import net.minecraft.world.scores.*;
 import net.minecraft.world.scores.criteria.ObjectiveCriteria;
-import nu.metacraft.player_specific_scoreboards.PlayerScoreboards;
-import nu.metacraft.player_specific_scoreboards.util.PlayerScoreboard;
+import se.metacraft.player_specific_scoreboards.PlayerScoreboards;
+import se.metacraft.player_specific_scoreboards.util.PlayerScoreboard;
 import nu.metacraft.pointsystem.mixin.UtilAccessor;
 
 import java.sql.*;

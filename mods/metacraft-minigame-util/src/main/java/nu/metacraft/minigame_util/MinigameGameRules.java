@@ -7,7 +7,7 @@ import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.flag.FeatureFlagSet;
 import net.minecraft.world.level.gamerules.*;
-import nu.metacraft.core.METAcraftCore;
+import se.metacraft.core.METAcraftCore;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.function.ToIntFunction;
