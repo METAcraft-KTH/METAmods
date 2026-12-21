@@ -64,7 +64,8 @@ public final class TriggerFiring {
 					.filter(player -> !ArenaEntrance.isWatching(player)) // the camera flies about the arena
 					.map(RunController::positionOf).toList();
 			if (!living.isEmpty()) {
-				enter(server, run, living);
+				// Krampus comes with the arena's cut scene, once everybody is there, not when one walks near.
+				fire(server, run, spawns, spawns.triggers().enter(living, ArenaEntrance.holdsBoss(run)));
 			}
 		}
 	}

@@ -71,7 +71,13 @@ public final class RunTriggers {
 	 * @param livingParticipants feet positions of the Run's living, online Participants
 	 */
 	public List<FiredTrigger> enter(List<Point> livingParticipants) {
+		return enter(livingParticipants, false);
+	}
+
+	/** @param holdBoss the Trigger with the Boss point doesn't fire now, even if entered */
+	public List<FiredTrigger> enter(List<Point> livingParticipants, boolean holdBoss) {
 		List<FiredTrigger> fired = boxes.stream()
+				.filter(trigger -> !holdBoss || trigger.boss().isEmpty())
 				.filter(trigger -> livingParticipants.stream().anyMatch(trigger.box()::contains)).toList();
 		boxes.removeAll(fired);
 		return fired;

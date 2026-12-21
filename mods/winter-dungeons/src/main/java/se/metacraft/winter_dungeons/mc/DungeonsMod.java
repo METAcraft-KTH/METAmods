@@ -46,6 +46,7 @@ import se.metacraft.winter_dungeons.mc.sound.Sounds;
 import se.metacraft.winter_dungeons.mc.util.ResourcePack;
 import se.metacraft.winter_dungeons.mc.valley.ValleyMap;
 import se.metacraft.winter_dungeons.mc.valley.ValleyWeather;
+import se.metacraft.winter_dungeons.mc.stats.StatsBoards;
 
 /** Entry point: wires Fabric events to the Minecraft layer. Game rules live in {@code se.metacraft.winter_dungeons.core}. */
 public final class DungeonsMod implements ModInitializer {
@@ -131,6 +132,7 @@ public final class DungeonsMod implements ModInitializer {
 			QueueZones.tick(server);
 			DifficultyBoards.tick(server);
 			BoardSigns.tick(server);
+			StatsBoards.tick(server);
 			ShowOutlines.tick(server);
 			Selector.tick(server);
 			RunJournalData.get(server).flush(server);
