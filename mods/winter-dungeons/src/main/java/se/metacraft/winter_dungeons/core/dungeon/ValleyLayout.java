@@ -87,7 +87,12 @@ public final class ValleyLayout {
 	public static final BlockBox CASTLE_AREA = BlockBox.of(block(-40, 75, -224), block(40, 110, -78));
 	public static final BlockLocation CASTLE_ENTRY = block(-3, 89, -79);
 
-	/** Where somebody who went through the ice gate too early is put back. */
+	/**
+	 * The invisible wall in the blown ice gate while the party gathers (user, 2026-12-21): the layer between the platform
+	 * and what is beyond. Only its air is walled up, so the gate's frame stays.
+	 */
+	public static final BlockBox ICE_GATE_WALL = BlockBox.of(block(-7, 89, -77), block(1, 96, -77));
+	/** Where somebody who still got through the ice gate too early is put back. */
 	public static final Point ICE_GATE_WAIT = new Point(DIMENSION, -2.5, 89, -70.5, Side.NORTH.yaw(), 0);
 	/**
 	 * The way from the castle's hall into the globe with the Christmas tree (user, 2026-12-12): they gather at the
@@ -95,7 +100,9 @@ public final class ValleyLayout {
 	 */
 	public static final EntranceGate GLOBE_ENTRANCE = new EntranceGate(
 			BlockBox.of(block(-2, 92, -223), block(6, 100, -212)), BlockBox.of(block(-200, 40, -800), block(200, 200, -225)));
-	/** Where somebody who went into the globe too early is put back. */
+	/** The invisible wall at the hall's end while the party gathers (user, 2026-12-21); only its air is walled up. */
+	public static final BlockBox GLOBE_WALL = BlockBox.of(block(-2, 92, -224), block(6, 100, -224));
+	/** Where somebody who still got into the globe too early is put back. */
 	public static final Point GLOBE_WAIT = new Point(DIMENSION, 2.5, 94, -217.5, Side.NORTH.yaw(), 0);
 
 	/**
