@@ -3,7 +3,7 @@ name: Prod Anti-PR Protection
 on:
     pull_request:
         branches:
-            - prod
+            - experiment/anti-pr
 
 jobs:
     check-branch:
