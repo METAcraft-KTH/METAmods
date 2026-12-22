@@ -13,6 +13,7 @@ import se.metacraft.winter_dungeons.core.room.VariantPicks;
 import se.metacraft.winter_dungeons.core.run.EndCause;
 import se.metacraft.winter_dungeons.core.run.ParticipantState;
 import se.metacraft.winter_dungeons.core.run.PlayerMode;
+import se.metacraft.winter_dungeons.core.run.VisitorState;
 import se.metacraft.winter_dungeons.core.setup.DungeonInfo;
 import net.minecraft.core.UUIDUtil;
 
@@ -95,4 +96,10 @@ public final class Codecs {
 			POINT.fieldOf("exit").forGetter(ParticipantState::exit),
 			Codec.BOOL.optionalFieldOf("fallen", false).forGetter(ParticipantState::fallen)
 	).apply(i, ParticipantState::new));
+
+	public static final Codec<VisitorState> VISITOR = RecordCodecBuilder.create(i -> i.group(
+			UUIDUtil.CODEC.fieldOf("runId").forGetter(VisitorState::runId),
+			PLAYER_MODE.fieldOf("savedGameMode").forGetter(VisitorState::savedMode),
+			POINT.fieldOf("back").forGetter(VisitorState::back)
+	).apply(i, VisitorState::new));
 }

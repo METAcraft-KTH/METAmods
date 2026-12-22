@@ -7,6 +7,7 @@ import se.metacraft.winter_dungeons.core.board.DifficultyChange;
 import se.metacraft.winter_dungeons.core.dungeon.Difficulty;
 import se.metacraft.winter_dungeons.core.dungeon.Dungeon;
 import se.metacraft.winter_dungeons.core.geometry.BlockLocation;
+import se.metacraft.winter_dungeons.core.run.Run;
 import se.metacraft.winter_dungeons.core.sound.SoundCue;
 import se.metacraft.winter_dungeons.core.sound.SoundMoment;
 import se.metacraft.winter_dungeons.mc.DungeonsMod;
@@ -14,6 +15,7 @@ import se.metacraft.winter_dungeons.mc.DungeonsServer;
 import se.metacraft.winter_dungeons.mc.queue.CooldownsData;
 import se.metacraft.winter_dungeons.mc.queue.QueueZones;
 import se.metacraft.winter_dungeons.mc.run.RunController;
+import se.metacraft.winter_dungeons.mc.run.Visitors;
 import se.metacraft.winter_dungeons.mc.sound.Sounds;
 import se.metacraft.winter_dungeons.mc.util.Look;
 import se.metacraft.winter_dungeons.mc.util.Messages;
@@ -139,6 +141,10 @@ public final class DifficultyBoards {
 		Dungeon dungeon = found.get();
 		DifficultyBoard board = DungeonsServer.get().board(dungeon);
 		Optional<DifficultyBoard.Refusal> refusal = board.refusal(dungeon, use(serverPlayer, dungeon));
+		Optional<Run> run = DungeonsServer.get().runs().active(dungeon.name());
+		if (run.isPresent() && refusal.filter(DifficultyBoard.Refusal.LOCKED::equals).isPresent()) {
+			return spectate(serverPlayer, dungeon, board, run.get());
+		}
 		if (refusal.isPresent()) {
 			serverPlayer.sendOverlayMessage(refused(serverPlayer, dungeon, refusal.get()));
 			return InteractionResult.FAIL;
@@ -148,6 +154,19 @@ public final class DifficultyBoards {
 				(id, inventory, p) -> new Menu(id, inventory, dungeon.name(), menu),
 				Look.of(dungeon).label(BoardMenu.TITLE_LABEL).append(Look.of(dungeon).dungeonName())));
 		Sounds.play(serverPlayer, SoundMoment.BOARD_OPEN);
+		return InteractionResult.SUCCESS;
+	}
+
+	/** While the Dungeon is locked its board lets others watch the Run, if the party allowed it. */
+	private static InteractionResult spectate(ServerPlayer player, Dungeon dungeon, DifficultyBoard board, Run run) {
+		if (!board.spectatorsAllowed()) {
+			player.sendOverlayMessage(Messages.noSpectators(Look.of(dungeon)));
+			return InteractionResult.FAIL;
+		}
+		if (player.isShiftKeyDown()) {
+			return InteractionResult.FAIL; // sneaking is how to leave again
+		}
+		Visitors.start(player, run);
 		return InteractionResult.SUCCESS;
 	}
 
@@ -168,7 +187,8 @@ public final class DifficultyBoards {
 		DungeonsServer state = DungeonsServer.get();
 		List<String> names = QueueZones.countedPlayersIn(server, dungeon).stream()
 				.map(p -> p.getName().getString()).toList();
-		return BoardMenu.of(dungeon, state.selectedDifficulty(dungeon), state.config(), names);
+		return BoardMenu.of(dungeon, state.selectedDifficulty(dungeon), state.board(dungeon).spectatorsAllowed(),
+				state.config(), names);
 	}
 
 	/** A click in an open board menu. Nothing ever moves; a click on a wool chooses that difficulty. */
@@ -203,6 +223,25 @@ public final class DifficultyBoards {
 		refresh(server, dungeon);
 		DungeonsMod.LOGGER.info("{} set the difficulty of {} to {}", use.playerName(), dungeon.name(),
 				difficulty.displayName());
+	}
+
+	/** A click on the spectating toggle. */
+	private static void toggleSpectators(ServerPlayer player, String dungeonName) {
+		MinecraftServer server = player.level().getServer();
+		DungeonsServer state = DungeonsServer.get();
+		// Whoever may no longer use the board has their menu closed by tick.
+		state.dungeons().get(dungeonName).ifPresent(dungeon -> {
+			DifficultyBoard board = state.board(dungeon);
+			BoardUse use = use(player, dungeon);
+			if (!board.toggleSpectators(dungeon, use)) {
+				return;
+			}
+			Component message = Messages.spectatorsChanged(Look.of(dungeon), use.playerName(), board.spectatorsAllowed());
+			List<ServerPlayer> zone = QueueZones.playersIn(server, dungeon);
+			zone.forEach(p -> p.sendSystemMessage(message));
+			Sounds.play(zone, SoundMoment.DIFFICULTY_CLICK);
+			refresh(server, dungeon);
+		});
 	}
 
 	/** Keeps open menus current (players in the zone) and closes those whose player may no longer use them. */
@@ -265,6 +304,7 @@ public final class DifficultyBoards {
 			for (BoardMenu.Option option : content.options()) {
 				slots.setItem(option.slot(), DisplayItems.wool(look, option, content.extraPlayerNote()));
 			}
+			slots.setItem(BoardMenu.SPECTATORS_SLOT, DisplayItems.spectators(look, content.spectators()));
 			slots.setItem(BoardMenu.INFO_SLOT, DisplayItems.book(look, content.info()));
 		}
 
@@ -274,6 +314,9 @@ public final class DifficultyBoards {
 					&& slot >= 0 && slot < BoardMenu.SIZE) {
 				Optional<Difficulty> difficulty = content.difficultyAt(slot);
 				difficulty.ifPresent(d -> click(serverPlayer, dungeonName, d));
+				if (slot == BoardMenu.SPECTATORS_SLOT) {
+					toggleSpectators(serverPlayer, dungeonName);
+				}
 			}
 			// The client already predicted a pick-up: put everything (slots and cursor) back.
 			sendAllDataToRemote();
@@ -323,6 +366,18 @@ public final class DifficultyBoards {
 			if (option.selected()) {
 				stack.set(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, true);
 			}
+			return stack;
+		}
+
+		static ItemStack spectators(Look look, boolean allowed) {
+			List<Component> lore = List.of(
+					look.label(allowed ? "Others can watch your Run by" : "Nobody else can watch your Run."),
+					look.label(allowed ? "right-clicking this board." : ""),
+					Component.empty(),
+					Component.literal("Click to turn " + (allowed ? "off" : "on")).withStyle(ChatFormatting.YELLOW));
+			ItemStack stack = display(look, allowed ? Items.ENDER_EYE : Items.ENDER_PEARL,
+					look.value("Spectating: ").append(Messages.onOff(allowed)).withStyle(ChatFormatting.BOLD), lore);
+			stack.set(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, allowed);
 			return stack;
 		}
 

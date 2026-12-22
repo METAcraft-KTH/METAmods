@@ -12,6 +12,7 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.stream.Stream;
 
 /**
  * Reads a Run's Participants from the game. The single place that turns players into
@@ -41,6 +42,11 @@ public final class Participants {
 	/** Online Participants of this Run, living or fallen, in Run order. */
 	public static List<ServerPlayer> online(MinecraftServer server, Run run) {
 		return players(server, run.participants());
+	}
+
+	/** Everybody who should see and hear the Run: its online Participants and the {@link Visitors} watching them. */
+	public static List<ServerPlayer> audience(MinecraftServer server, Run run) {
+		return Stream.concat(online(server, run).stream(), Visitors.of(server, run).stream()).toList();
 	}
 
 	/** Living Participants (online, not fallen), in Run order. */

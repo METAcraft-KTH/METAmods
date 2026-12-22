@@ -58,7 +58,7 @@ Source: [Board menu prototype](wayfinder/tickets/08-board-menu-prototype.md) and
   - The selected difficulty has an enchantment glint and `✔ Selected`.
   - Book tooltip: Dungeon name, current difficulty, players in the zone (count, max, names), and `Only armour, weapons and food may be brought in.`
   - Items can't be taken out of the menu.
-- Only players **in the Queue Zone** may open it. From outside: `Stand in the Queue Zone to choose a difficulty`. While locked: `Winter in progress – choose difficulty when it ends`. While closed: `Winter is closed`.
+- Only players **in the Queue Zone** may open it. From outside: `Stand in the Queue Zone to choose a difficulty`. While locked: it lets them spectate the Run (§25). While closed: `Winter is closed`.
 - The default difficulty is **Normal**. After a Run ends, the selection resets to Normal.
 - Changing the difficulty broadcasts `Alex set difficulty to Hard – countdown restarted` to the zone and resets the countdown.
 
@@ -694,3 +694,10 @@ Polymer items (`mc/item/DungeonItems`), from `/give` or the METAcraft creative t
 - **Krampus waits for everybody:** the `arena` Trigger only reaches the ring (22 blocks round the middle, was 30, which reached the porch corridor). While the party gathers, no player fires the Boss's Trigger; only the cut scene does.
 - **Porch walls:** the arena porch's outer row has side walls, so nobody can step off beside the opened maze door.
 - **Statistics board:** `/dungeon <name> statsboard [remove]` puts floating text at the admin's feet, facing them. A left or right click on it switches, for everybody, between the all-time statistics (Victories, lost Runs, Victories per rank) and the Top 10 Victories (Difficulty, score and rank, time, the party's heads), ranked by harder Difficulty, then higher score, then less time. All players together; cancelled Runs don't count. Saved in `data/dungeons/stats.dat`.
+
+## 25. Spectating a Run, tab list [user, 2026-12-22]
+
+- **Toggle [user]:** slot 22 of the Difficulty Board's menu turns spectating on or off for the next Run. On by default, and on again after every Run. It doesn't restart the countdown.
+- **Spectating:** while a Run is active, right-clicking the Difficulty Board puts any player into a living Participant's view, as for the fallen (§4). Left click: next Participant. Sneak: back to where they stood, in their old game mode. The same happens when the Run ends, and on the next login after logging out or a server stop. The camera is always locked, whatever `spectatorMode` says. During a cut scene or the loot ceremony they see what their target sees.
+- Spectators are never Participants: no Triggers, score, loot or cooldown. They do get the music, the sounds and the boss bar.
+- **Tab list [user]:** Participants show as `Sam ❄ 5:10` (time left, red in the last minute; only the snowflake once the Run is won), fallen ones too. Spectators don't.

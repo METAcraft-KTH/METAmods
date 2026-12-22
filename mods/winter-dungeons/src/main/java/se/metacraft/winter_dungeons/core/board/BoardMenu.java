@@ -15,13 +15,17 @@ import java.util.OptionalInt;
 
 /**
  * What the Difficulty Board's 9x3 chest menu shows (SPEC.md section 3, prototype variant A). The Minecraft
- * layer turns this into items: wool per difficulty, grey panes elsewhere, the info Book in slot 26.
+ * layer turns this into items: wool per difficulty, the spectating toggle under them, grey panes elsewhere, the info
+ * Book in slot 26.
  *
  * @param extraPlayerNote e.g. {@code +50% per extra player}, after the mob count multiplier
+ * @param spectators      whether others may spectate the next Run
  */
-public record BoardMenu(String title, List<Option> options, String extraPlayerNote, Info info) {
+public record BoardMenu(String title, List<Option> options, String extraPlayerNote, boolean spectators,
+		Info info) {
 	public static final int ROWS = 3;
 	public static final int SIZE = ROWS * 9;
+	public static final int SPECTATORS_SLOT = 22;
 	public static final int INFO_SLOT = 26;
 
 	/**
@@ -49,7 +53,8 @@ public record BoardMenu(String title, List<Option> options, String extraPlayerNo
 
 	private static final int[] OPTION_SLOTS = {11, 13, 15};
 
-	public static BoardMenu of(Dungeon dungeon, Difficulty selected, DungeonsConfig config, List<String> playersInZone) {
+	public static BoardMenu of(Dungeon dungeon, Difficulty selected, boolean spectators, DungeonsConfig config,
+			List<String> playersInZone) {
 		List<Option> options = new ArrayList<>();
 		DifficultySettings normal = config.difficulty(Difficulty.NORMAL);
 		for (Difficulty difficulty : Difficulty.values()) {
@@ -61,7 +66,7 @@ public record BoardMenu(String title, List<Option> options, String extraPlayerNo
 					difficulty == selected));
 		}
 		String extra = "+" + number(config.extraPlayerBonus() * 100) + "% per extra player";
-		return new BoardMenu(TITLE_LABEL + dungeon.displayName(), options, extra,
+		return new BoardMenu(TITLE_LABEL + dungeon.displayName(), options, extra, spectators,
 				new Info(dungeon.displayName(), selected, playersInZone, dungeon.maxPlayers()));
 	}
 

@@ -17,6 +17,7 @@ import net.minecraft.server.level.ServerPlayer;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.OptionalLong;
 
 /**
  * Player-facing action bar and title texts (SPEC.md section 9) in the Dungeon's {@link Look} (section 13).
@@ -75,9 +76,27 @@ public final class Messages {
 		return look.label("Preparing the dungeon…");
 	}
 
-	/** {@code Winter in progress – 4:12 left} */
-	public static Component inProgress(Look look, long remainingTicks) {
-		return look.dungeonName().append(look.value(" in progress – " + Clock.format(remainingTicks) + " left"));
+	/** {@code Winter in progress – 4:12 left}, with {@code · right-click the board to spectate} if that is allowed. */
+	public static Component inProgress(Look look, long remainingTicks, boolean spectators) {
+		return look.dungeonName().append(look.value(" in progress – " + Clock.format(remainingTicks) + " left"))
+				.append(look.label(spectators ? " · right-click the board to spectate" : ""));
+	}
+
+	/** {@code Winter in progress – this party plays without spectators} */
+	public static Component noSpectators(Look look) {
+		return look.dungeonName().append(look.value(" in progress – "))
+				.append(look.label("this party plays without spectators"));
+	}
+
+	/** Chat to the zone: {@code Alex turned spectating off}. */
+	public static Component spectatorsChanged(Look look, String player, boolean allowed) {
+		return look.prefix().append(look.value(player)).append(look.label(" turned spectating "))
+				.append(onOff(allowed));
+	}
+
+	/** {@code on} in green or {@code off} in red. */
+	public static MutableComponent onOff(boolean on) {
+		return Component.literal(on ? "on" : "off").withStyle(on ? ChatFormatting.GREEN : ChatFormatting.RED);
 	}
 
 	/** For the carrier: {@code Remove restricted items: Ender Pearl, Elytra} (label colour, item names value colour). */
@@ -141,6 +160,29 @@ public final class Messages {
 	 * target's own hearts (user, 2026-12-13). The {@code +4} is absorption.
 	 */
 	public static Component spectating(Look look, ServerPlayer target, long respawnTicks, long remainingTicks) {
+		return watched(look, target).append(look.label(" · respawn in "))
+				.append(look.value(Clock.format(respawnTicks))).append(look.label(" · "))
+				.append(timeLeft(look, remainingTicks));
+	}
+
+	/** {@code Spectating Sam · ❤ 14/20 · 5:10 left · sneak to leave}, for somebody who isn't in the Run. */
+	public static Component visiting(Look look, ServerPlayer target, OptionalLong remainingTicks) {
+		MutableComponent text = watched(look, target);
+		remainingTicks.ifPresent(ticks -> text.append(look.label(" · ")).append(timeLeft(look, ticks)));
+		return text.append(look.label(" · sneak to leave"));
+	}
+
+	/** In the tab list: {@code Sam ❄ 5:10}; the time is red in the last minute and left out once the Run is won. */
+	public static Component tabName(Component name, OptionalLong remainingTicks) {
+		MutableComponent text = Component.empty().append(name)
+				.append(Component.literal(" ❄").withStyle(ChatFormatting.AQUA));
+		remainingTicks.ifPresent(ticks -> text.append(Component.literal(" " + Clock.format(ticks))
+				.withStyle(ticks <= LAST_MINUTE ? ChatFormatting.RED : ChatFormatting.GRAY)));
+		return text;
+	}
+
+	/** {@code Spectating Sam · ❤ 14/20 +4} */
+	private static MutableComponent watched(Look look, ServerPlayer target) {
 		int health = (int) Math.ceil(target.getHealth());
 		int most = (int) Math.ceil(target.getMaxHealth());
 		int extra = (int) Math.ceil(target.getAbsorptionAmount());
@@ -150,9 +192,7 @@ public final class Messages {
 		if (extra > 0) {
 			text.append(Component.literal(" +" + extra).withStyle(ChatFormatting.GOLD));
 		}
-		return text.append(look.label(" · respawn in "))
-				.append(look.value(Clock.format(respawnTicks))).append(look.label(" · "))
-				.append(timeLeft(look, remainingTicks));
+		return text;
 	}
 
 	/** Chat to the Run: {@code Sam respawned}. */

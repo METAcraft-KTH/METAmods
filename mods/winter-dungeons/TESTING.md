@@ -931,3 +931,11 @@ Quick way: start a Run, get into the arena, then `/kill @e[type=dungeons:krampus
 - **AH4 ☐ Axe:** right-click, then mine one log: the tree falls. A wall of logs doesn't.
 - **AH5 ☐ Launcher:** single shots play the shoot animation; sneak + right-click, then 4 in a row; empty, it reloads for 8 s; the bar shows the snowballs.
 - **AH6 ☐ Freezing:** a hit player gets frost on the screen, is slow and takes freezing damage.
+
+## AI. Spectating a Run, tab list (SPEC §25)
+- **AI1 ☐ Toggle:** the board's menu has an Ender Eye `Spectating: on` under the wools. Clicking it turns it off for everybody in the zone, with a chat line; the countdown goes on. After a Run it is on again.
+- **AI2 ☐ Spectate:** Alex plays; Sam right-clicks the board: Sam sees through Alex's eyes, with Alex's hearts and the time left in the action bar. Sneaking brings Sam back to the board in the old game mode.
+- **AI3 ☐ Off:** with spectating off, Sam only gets `Winter in progress – this party plays without spectators`.
+- **AI4 ☐ Scenes:** Sam keeps watching through the teleport at the arena, the cut scene and the loot ceremony, and is back at the board when the Run ends.
+- **AI5 ☐ Log out:** Sam logs out while spectating and in again: at the board, not in the Dungeon. The same after a server restart.
+- **AI6 ☐ Tab list:** everybody sees `Alex ❄ 42:10` counting down; it is gone within a second after the Run. Custom names and team colours stay.

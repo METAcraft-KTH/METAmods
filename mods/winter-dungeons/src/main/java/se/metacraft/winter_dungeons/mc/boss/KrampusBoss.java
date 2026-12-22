@@ -405,7 +405,7 @@ public final class KrampusBoss extends Monster implements MinionHost, AnimatedEn
 
 	/** Participants who see the fight, fallen ones included. */
 	private List<ServerPlayer> watchers(ServerLevel level) {
-		return run().map(run -> Participants.online(level.getServer(), run).stream()
+		return run().map(run -> Participants.audience(level.getServer(), run).stream()
 				.filter(p -> p.level() == level && distanceTo(p) < SIGHT).toList()).orElse(List.of());
 	}
 

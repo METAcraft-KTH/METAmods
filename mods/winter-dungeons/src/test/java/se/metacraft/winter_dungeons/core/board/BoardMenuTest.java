@@ -19,12 +19,12 @@ class BoardMenuTest {
 	@Test
 	void titleNamesTheDungeon() {
 		assertEquals("Choose Difficulty – Winter",
-				BoardMenu.of(winter, Difficulty.EASY, config, List.of()).title());
+				BoardMenu.of(winter, Difficulty.EASY, true, config, List.of()).title());
 	}
 
 	@Test
 	void woolForEachDifficultyIsCentredInTheMiddleRow() {
-		BoardMenu menu = BoardMenu.of(winter, Difficulty.EASY, config, List.of());
+		BoardMenu menu = BoardMenu.of(winter, Difficulty.EASY, true, config, List.of());
 
 		assertEquals(Optional.of(Difficulty.EASY), menu.difficultyAt(11));
 		assertEquals(Optional.of(Difficulty.NORMAL), menu.difficultyAt(13));
@@ -36,7 +36,7 @@ class BoardMenuTest {
 
 	@Test
 	void eachOptionShowsItsMultipliersAgainstNormalsAndThisDungeonsTimeLimit() {
-		BoardMenu menu = BoardMenu.of(winter, Difficulty.EASY, config, List.of());
+		BoardMenu menu = BoardMenu.of(winter, Difficulty.EASY, true, config, List.of());
 
 		BoardMenu.Option normal = menu.options().get(0);
 		BoardMenu.Option medium = menu.options().get(1);
@@ -51,7 +51,7 @@ class BoardMenuTest {
 	void timeLimitFollowsTheDungeonsBaseTime() throws DungeonException {
 		winter.setBaseTimeMinutes(20);
 
-		BoardMenu menu = BoardMenu.of(winter, Difficulty.HARD, config, List.of());
+		BoardMenu menu = BoardMenu.of(winter, Difficulty.HARD, true, config, List.of());
 
 		assertEquals("20:00", menu.options().get(2).timeLimit());
 		assertTrue(menu.options().get(2).selected());
@@ -62,7 +62,7 @@ class BoardMenuTest {
 	void infoShowsTheDifficultyAndWhoIsInTheZone() throws DungeonException {
 		winter.setMaxPlayers(OptionalInt.of(6));
 
-		BoardMenu.Info info = BoardMenu.of(winter, Difficulty.NORMAL, config, List.of("Alex", "Sam")).info();
+		BoardMenu.Info info = BoardMenu.of(winter, Difficulty.NORMAL, true, config, List.of("Alex", "Sam")).info();
 
 		assertEquals(new BoardMenu.Info("Winter", Difficulty.NORMAL, List.of("Alex", "Sam"), OptionalInt.of(6)), info);
 	}
