@@ -1,0 +1,15 @@
+name: Prod Anti-PR Protection
+
+on:
+    pull_request:
+        branches:
+            - prod
+
+jobs:
+    check-branch:
+        runs-on: ubuntu-latest
+        steps:
+            - name: Check branch
+              run: |
+                  echo "Error: Pull requests are not allowed to this branch"
+                  exit 1
