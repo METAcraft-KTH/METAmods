@@ -50,19 +50,23 @@ public final class Spectating {
 				player instanceof ServerPlayer sp && isManaged(sp) ? InteractionResult.FAIL : InteractionResult.PASS);
 	}
 
-	/** A fallen Participant of an active Run who is in Spectator mode. Spectator blocks apply to them. */
+	/** A fallen Participant of an active Run who is in Spectator mode, or a visitor. Spectator blocks apply to them. */
 	public static boolean isManaged(ServerPlayer player) {
 		DungeonsServer state = DungeonsServer.current();
 		if (state == null || !player.isSpectator()) {
 			return false;
 		}
+		if (Visitors.isVisiting(player)) {
+			return true;
+		}
 		ParticipantState saved = player.getAttached(RunController.PARTICIPANT);
 		return saved != null && saved.fallen() && state.runs().isActive(saved.runId());
 	}
 
-	/** Managed, and the camera lock is the configured mode. */
+	/** Managed, and the camera lock is the configured mode; visitors are always locked (sneaking ends their visit). */
 	public static boolean isLocked(ServerPlayer player) {
-		return isManaged(player) && DungeonsServer.get().config().spectatorMode() == SpectatorMode.LOCK;
+		return isManaged(player) && (Visitors.isVisiting(player)
+				|| DungeonsServer.get().config().spectatorMode() == SpectatorMode.LOCK);
 	}
 
 	/** {@code ServerLivingEntityEvents.ALLOW_DEATH}: returns {@code false} to cancel a Participant's death. */
@@ -70,6 +74,11 @@ public final class Spectating {
 		DungeonsServer state = DungeonsServer.current();
 		if (!(entity instanceof ServerPlayer player) || state == null) {
 			return true;
+		}
+		if (Visitors.isVisiting(player)) { // /kill: nothing of theirs may drop in the Dungeon
+			player.setHealth(1f);
+			Visitors.leave(player);
+			return false;
 		}
 		ParticipantState saved = player.getAttached(RunController.PARTICIPANT);
 		Optional<Run> run = saved == null ? Optional.empty()
@@ -148,6 +157,10 @@ public final class Spectating {
 
 	/** Left click from a managed spectator: switch to the next living Participant. */
 	public static void cycle(ServerPlayer player) {
+		if (Visitors.isVisiting(player)) {
+			Visitors.cycle(player);
+			return;
+		}
 		DungeonsServer state = DungeonsServer.get();
 		MinecraftServer server = player.level().getServer();
 		state.runs().runOf(player.getUUID()).ifPresent(run -> {

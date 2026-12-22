@@ -79,6 +79,7 @@ public final class DungeonsServer {
 	private final ShowToggles showToggles = new ShowToggles();
 	private final Map<UUID, Selection> selections = new HashMap<>();
 	private final Map<String, UUID> boardSigns = new HashMap<>();
+	private final Set<UUID> tabTimers = new HashSet<>();
 
 	private DungeonsServer(MinecraftServer server) {
 		this.store = new DungeonStore(server.getWorldPath(LevelResource.ROOT).resolve("dungeons"));
@@ -220,6 +221,11 @@ public final class DungeonsServer {
 	/** Who each fallen Participant is spectating (not saved). */
 	public Spectators spectators() {
 		return spectators;
+	}
+
+	/** Whose names had a Run's time in the tab list at the last refresh (not saved). */
+	public Set<UUID> tabTimers() {
+		return tabTimers;
 	}
 
 	/** When each fallen Participant fell, for the 30-second respawn (not saved). */

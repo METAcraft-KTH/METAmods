@@ -139,7 +139,8 @@ public final class QueueZones {
 			Component message = switch (status.phase()) {
 				case CLOSED -> Messages.closed(look);
 				case LOCKED -> Messages.inProgress(look,
-						runs.active(dungeon.name()).map(r -> r.remainingTicks(now)).orElse(0L));
+						runs.active(dungeon.name()).map(r -> r.remainingTicks(now)).orElse(0L),
+						state.board(dungeon).spectatorsAllowed());
 				case COUNTING -> Messages.countdown(look, difficulty, status);
 				case PREPARING -> Messages.preparing(look);
 				default -> null;

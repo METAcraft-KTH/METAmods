@@ -40,7 +40,9 @@ import se.metacraft.winter_dungeons.mc.run.RunMobs;
 import se.metacraft.winter_dungeons.mc.run.RunScores;
 import se.metacraft.winter_dungeons.mc.run.Spectating;
 import se.metacraft.winter_dungeons.mc.run.StoryTeller;
+import se.metacraft.winter_dungeons.mc.run.TabTimers;
 import se.metacraft.winter_dungeons.mc.run.TriggerFiring;
+import se.metacraft.winter_dungeons.mc.run.Visitors;
 import se.metacraft.winter_dungeons.mc.sound.DungeonMusic;
 import se.metacraft.winter_dungeons.mc.sound.Sounds;
 import se.metacraft.winter_dungeons.mc.util.ResourcePack;
@@ -85,6 +87,8 @@ public final class DungeonsMod implements ModInitializer {
 		ServerPlayerEvents.JOIN.register(ResourcePack::onJoin);
 		RunController.init();
 		ServerPlayerEvents.JOIN.register(RunController::onJoin);
+		Visitors.init();
+		ServerPlayerEvents.JOIN.register(Visitors::onJoin);
 		ServerPlayerEvents.JOIN.register(RunItems::check);
 		// Fires before the player is saved, so what they give up isn't saved with them.
 		ServerPlayerEvents.LEAVE.register(RunItems::giveUp);
@@ -113,6 +117,8 @@ public final class DungeonsMod implements ModInitializer {
 			// Runs first, so a Dungeon unlocked this tick can start counting again straight away.
 			RunController.tick(server);
 			Spectating.tick(server);
+			Visitors.tick(server);
+			TabTimers.tick(server);
 			TriggerFiring.tick(server);
 			Rails.tick(server);
 			Bridge.tick(server);

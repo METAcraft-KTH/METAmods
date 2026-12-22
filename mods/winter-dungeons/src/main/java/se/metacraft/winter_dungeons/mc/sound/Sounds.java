@@ -54,14 +54,14 @@ public final class Sounds {
 				send(player, sound, event, player.getX(), player.getY(), player.getZ()))));
 	}
 
-	/** Plays the moment at a place: to the Run's online Participants who are near enough to hear it there. */
+	/** Plays the moment at a place: to the Run's audience ({@link Participants#audience}) near enough to hear it there. */
 	public static void playAt(ServerLevel level, double x, double y, double z, Run run, SoundMoment moment) {
 		playAt(level, x, y, z, run, SoundCue.of(moment));
 	}
 
 	public static void playAt(ServerLevel level, double x, double y, double z, Run run, SoundCue cue) {
 		DungeonsServer.get().config().sounds().play(cue).ifPresent(sound -> event(sound).ifPresent(event -> {
-			for (ServerPlayer player : Participants.online(level.getServer(), run)) {
+			for (ServerPlayer player : Participants.audience(level.getServer(), run)) {
 				if (player.level() == level && player.distanceToSqr(x, y, z) <= sound.range() * sound.range()) {
 					send(player, sound, event, x, y, z);
 				}
