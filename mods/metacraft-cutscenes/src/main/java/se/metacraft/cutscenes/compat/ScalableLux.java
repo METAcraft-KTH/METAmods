@@ -10,6 +10,7 @@ public class ScalableLux {
 		if (storage instanceof ThreadedLevelLightEngineVanillaInterface iface) {
 			return iface.scalablelux$getLightEngine().getSkyReader();
 		}
+		System.out.println("Test");
 		return null;
 	}
 
