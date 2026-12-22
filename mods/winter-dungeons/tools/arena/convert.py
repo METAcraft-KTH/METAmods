@@ -5,7 +5,7 @@
 The arena stands in the map south of the lake, with its floor design (the user, 2026-12-11: "the right state of the
 arena"). Its entrance porch is on the south side; the corridor behind it is closed towards the ring by barriers, which
 stay: players wait there until all have come, and are brought in after a cut scene. The porch's floor gets one more
-row under its arch, so it meets the maze's doorway.
+row under its arch, so it meets the maze's doorway, and that row gets the side walls it lacks.
 
 Output: arena.nbt and arena.json (read by se.metacraft.winter_dungeons.core.boss.ArenaDesign).
 """
@@ -24,6 +24,8 @@ SIZE = (79, 29, 84)
 # In template coordinates (feet where it is a place to stand):
 PORCH = dict(side="south", at=(39, 9, 83))  # the porch's outer end, where one comes in from the maze
 PORCH_FLOOR = dict(x=(38, 40), y=8, z=83, block="minecraft:spruce_planks")  # the row added under the arch
+# The porch's outer row has no sides: the logs one row in go on into it, so nobody steps off beside the opened door.
+PORCH_SIDES = dict(x=(37, 41), y=(8, 13), z=83)
 MIDDLE = (40, 2, 42)  # the floor's middle: where the Boss stands
 WAITING = dict(min=(37, 9, 73), max=(41, 15, 83))  # porch and corridor: everybody gathers here
 LANDING = dict(at=(40, 2, 58), facing="north")  # where the party is put down in the ring, looking at the Boss
@@ -49,6 +51,8 @@ def main(region, out):
             for x in range(SIZE[0]):
                 wx, wy, wz = ORIGIN[0] + x, ORIGIN[1] + y, ORIGIN[2] + z
                 name, props = world.block(wx, wy, wz)
+                if z == PORCH_SIDES["z"] and x in PORCH_SIDES["x"] and PORCH_SIDES["y"][0] <= y <= PORCH_SIDES["y"][1]:
+                    name, props = world.block(wx, wy, wz - 1)
                 if name in ("minecraft:air", "minecraft:cave_air", "minecraft:void_air"):
                     if y == PORCH_FLOOR["y"] and z == PORCH_FLOOR["z"] and PORCH_FLOOR["x"][0] <= x <= PORCH_FLOOR["x"][1]:
                         name, props = PORCH_FLOOR["block"], {}

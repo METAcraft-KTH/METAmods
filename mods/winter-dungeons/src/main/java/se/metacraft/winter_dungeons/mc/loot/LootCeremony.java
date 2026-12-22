@@ -204,7 +204,7 @@ public final class LootCeremony {
 			return false;
 		}
 		long took = DungeonsServer.get().runs().startLooting(run, server.getTickCount());
-		Optional<RunScore> score = RunScores.finish(run, new RunEnd(run, EndCause.VICTORY, took));
+		Optional<RunScore> score = RunScores.finish(server, run, new RunEnd(run, EndCause.VICTORY, took));
 		ACTIVE.put(run.id(), new LootCeremony(run, score));
 		banishMobs(server, run, arena.get());
 		Look look = Look.of(run.dungeonName());

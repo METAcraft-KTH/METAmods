@@ -45,6 +45,7 @@ import se.metacraft.winter_dungeons.mc.run.RunController;
 import se.metacraft.winter_dungeons.mc.run.RunMobs;
 import se.metacraft.winter_dungeons.mc.run.RunScores;
 import se.metacraft.winter_dungeons.mc.util.Chat;
+import se.metacraft.winter_dungeons.mc.stats.StatsBoards;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.SharedSuggestionProvider;
@@ -182,6 +183,8 @@ public final class DungeonCommands {
 										.executes(guard(c -> setCorner(c, "Queue Zone pos2", Dungeon::setQueuePos2))))
 								.then(selection(c -> "Queue Zone", Dungeon::setQueuePos1, Dungeon::setQueuePos2)))
 						.then(Commands.literal("board").executes(guard(DungeonCommands::board)))
+						.then(Commands.literal("statsboard").executes(guard(DungeonCommands::statsBoard))
+								.then(Commands.literal("remove").executes(guard(DungeonCommands::removeStatsBoard))))
 						.then(Commands.literal("theme")
 								.then(Commands.argument(SCHEME, StringArgumentType.word()).suggests(SCHEME_NAMES)
 										.executes(guard(DungeonCommands::setScheme))))
@@ -720,6 +723,7 @@ public final class DungeonCommands {
 			DifficultyBoards.removeLectern(context.getSource().getServer(), removed.board());
 		}
 		BoardSigns.removed(context.getSource().getServer(), removed.name());
+		StatsBoards.remove(context.getSource().getServer(), removed.name());
 		confirm(context, Chat.about(removed.name(), "deleted"));
 		return 1;
 	}
@@ -843,6 +847,24 @@ public final class DungeonCommands {
 		BoardSigns.update(context.getSource().getServer(), dungeon);
 		confirm(context, Chat.about(dungeon.name(), "Difficulty Board " + (old.isPresent() ? "moved to " : "placed at ")
 				+ DungeonInfo.describe(block)));
+		return 1;
+	}
+
+	private static int statsBoard(CommandContext<CommandSourceStack> context) throws CommandSyntaxException, DungeonException {
+		Dungeon dungeon = dungeon(context);
+		ServerPlayer player = context.getSource().getPlayerOrException();
+		Optional<Point> old = StatsBoards.place(player, dungeon.name());
+		confirm(context, Chat.about(dungeon.name(), "Statistics board " + (old.isPresent() ? "moved to " : "placed at ")
+				+ DungeonInfo.describe(DifficultyBoards.location(player.level(), player.blockPosition()))));
+		return 1;
+	}
+
+	private static int removeStatsBoard(CommandContext<CommandSourceStack> context) throws DungeonException {
+		Dungeon dungeon = dungeon(context);
+		if (StatsBoards.remove(context.getSource().getServer(), dungeon.name()).isEmpty()) {
+			throw new DungeonException(dungeon.name() + " has no statistics board");
+		}
+		confirm(context, Chat.about(dungeon.name(), "Statistics board removed (its statistics are kept)"));
 		return 1;
 	}
 

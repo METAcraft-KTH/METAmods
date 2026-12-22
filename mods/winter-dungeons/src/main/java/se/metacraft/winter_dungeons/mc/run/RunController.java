@@ -155,7 +155,7 @@ public final class RunController {
 		Run run = end.run();
 		Look look = Look.of(run.dungeonName());
 		// Before the Rooms end: the score reads them.
-		Optional<RunScore> score = RunScores.finish(run, end);
+		Optional<RunScore> score = RunScores.finish(server, run, end);
 		// With a loot ceremony the Victory was announced before it.
 		boolean announced = end.cause() == EndCause.VICTORY && LootCeremony.isOn(run.id());
 		for (ServerPlayer player : Participants.online(server, run)) {

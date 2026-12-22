@@ -688,3 +688,9 @@ Polymer items (`mc/item/DungeonItems`), from `/give` or the METAcraft creative t
 - **Damage [user, 2026-12-14]:** 1.5 hearts per snowball before armour, every one of a burst too.
 - **Freezing:** whoever its snowballs hit is fully frozen for 2.5 s, more per further hit, then thaws. Leather armour protects; players only where they may hurt each other.
 - The scythe, axe and launcher are Allowed Items; the pickaxe isn't.
+
+## 24. Changes of 2026-12-22 [user]
+
+- **Krampus waits for everybody:** the `arena` Trigger only reaches the ring (22 blocks round the middle, was 30, which reached the porch corridor). While the party gathers, no player fires the Boss's Trigger; only the cut scene does.
+- **Porch walls:** the arena porch's outer row has side walls, so nobody can step off beside the opened maze door.
+- **Statistics board:** `/dungeon <name> statsboard [remove]` puts floating text at the admin's feet, facing them. A left or right click on it switches, for everybody, between the all-time statistics (Victories, lost Runs, Victories per rank) and the Top 10 Victories (Difficulty, score and rank, time, the party's heads), ranked by harder Difficulty, then higher score, then less time. All players together; cancelled Runs don't count. Saved in `data/dungeons/stats.dat`.

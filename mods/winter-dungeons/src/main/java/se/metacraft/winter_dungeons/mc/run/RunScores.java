@@ -6,6 +6,7 @@ import se.metacraft.winter_dungeons.core.run.Run;
 import se.metacraft.winter_dungeons.core.run.RunEnd;
 import se.metacraft.winter_dungeons.core.run.RunMobTag;
 import se.metacraft.winter_dungeons.core.run.RunRooms;
+import se.metacraft.winter_dungeons.core.score.Rank;
 import se.metacraft.winter_dungeons.core.score.RunScore;
 import se.metacraft.winter_dungeons.core.score.RunTally;
 import se.metacraft.winter_dungeons.mc.DungeonsMod;
@@ -13,6 +14,7 @@ import se.metacraft.winter_dungeons.mc.DungeonsServer;
 import se.metacraft.winter_dungeons.mc.castle.CastleGuards;
 import se.metacraft.winter_dungeons.mc.jigsaw.Jigsaws;
 import se.metacraft.winter_dungeons.mc.presents.Presents;
+import se.metacraft.winter_dungeons.mc.stats.StatsData;
 import se.metacraft.winter_dungeons.mc.util.Chat;
 import se.metacraft.winter_dungeons.mc.util.Look;
 import se.metacraft.winter_dungeons.mc.util.Messages;
@@ -21,6 +23,7 @@ import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.HoverEvent;
 import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.LivingEntity;
@@ -119,10 +122,10 @@ public final class RunScores {
 
 	/**
 	 * At Run end (at the Boss' death if a loot ceremony follows: later calls give nothing), before the Rooms end (it
-	 * reads them): works out the score and keeps it for {@code /dungeonrank}.
+	 * reads them): works out the score, keeps it for {@code /dungeonrank} and counts it for the statistics board.
 	 * Empty for a cancelled Run, or one that started before a restart.
 	 */
-	public static Optional<RunScore> finish(Run run, RunEnd end) {
+	public static Optional<RunScore> finish(MinecraftServer server, Run run, RunEnd end) {
 		RunTally tally = ACTIVE.remove(run.id());
 		if (tally == null || end.cause() == EndCause.CANCELLED) {
 			return Optional.empty();
@@ -142,6 +145,7 @@ public final class RunScores {
 				presents.map(Presents::offered).orElse(0), presents.map(Presents::carried).orElse(0), rails, jigsaws,
 				tally.cartResets(), tally.players()));
 		run.participants().forEach(player -> LATEST.put(player, new Shown(run.dungeonName(), score)));
+		StatsData.ranked(server, run, end.cause(), end.elapsedTicks(), score, tally.names());
 		DungeonsMod.LOGGER.info("Run {} of {}: rank {} ({} points; {} of {} mobs, {} deaths, {} rails mined, {} presents)",
 				run.id(), run.dungeonName(), score.rank().letter(), RunScore.format(score.total()), tally.mobsKilled(),
 				tally.mobsExpected(), tally.deaths(), tally.railsMined(), turnedIn);
@@ -277,7 +281,12 @@ public final class RunScores {
 	}
 
 	private static MutableComponent rank(RunScore score) {
-		ChatFormatting colour = switch (score.rank()) {
+		return rank(score.rank());
+	}
+
+	/** The rank's letter, bold, in its colour. */
+	public static MutableComponent rank(Rank rank) {
+		ChatFormatting colour = switch (rank) {
 			case S_PLUS -> ChatFormatting.LIGHT_PURPLE;
 			case S -> ChatFormatting.GOLD;
 			case A -> ChatFormatting.GREEN;
@@ -285,6 +294,6 @@ public final class RunScores {
 			case C -> ChatFormatting.YELLOW;
 			case D -> ChatFormatting.RED;
 		};
-		return Component.literal(score.rank().letter()).withStyle(colour, ChatFormatting.BOLD);
+		return Component.literal(rank.letter()).withStyle(colour, ChatFormatting.BOLD);
 	}
 }

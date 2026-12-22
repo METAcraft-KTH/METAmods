@@ -143,8 +143,11 @@ public final class ValleyLayout {
 	private static final Point RAILS_CHECKPOINT = new Point(DIMENSION, -1.5, 73, 32.5, Side.NORTH.yaw(), 0);
 	/** How far into the globe from its far doorway the maze's checkpoint is. */
 	private static final int INTO_GLOBE = 3;
-	/** The arena's Trigger: this far round the middle, and this high above the floor. */
-	private static final int ARENA_REACH = 30;
+	/**
+	 * The arena's Trigger: this far round the middle, and this high above the floor. Just the ring: at 30 it reached the
+	 * porch's corridor, so one player could bring Krampus before the rest had come (user, 2026-12-22).
+	 */
+	private static final int ARENA_REACH = 22;
 	private static final int ARENA_HEIGHT = 12;
 
 	private ValleyLayout() {
