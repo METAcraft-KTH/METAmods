@@ -35,6 +35,7 @@ public record KTHAuthConfig(URI spamUrl, String spamApiToken, Optional<URI> webh
 				Optional.empty()
 			);
 		} catch (Exception e) {
+			System.out.println("Test");
 			throw new RuntimeException(e);
 		}
 	}
