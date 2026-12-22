@@ -19,6 +19,7 @@ public class PlaySoundCommandMixin {
 	)
 	private static EntityArgument includeModerators(EntityArgument original) {
 		((EntitySelectorExtension) original).metacraft$setAlwaysIncludeModerators(true);
+		System.out.println("Test123");
 		return original;
 	}
 
