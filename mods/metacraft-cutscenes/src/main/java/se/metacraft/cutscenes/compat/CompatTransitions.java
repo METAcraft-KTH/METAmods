@@ -8,6 +8,7 @@ public class CompatTransitions {
 	public static void init() {
 		if (IsLoaded.RESOURCE_PACKS.isLoaded()) {
 			ResourcePackTransition.init();
+			System.out.println("Test123");
 		}
 	}
 
