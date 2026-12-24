@@ -1,0 +1,11 @@
+### Section: PageInfo
+title=Happy Ghasts
+external_title=Happy Ghasts
+description=Speed makes a happy ghast fly faster.
+category=metacraft:vanilla_plus
+icon=minecraft:happy_ghast_spawn_egg
+order=120
+### EndSection: PageInfo
+In vanilla, <bold>Speed</bold> only helps with walking, so a happy ghast flies at the same pace with or without it.
+
+Here it works on them too. Each level of Speed makes a happy ghast fly faster. 

@@ -28,6 +28,7 @@ Welcome to METAcraft            booklet:index (the welcome pack replaces Booklet
     Item Skins                  metacraft:skins
     Boombox                     metacraft:boombox
     Graves                      metacraft:graves
+    Happy Ghasts                metacraft:happy_ghasts
   Nether Changes                metacraft:nether
     New Mobs                    metacraft:nether/mobs (Chained Ghast, Piglin Drummer, Piglin Grenadier)
     Unstable Portals            metacraft:rifts (Lighting a rift, Stabilising)
@@ -63,7 +64,7 @@ none of them has no such section.
 | `kultur` | metacraft-kultur | "Banner Patterns": ITK, QMISK, TMEIT, Pirkko behind its pattern item, and the painting |
 | `moredyes` | moredyes | "Colors": Cerise, Laserviolet and RGB |
 | `pirkko` | pirkko | "Pirkkos": the cave mob, its 18 colours and its heads |
-| `vanilla_plus` | metacraft-qol, polydecorations, metacraft-player-trading, danse, polydex, metacraft-repair-fix, better-pets, metacraft-skins, portable-jukebox or universal-graves | the Vanilla+ Features section page |
+| `vanilla_plus` | metacraft-qol, polydecorations, metacraft-player-trading, danse, polydex, metacraft-repair-fix, better-pets, metacraft-skins, portable-jukebox, universal-graves or metacraft-faster-happy-ghasts | the Vanilla+ Features section page |
 | `qol` | metacraft-qol | "Void Anchor", "Silencing mobs" (the echo fork), "Concrete Crafting" (the concrete cauldron), and the End Changes section page |
 | `decorating` | polydecorations | "New Decor": canvas, mailboxes, rope, sign posts, lanterns and leads, hammer and trowel |
 | `polydecorations_s6` | polydecorations | turns off every PolyDecorations recipe except those of the things above |
@@ -75,6 +76,7 @@ none of them has no such section.
 | `skins` | metacraft-skins | "Item Skins": tokens, Skin Boxes, mob hats, `/itemskins` |
 | `jukebox` | portable-jukebox | "Boombox": the Piglin Drummer's drop |
 | `graves` | universal-graves | "Graves": Patbox's Universal Graves as the server configures it (no grave for lava or void deaths) |
+| `happy_ghasts` | metacraft-faster-happy-ghasts | "Happy Ghasts": Speed makes them fly faster |
 | `rifts` | nether-rifts | the Nether Changes section page and everything in it: New Mobs, Unstable Portals, Piglin Raid, Amplified Nether |
 
 Amplified Nether describes a datapack that is not built or deployed yet (an amplified nether, more
