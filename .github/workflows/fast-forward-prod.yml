@@ -1,0 +1,28 @@
+name: Fast Forward Production
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  fast-forward:
+    runs-on: [ ubuntu-latest ]
+    
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v3
+        with:
+          fetch-depth: 0
+          ref: prod
+
+      - name: Rebase on dev
+        uses: martincostello/rebaser@v3
+        id: rebase
+        with:
+          branch: origin/dev
+
+      - name: Push changes
+        if : ${{ steps.rebase.outputs.result == 'success' }}
+        run: git push origin prod
