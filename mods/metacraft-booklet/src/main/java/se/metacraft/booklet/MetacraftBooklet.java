@@ -107,9 +107,10 @@ public final class MetacraftBooklet implements ModInitializer {
 
 			// Vanilla+ Features
 			// (order: Recipes 5, Void Anchor 10, Silencing mobs 20, Concrete Crafting 30, New Decor 40, Player Shops 50,
-			// Gestures 60, Anvils 70, Pets 80, Item Skins 90, Boombox 100, Graves 110)
+			// Gestures 60, Anvils 70, Pets 80, Item Skins 90, Boombox 100, Graves 110, Happy Ghasts 120)
 			Hook.anyOf("vanilla_plus", "metacraft-qol", "polydecorations", "metacraft-player-trading", "danse", "polydex",
-					"metacraft-repair-fix", "better-pets", "metacraft-skins", "portable-jukebox", "universal-graves"),
+					"metacraft-repair-fix", "better-pets", "metacraft-skins", "portable-jukebox", "universal-graves",
+					"metacraft-faster-happy-ghasts"),
 			// also End Changes: the void anchor, in both sections
 			new Hook("metacraft-qol", "qol", false),
 			new Hook("polydecorations", "decorating", false),
@@ -125,6 +126,7 @@ public final class MetacraftBooklet implements ModInitializer {
 			new Hook("portable-jukebox", "jukebox", false),
 			// Patbox's Universal Graves, with the server's config: no grave for lava or void deaths
 			new Hook("universal-graves", "graves", false),
+			new Hook("metacraft-faster-happy-ghasts", "happy_ghasts", false),
 
 			// Nether Changes
 			new Hook("nether-rifts", "rifts", false));
