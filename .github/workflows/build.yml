@@ -6,6 +6,9 @@ name: build
 on:
   pull_request:
   push:
+  workflow_run:
+    workflows: [ "Fast Forward Production" ]
+    types: [ completed ]
 
 permissions:
   contents: read
@@ -18,6 +21,9 @@ jobs:
       servers: ${{ steps.servers.outputs.servers }}
     steps:
       - uses: actions/checkout@v4
+      - name: Checkout prod if workflow
+        if: github.event.workflow_run.conclusion == 'success'
+        run: git checkout prod
       - uses: gradle/actions/wrapper-validation@v4
       - uses: actions/setup-java@v4
         with:

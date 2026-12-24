@@ -4,12 +4,19 @@ on:
   pull_request:
     branches:
       - prod
+  push:
+    branches:
+      - dev
 
 jobs:
   check-branch:
     runs-on: ubuntu-latest
     steps:
-      - name: Check branch
+      - name: Check pull request
+        if: github.event_name == 'pull_request'
         run: |
           echo "Error: Pull requests are not allowed to this branch"
           exit 1
+      - name: Verify dev push
+        if: github.event_name != 'pull_request'
+        run: echo "Success"
