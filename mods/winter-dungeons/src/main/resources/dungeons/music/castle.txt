@@ -1,0 +1,22 @@
+# Path and castle: "God Rest Ye Merry Gentlemen" (traditional; public domain), arranged for note blocks.
+# E minor, a slow march up to Krampus' castle, with its bell tolling.
+ticks 5
+voice melody guitar 0.9
+E3 . E3 . B3 . B3 . | A3 . G3 . F#3 . E3 . | D3 . E3 . F#3 . G3 . | A3 . B3 . . . . .
+E3 . E3 . B3 . B3 . | A3 . G3 . F#3 . E3 . | D3 . E3 . F#3 . G3 . | A3 . B3 . . . . .
+B3 . C4 . A3 . B3 . | C4 . D4 . E4 . B3 . | A3 . G3 . E3 . F#3 . | G3 . A3 . . . . .
+G3 . A3 . B3 . . . | C4 . B3 . A3 . G3 . | F#3 . E3 . G3 . F#3 . | E3 . . . . . . .
+echo melody harp 0.35 0 1
+voice bass bass 0.85
+E2 . . . B1 . . . | E2 . . . B1 . . . | D2 . . . A1 . . . | B1 . . . F#2 . . .
+E2 . . . B1 . . . | E2 . . . B1 . . . | D2 . . . A1 . . . | B1 . . . F#2 . . .
+G2 . . . D2 . . . | C2 . . . G1 . . . | A1 . . . E2 . . . | B1 . . . F#2 . . .
+G2 . . . D2 . . . | A1 . . . E2 . . . | B1 . . . F#2 . . . | E2 . . . B1 . . .
+voice drone didgeridoo 0.3 loop
+E2 . . . . . . . | . . . . . . . .
+voice march basedrum 0.5 loop
+x . . . x . . .
+voice step snare 0.25 loop
+. . x . . . x x
+voice toll bell 0.4 loop
+E5 . . . . . . . | . . . . . . . . | B4 . . . . . . . | . . . . . . . .

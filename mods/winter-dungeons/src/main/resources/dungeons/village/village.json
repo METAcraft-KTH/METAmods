@@ -1,0 +1,234 @@
+{
+ "ground": 1,
+ "pieces": [
+  {
+   "id": "candy_cane",
+   "name": "candy_cane",
+   "type": "ambience",
+   "size": [
+    10,
+    19,
+    5
+   ],
+   "pad": [
+    0,
+    0,
+    9,
+    4
+   ]
+  },
+  {
+   "id": "candy_cane_small_1",
+   "name": "candy_cane_small",
+   "type": "ambience",
+   "size": [
+    3,
+    6,
+    3
+   ],
+   "pad": [
+    0,
+    0,
+    2,
+    2
+   ]
+  },
+  {
+   "id": "candy_cane_small_2",
+   "name": "candy_cane_small",
+   "type": "ambience",
+   "size": [
+    3,
+    6,
+    3
+   ],
+   "pad": [
+    0,
+    0,
+    2,
+    2
+   ]
+  },
+  {
+   "id": "log_pile_1",
+   "name": "log_pile",
+   "type": "ambience",
+   "size": [
+    6,
+    5,
+    7
+   ],
+   "pad": [
+    0,
+    0,
+    5,
+    6
+   ]
+  },
+  {
+   "id": "log_pile_2",
+   "name": "log_pile",
+   "type": "ambience",
+   "size": [
+    6,
+    5,
+    5
+   ],
+   "pad": [
+    0,
+    0,
+    5,
+    4
+   ]
+  },
+  {
+   "id": "wagon",
+   "name": "wagon",
+   "type": "ambience",
+   "size": [
+    5,
+    4,
+    6
+   ],
+   "pad": [
+    0,
+    0,
+    4,
+    5
+   ]
+  },
+  {
+   "id": "well",
+   "name": "well",
+   "type": "ambience",
+   "size": [
+    8,
+    6,
+    8
+   ],
+   "pad": [
+    0,
+    0,
+    7,
+    7
+   ]
+  },
+  {
+   "id": "medium_log",
+   "name": "medium_log",
+   "type": "house",
+   "size": [
+    16,
+    17,
+    12
+   ],
+   "pad": [
+    1,
+    1,
+    14,
+    11
+   ],
+   "front": "south"
+  },
+  {
+   "id": "small_wood_1",
+   "name": "small_wood",
+   "type": "house",
+   "size": [
+    11,
+    19,
+    12
+   ],
+   "pad": [
+    0,
+    0,
+    10,
+    11
+   ],
+   "front": "south"
+  },
+  {
+   "id": "small_wood_2",
+   "name": "small_wood",
+   "type": "house",
+   "size": [
+    11,
+    18,
+    12
+   ],
+   "pad": [
+    0,
+    0,
+    10,
+    11
+   ],
+   "front": "south"
+  },
+  {
+   "id": "steep_roof",
+   "name": "steep_roof",
+   "type": "house",
+   "size": [
+    10,
+    18,
+    13
+   ],
+   "pad": [
+    0,
+    0,
+    9,
+    12
+   ],
+   "front": "south"
+  },
+  {
+   "id": "timber_framed",
+   "name": "timber_framed",
+   "type": "house",
+   "size": [
+    14,
+    20,
+    12
+   ],
+   "pad": [
+    0,
+    0,
+    13,
+    11
+   ],
+   "front": "south"
+  },
+  {
+   "id": "light_post_1",
+   "name": "light_post",
+   "type": "light",
+   "size": [
+    3,
+    8,
+    3
+   ],
+   "pad": [
+    0,
+    0,
+    2,
+    2
+   ]
+  },
+  {
+   "id": "light_post_2",
+   "name": "light_post",
+   "type": "light",
+   "size": [
+    3,
+    7,
+    3
+   ],
+   "pad": [
+    0,
+    0,
+    2,
+    2
+   ]
+  }
+ ]
+}

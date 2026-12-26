@@ -243,13 +243,13 @@ public final class PerkTests {
 		fx.skins.updateLastingPerks(player);
 		assertThat(player.hasEffect(MobEffects.HASTE) && fx.skins.perks(pick, player).size() == 1, "the pick's Perk doesn't work to begin with");
 
-		fx.settings("{ \"perks-enabled\": false }").reload();
+		fx.settings("{ \"perks-affect-players\": true, \"perks-enabled\": false, \"mob-hat-chances\": { \"classic\": 5, \"winter\": 0 } }").reload();
 		fx.skins.updateLastingPerks(player);
 		assertThat(fx.skins.perks(pick, player).isEmpty(), "switched off, the pick still has " + fx.skins.perks(pick, player));
 		assertThat(!player.hasEffect(MobEffects.HASTE), "switched off, the pick still gives Haste");
 		assertThat(fx.skins.liveSkin(pick).isPresent(), "switching Perks off took the Look too");
 
-		fx.settings("{ \"perks-enabled\": true }").reload();
+		fx.settings("{ \"perks-affect-players\": true, \"perks-enabled\": true, \"mob-hat-chances\": { \"classic\": 5, \"winter\": 0 } }").reload();
 		fx.skins.updateLastingPerks(player);
 		assertThat(player.hasEffect(MobEffects.HASTE), "switched back on, the pick gives no Haste");
 		helper.succeed();

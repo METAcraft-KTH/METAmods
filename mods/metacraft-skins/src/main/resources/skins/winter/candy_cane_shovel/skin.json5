@@ -1,0 +1,8 @@
+{
+	name: "Candy Cane Shovel",
+	rarity: "rare",
+	released: "2026/12/13",
+	obtainable: true,
+	kind: "shovel",
+	look: { model: "candy_cane_shovel.json" },
+}

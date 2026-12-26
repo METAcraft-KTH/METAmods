@@ -80,6 +80,11 @@ public class BoomboxEntity extends Entity implements PolymerEntity, RemovalAware
 		return BoomboxItem.getSongFromBoombox(boombox).map(Holder::value);
 	}
 
+	public float progress() {
+		var speed = BoomboxConfiguration.of(boombox).speed();
+		return get().map(song -> Math.min(1f, tickCount * speed / song.lengthInTicks())).orElse(0f);
+	}
+
 	private static final int COLOUR_COUNT = ChatFormatting.OBFUSCATED.ordinal();
 
 	public void setBoombox(ItemStack boombox) {

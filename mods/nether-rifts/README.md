@@ -73,7 +73,8 @@ frame to crying obsidian.
 
 `/rifts stabilise` ends rift mode: waiting rifts become working portals and portal-blocker's nether locks
 lift. After that a crying-obsidian frame, lit with flint and steel, opens a rift on purpose (and crumbles
-when the raid ends).
+when the raid ends). The same goes wherever staff open the nether with portal-blocker instead: a crying frame
+opens a rift wherever an obsidian one would light a plain portal.
 
 Players within 32 blocks of a new rift are warned in chat ("The realm is unstable", or for a crying-obsidian
 rift that it woke one). The warning's `[Read more]` opens metacraft-booklet's Unstable Portals page (`metacraft:rifts`);

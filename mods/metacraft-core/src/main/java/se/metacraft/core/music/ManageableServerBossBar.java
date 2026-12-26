@@ -2,6 +2,8 @@ package se.metacraft.core.music;
 
 import com.mojang.serialization.*;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import it.unimi.dsi.fastutil.ints.IntOpenHashSet;
+import it.unimi.dsi.fastutil.ints.IntSet;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.nbt.CompoundTag;
@@ -16,8 +18,8 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.monster.cubemob.Slime;
+import org.jspecify.annotations.NonNull;
 import se.metacraft.core.util.helper.BossBarHelper;
-import org.apache.commons.lang3.mutable.MutableInt;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.*;
@@ -35,7 +37,7 @@ public class ManageableServerBossBar extends ServerBossEvent {
 	private UUID mainUUID;
 	private final Map<UUID, Entity> includedEntities = new HashMap<>();
 	private final Set<UUID> includedEntityIDs = new LinkedHashSet<>();
-	private final Map<UUID, MutableInt> playerAddedCounts = new HashMap<>();
+	private final Map<UUID, IntSet> playerTrackedEntities = new HashMap<>();
 	private boolean loaded = false;
 
 	private long lastTick = -1;
@@ -69,19 +71,35 @@ public class ManageableServerBossBar extends ServerBossEvent {
 		handler.onPlayerRemoved(player);
 	}
 
-	public void addPlayer(ServerPlayer player) {
-		MutableInt count = playerAddedCounts.computeIfAbsent(player.getUUID(), k -> new MutableInt(0));
-		if (count.intValue() == 0) onAddedForReal(player);
-		count.increment();
+	@Deprecated
+	@Override
+	public final void addPlayer(@NonNull ServerPlayer player) {
+		throw new IllegalArgumentException("Please provide the entity as well");
 	}
 
-	public void removePlayer(ServerPlayer player) {
-		MutableInt count = playerAddedCounts.get(player.getUUID());
-		if (count != null) {
-			count.decrement();
+	@Deprecated
+	@Override
+	public final void removePlayer(@NonNull ServerPlayer player) {
+		throw new IllegalArgumentException("Please provide the entity as well");
+	}
+
+	public IntSet getTrackedEntitiesForPlayer(ServerPlayer player) {
+		return playerTrackedEntities.getOrDefault(player.getUUID(), IntSet.of());
+	}
+
+	public void addPlayer(ServerPlayer player, int target) {
+		IntSet tracked = playerTrackedEntities.computeIfAbsent(player.getUUID(), k -> new IntOpenHashSet());
+		if (tracked.isEmpty()) onAddedForReal(player);
+		tracked.add(target);
+	}
+
+	public void removePlayer(ServerPlayer player, int target) {
+		IntSet tracked = playerTrackedEntities.get(player.getUUID());
+		if (tracked != null) {
+			tracked.remove(target);
 		}
-		if (count == null || count.intValue() <= 0) {
-			playerAddedCounts.remove(player.getUUID());
+		if (tracked == null || tracked.isEmpty()) {
+			playerTrackedEntities.remove(player.getUUID());
 			onRemovedForReal(player);
 		}
 	}

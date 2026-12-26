@@ -9,11 +9,47 @@
 		},
 		{
 			"type": "bitmap",
-			"file": "portable_jukebox:gui/bg/ghost.png",
+			"file": "portable_jukebox:gui/bg/rows_2.png",
 			"ascent": 13,
-			"height": 40,
+			"height": 53,
 			"chars": [
 				"b"
+			]
+		},
+		{
+			"type": "bitmap",
+			"file": "portable_jukebox:gui/bg/rows_3.png",
+			"ascent": 13,
+			"height": 71,
+			"chars": [
+				"d"
+			]
+		},
+		{
+			"type": "bitmap",
+			"file": "portable_jukebox:gui/bg/rows_4.png",
+			"ascent": 13,
+			"height": 89,
+			"chars": [
+				"e"
+			]
+		},
+		{
+			"type": "bitmap",
+			"file": "portable_jukebox:gui/bg/rows_5.png",
+			"ascent": 13,
+			"height": 107,
+			"chars": [
+				"f"
+			]
+		},
+		{
+			"type": "bitmap",
+			"file": "portable_jukebox:gui/bg/rows_6.png",
+			"ascent": 13,
+			"height": 125,
+			"chars": [
+				"g"
 			]
 		}
 	]

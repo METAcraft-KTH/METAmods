@@ -1,0 +1,23 @@
+# Krampus: "Carol of the Bells" ("Shchedryk", Mykola Leontovych, 1916; public domain), arranged for note blocks.
+# G minor, 3/4, fast: the bells won't stop, the bass falls and falls, and the drums drive it on.
+ticks 3
+voice ostinato harp 0.9 loop
+Bb4 . A4 Bb4 G4 .
+voice second xylophone 0.4
+. . . . . . | . . . . . . | . . . . . . | . . . . . .
+D5 . C5 D5 Bb4 . | D5 . C5 D5 Bb4 . | D5 . C5 D5 Bb4 . | D5 . C5 D5 Bb4 .
+D5 . C5 D5 Bb4 . | D5 . C5 D5 Bb4 . | D5 . C5 D5 Bb4 . | D5 . C5 D5 Bb4 .
+G5 . F5 G5 Eb5 . | G5 . F5 G5 Eb5 . | G5 . F5 G5 Eb5 . | G5 . F5 G5 D5 .
+voice melody flute 0.85
+. . . . . . | . . . . . . | . . . . . . | . . . . . .
+. . . . . . | . . . . . . | . . . . . . | . . . . . .
+G5 . G5 G5 F5 Eb5 | D5 . D5 D5 C5 Bb4 | C5 . C5 C5 D5 C5 | G4 . . . . .
+G5 . G5 G5 F5 Eb5 | D5 . D5 D5 C5 Bb4 | C5 . C5 C5 D5 C5 | G4 . . . . .
+voice bass bass 0.9 loop
+G2 . . . . . | F2 . . . . . | Eb2 . . . . . | D2 . . . . .
+voice growl didgeridoo 0.45 loop
+G1 . . . . . | . . . . . . | Eb2 . . . . . | D2 . . . . .
+voice kick basedrum 0.55 loop
+x . x . x .
+voice snare snare 0.35 loop
+. . . . x . | . . . . x x

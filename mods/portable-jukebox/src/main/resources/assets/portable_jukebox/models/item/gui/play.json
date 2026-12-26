@@ -1,6 +1,41 @@
 {
-	"parent": "minecraft:item/generated",
 	"textures": {
-		"layer0": "portable_jukebox:item/gui/play"
-	}
+		"layer0": "portable_jukebox:item/gui/play",
+		"particle": "portable_jukebox:item/gui/play"
+	},
+	"elements": [
+		{
+			"from": [
+				-1,
+				-1,
+				7.5
+			],
+			"to": [
+				17,
+				17,
+				8.5
+			],
+			"faces": {
+				"south": {
+					"uv": [
+						0,
+						0,
+						16,
+						16
+					],
+					"texture": "#layer0"
+				},
+				"north": {
+					"uv": [
+						16,
+						0,
+						0,
+						16
+					],
+					"texture": "#layer0"
+				}
+			}
+		}
+	],
+	"gui_light": "front"
 }

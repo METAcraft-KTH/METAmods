@@ -76,10 +76,12 @@ skins folder, so a skin id may only be in one group:
   `traffic_cone_roadworks`, `trucker_hat` and `witch_hat` (`fishing_hat`, `leaf_crown`, `spartan` and
   `sun_visor` are Unobtainable, and in no box), and the helmets `double_vision_hat` (Duplication Magic)
   and `glitch_beetle_hat` (Bug Finder), Unobtainable, undated, in no box and not extractable;
-- `winter`, Winter Wonderland, all Obtainable, in the Winter Skin Box: the helmets `christmas_tree_hat`, `frozen_head`, `gift_box_head`,
+- `winter`, Winter Wonderland, all Obtainable, in the Winter Skin Box but for the last three: the helmets `christmas_tree_hat`, `frozen_head`, `gift_box_head`,
   `gingerbread_head`, `hot_cocoa_mug`, `lucia_crown`, `nutcracker_shako`, `penguin_hat`, `polar_bear_hat`,
   `reindeer_antlers`, `santa_hat`, `snow_globe`, `snowed_in`, `trapper_hat` and `yeti_head`,
-  `candy_cane_pickaxe` (a pickaxe), `candy_sword` and `icicle_blade` (swords), and `jingle_bell_mace` (a mace);
+  `candy_cane_pickaxe` (a pickaxe), `candy_sword` and `icicle_blade` (swords), `jingle_bell_mace` (a mace), and
+  `candy_cane_axe`, `candy_cane_hoe` and `candy_cane_shovel` (an axe, a hoe and a shovel), in no Skin Box: they come from
+  winter-dungeons' loot chests;
 - `event`, event prizes, all Unobtainable, in no Skin Box and none extractable: Museum Showdown: 2026's helmets
   `collector_chest_1` to `collector_chest_5` (legendary, for places 1 to 5) and `chest_lid_hat` (common, for taking part), and the
   legendary helmet `ender_chest_lid_hat` (Ender Chest Lid, released 2026/11/16), with ender chest particles around the head while walking.
@@ -92,7 +94,7 @@ white, so each has a starting `color` (the traffic cone's is orange). After that
 first start the folder is yours: delete a skin's folder and it stays gone. The Skin Token's own model and texture ship in the jar and go into the pack on their own.
 
 The mod also ships two Skin Boxes, the jar's `lootboxes/classic.json5` (the Classic Hats Box, every obtainable MCC hat) and
-`lootboxes/winter.json5` (every Winter Wonderland skin), and puts them in `config/metacraft-skins/boxes/`
+`lootboxes/winter.json5` (every Winter Wonderland skin but the candy cane axe, hoe and shovel), and puts them in `config/metacraft-skins/boxes/`
 the first time the server starts without that folder. After that the folder is yours too: a deleted box stays deleted.
 
 ## Writing a skin
@@ -602,8 +604,9 @@ done). The pack is required exactly when the server's packs are (`PolymerResourc
 
 ## Settings
 
-`config/metacraft-skins.json5`. metacraft-config writes it on first start with every key commented out
-(so the defaults apply); write a key with a value to change it. `/itemskins reload` re-reads it;
+`config/metacraft-skins.json5`. metacraft-config writes it on first start with the defaults. Every key is
+required: if one is missing, that is logged and the whole file is ignored (a reload keeps the settings in use, a
+server start uses the defaults). `/itemskins reload` re-reads it;
 vanilla `/reload` doesn't.
 
 ```json5
@@ -614,8 +617,8 @@ vanilla `/reload` doesn't.
 	"perks-enabled": true,
 	// For each Skin Box, the chance in percent (0 to 100) that a mob that would wear one of its hats spawns wearing one.
 	// classic: a zombie, husk, zombie villager, skeleton, stray, bogged, parched or creeper; winter: a zombie,
-	// skeleton, stray or creeper in a cold biome. A box left out gets 5%. ...
-	"mob-hat-chances": { "classic": 5, "winter": 5 }
+	// skeleton, stray or creeper in a cold biome. A box left out gets 0%. ...
+	"mob-hat-chances": { "classic": 5, "winter": 0 }
 }
 ```
 
@@ -625,8 +628,8 @@ Dormant; Classic otherwise), then rolls that box's chance. So `"winter": 0` mean
 mobs at all; they don't fall back to Classic. A chance can also be set in game, with
 `/itemskins spawnchance <box> <percent>`: it takes at once for mobs spawning from then on, and is
 written to this file, so it stays after a restart. Writing the file this way rewrites the whole file
-from the settings in use. A chance outside 0 to 100 in the file is logged (by metacraft-lib) and the
-defaults, 5% each, apply. The older single `mob-hat-chance` key is no longer read.
+from the settings in use. A chance outside 0 to 100 in the file is logged (by metacraft-lib) and
+that box gets 0%; the other boxes keep theirs. The older single `mob-hat-chance` key is no longer read.
 
 **Hat cooldowns.** When a mob spawns wearing a hat, the 3x3 chunks centred on the chunk it spawned in
 go on cooldown for a random 1 to 6 hours of real time (picked once per spawn, to the second). A mob

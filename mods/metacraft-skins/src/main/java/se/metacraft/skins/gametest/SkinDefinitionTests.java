@@ -51,6 +51,7 @@ public final class SkinDefinitionTests {
 				Map.entry("traffic_cone_roadworks", Kind.HELMET), Map.entry("trucker_hat", Kind.HELMET),
 				Map.entry("double_vision_hat", Kind.HELMET), Map.entry("glitch_beetle_hat", Kind.HELMET),
 				// Winter Wonderland.
+				Map.entry("candy_cane_axe", Kind.AXE), Map.entry("candy_cane_hoe", Kind.HOE), Map.entry("candy_cane_shovel", Kind.SHOVEL),
 				Map.entry("candy_cane_pickaxe", Kind.PICKAXE), Map.entry("candy_sword", Kind.SWORD), Map.entry("icicle_blade", Kind.SWORD),
 				Map.entry("jingle_bell_mace", Kind.MACE), Map.entry("christmas_tree_hat", Kind.HELMET), Map.entry("frozen_head", Kind.HELMET),
 				Map.entry("gift_box_head", Kind.HELMET), Map.entry("gingerbread_head", Kind.HELMET), Map.entry("hot_cocoa_mug", Kind.HELMET),

@@ -113,11 +113,15 @@ public class ShopBlockEntity extends BlockEntity {
 				return InteractionResult.SUCCESS_SERVER;
 			}
 		} else {
-			var s = new BuyFromShopGUI(sp, this);
-			openGUIs = openGUIs.plus(s);
-			s.open();
+			openBuyGui(sp);
 			return InteractionResult.SUCCESS_SERVER;
 		}
+	}
+
+	public void openBuyGui(ServerPlayer player) {
+		var s = new BuyFromShopGUI(player, this);
+		openGUIs = openGUIs.plus(s);
+		s.open();
 	}
 
 	@Override

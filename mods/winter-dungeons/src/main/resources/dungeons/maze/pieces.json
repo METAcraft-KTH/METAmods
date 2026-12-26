@@ -1,0 +1,853 @@
+{
+ "pitch": 10,
+ "cell": 9,
+ "height": 13,
+ "pieces": [
+  {
+   "id": "gingerbread_hall",
+   "section": "gingerbread",
+   "kind": "hall",
+   "cells": [
+    1,
+    1
+   ],
+   "openings": [
+    [
+     0,
+     0,
+     "north"
+    ],
+    [
+     0,
+     0,
+     "south"
+    ]
+   ],
+   "spots": [
+    {
+     "cell": [
+      0,
+      0
+     ],
+     "at": [
+      4,
+      2,
+      4
+     ],
+     "wide": true
+    }
+   ]
+  },
+  {
+   "id": "gingerbread_corner",
+   "section": "gingerbread",
+   "kind": "corner",
+   "cells": [
+    1,
+    1
+   ],
+   "openings": [
+    [
+     0,
+     0,
+     "south"
+    ],
+    [
+     0,
+     0,
+     "west"
+    ]
+   ],
+   "spots": [
+    {
+     "cell": [
+      0,
+      0
+     ],
+     "at": [
+      4,
+      2,
+      4
+     ],
+     "wide": true
+    }
+   ]
+  },
+  {
+   "id": "gingerbread_t",
+   "section": "gingerbread",
+   "kind": "t",
+   "cells": [
+    1,
+    1
+   ],
+   "openings": [
+    [
+     0,
+     0,
+     "north"
+    ],
+    [
+     0,
+     0,
+     "south"
+    ],
+    [
+     0,
+     0,
+     "west"
+    ]
+   ],
+   "spots": [
+    {
+     "cell": [
+      0,
+      0
+     ],
+     "at": [
+      4,
+      2,
+      4
+     ],
+     "wide": true
+    }
+   ]
+  },
+  {
+   "id": "gingerbread_cross",
+   "section": "gingerbread",
+   "kind": "cross",
+   "cells": [
+    1,
+    1
+   ],
+   "openings": [
+    [
+     0,
+     0,
+     "north"
+    ],
+    [
+     0,
+     0,
+     "south"
+    ],
+    [
+     0,
+     0,
+     "west"
+    ],
+    [
+     0,
+     0,
+     "east"
+    ]
+   ],
+   "spots": [
+    {
+     "cell": [
+      0,
+      0
+     ],
+     "at": [
+      4,
+      2,
+      4
+     ],
+     "wide": true
+    }
+   ]
+  },
+  {
+   "id": "gingerbread_dead_end",
+   "section": "gingerbread",
+   "kind": "dead_end",
+   "cells": [
+    1,
+    1
+   ],
+   "openings": [
+    [
+     0,
+     0,
+     "west"
+    ]
+   ],
+   "spots": [
+    {
+     "cell": [
+      0,
+      0
+     ],
+     "at": [
+      4,
+      2,
+      4
+     ],
+     "wide": true
+    }
+   ]
+  },
+  {
+   "id": "gingerbread_room",
+   "section": "gingerbread",
+   "kind": "room",
+   "cells": [
+    3,
+    3
+   ],
+   "openings": [
+    [
+     0,
+     2,
+     "west"
+    ],
+    [
+     1,
+     0,
+     "north"
+    ]
+   ],
+   "spots": [
+    {
+     "cell": [
+      0,
+      0
+     ],
+     "at": [
+      4,
+      2,
+      4
+     ],
+     "wide": true
+    },
+    {
+     "cell": [
+      0,
+      1
+     ],
+     "at": [
+      2,
+      2,
+      14
+     ],
+     "wide": false
+    },
+    {
+     "cell": [
+      0,
+      2
+     ],
+     "at": [
+      4,
+      2,
+      24
+     ],
+     "wide": true
+    },
+    {
+     "cell": [
+      1,
+      0
+     ],
+     "at": [
+      14,
+      2,
+      4
+     ],
+     "wide": true
+    },
+    {
+     "cell": [
+      1,
+      1
+     ],
+     "at": [
+      14,
+      2,
+      14
+     ],
+     "wide": true
+    },
+    {
+     "cell": [
+      1,
+      2
+     ],
+     "at": [
+      14,
+      2,
+      24
+     ],
+     "wide": true
+    },
+    {
+     "cell": [
+      2,
+      0
+     ],
+     "at": [
+      22,
+      2,
+      5
+     ],
+     "wide": false
+    },
+    {
+     "cell": [
+      2,
+      1
+     ],
+     "at": [
+      24,
+      2,
+      14
+     ],
+     "wide": false
+    },
+    {
+     "cell": [
+      2,
+      2
+     ],
+     "at": [
+      23,
+      2,
+      24
+     ],
+     "wide": false
+    }
+   ]
+  },
+  {
+   "id": "gingerbread_exit",
+   "section": "gingerbread",
+   "kind": "exit",
+   "cells": [
+    1,
+    1
+   ],
+   "openings": [
+    [
+     0,
+     0,
+     "north"
+    ]
+   ],
+   "spots": [
+    {
+     "cell": [
+      0,
+      0
+     ],
+     "at": [
+      4,
+      2,
+      4
+     ],
+     "wide": true
+    }
+   ],
+   "door": {
+    "side": "south",
+    "box": [
+     3,
+     2,
+     8,
+     5,
+     5,
+     8
+    ]
+   }
+  },
+  {
+   "id": "snow_hall",
+   "section": "snow",
+   "kind": "hall",
+   "cells": [
+    1,
+    1
+   ],
+   "openings": [
+    [
+     0,
+     0,
+     "west"
+    ],
+    [
+     0,
+     0,
+     "east"
+    ]
+   ],
+   "spots": [
+    {
+     "cell": [
+      0,
+      0
+     ],
+     "at": [
+      4,
+      2,
+      4
+     ],
+     "wide": true
+    }
+   ]
+  },
+  {
+   "id": "snow_hall_2",
+   "section": "snow",
+   "kind": "hall",
+   "cells": [
+    1,
+    1
+   ],
+   "openings": [
+    [
+     0,
+     0,
+     "west"
+    ],
+    [
+     0,
+     0,
+     "east"
+    ]
+   ],
+   "spots": [
+    {
+     "cell": [
+      0,
+      0
+     ],
+     "at": [
+      4,
+      2,
+      4
+     ],
+     "wide": true
+    }
+   ]
+  },
+  {
+   "id": "snow_corner",
+   "section": "snow",
+   "kind": "corner",
+   "cells": [
+    1,
+    1
+   ],
+   "openings": [
+    [
+     0,
+     0,
+     "north"
+    ],
+    [
+     0,
+     0,
+     "east"
+    ]
+   ],
+   "spots": [
+    {
+     "cell": [
+      0,
+      0
+     ],
+     "at": [
+      4,
+      2,
+      4
+     ],
+     "wide": true
+    }
+   ]
+  },
+  {
+   "id": "snow_t",
+   "section": "snow",
+   "kind": "t",
+   "cells": [
+    1,
+    1
+   ],
+   "openings": [
+    [
+     0,
+     0,
+     "north"
+    ],
+    [
+     0,
+     0,
+     "west"
+    ],
+    [
+     0,
+     0,
+     "east"
+    ]
+   ],
+   "spots": [
+    {
+     "cell": [
+      0,
+      0
+     ],
+     "at": [
+      4,
+      2,
+      4
+     ],
+     "wide": true
+    }
+   ]
+  },
+  {
+   "id": "snow_cross",
+   "section": "snow",
+   "kind": "cross",
+   "cells": [
+    1,
+    1
+   ],
+   "openings": [
+    [
+     0,
+     0,
+     "north"
+    ],
+    [
+     0,
+     0,
+     "south"
+    ],
+    [
+     0,
+     0,
+     "west"
+    ],
+    [
+     0,
+     0,
+     "east"
+    ]
+   ],
+   "spots": [
+    {
+     "cell": [
+      0,
+      0
+     ],
+     "at": [
+      4,
+      2,
+      4
+     ],
+     "wide": true
+    }
+   ]
+  },
+  {
+   "id": "snow_dead_end",
+   "section": "snow",
+   "kind": "dead_end",
+   "cells": [
+    1,
+    1
+   ],
+   "openings": [
+    [
+     0,
+     0,
+     "west"
+    ]
+   ],
+   "spots": [
+    {
+     "cell": [
+      0,
+      0
+     ],
+     "at": [
+      4,
+      2,
+      4
+     ],
+     "wide": true
+    }
+   ]
+  },
+  {
+   "id": "snow_room",
+   "section": "snow",
+   "kind": "room",
+   "cells": [
+    3,
+    3
+   ],
+   "openings": [
+    [
+     0,
+     2,
+     "west"
+    ],
+    [
+     2,
+     2,
+     "south"
+    ]
+   ],
+   "spots": [
+    {
+     "cell": [
+      0,
+      0
+     ],
+     "at": [
+      4,
+      2,
+      4
+     ],
+     "wide": false
+    },
+    {
+     "cell": [
+      0,
+      1
+     ],
+     "at": [
+      4,
+      2,
+      14
+     ],
+     "wide": false
+    },
+    {
+     "cell": [
+      0,
+      2
+     ],
+     "at": [
+      4,
+      2,
+      24
+     ],
+     "wide": true
+    },
+    {
+     "cell": [
+      1,
+      0
+     ],
+     "at": [
+      14,
+      2,
+      4
+     ],
+     "wide": false
+    },
+    {
+     "cell": [
+      1,
+      1
+     ],
+     "at": [
+      14,
+      2,
+      14
+     ],
+     "wide": true
+    },
+    {
+     "cell": [
+      1,
+      2
+     ],
+     "at": [
+      14,
+      2,
+      24
+     ],
+     "wide": false
+    },
+    {
+     "cell": [
+      2,
+      0
+     ],
+     "at": [
+      24,
+      2,
+      2
+     ],
+     "wide": false
+    },
+    {
+     "cell": [
+      2,
+      1
+     ],
+     "at": [
+      24,
+      2,
+      14
+     ],
+     "wide": true
+    },
+    {
+     "cell": [
+      2,
+      2
+     ],
+     "at": [
+      24,
+      2,
+      24
+     ],
+     "wide": true
+    }
+   ]
+  },
+  {
+   "id": "snow_exit",
+   "section": "snow",
+   "kind": "exit",
+   "cells": [
+    1,
+    1
+   ],
+   "openings": [
+    [
+     0,
+     0,
+     "south"
+    ]
+   ],
+   "spots": [
+    {
+     "cell": [
+      0,
+      0
+     ],
+     "at": [
+      4,
+      2,
+      4
+     ],
+     "wide": true
+    }
+   ],
+   "door": {
+    "side": "north",
+    "box": [
+     3,
+     2,
+     0,
+     5,
+     5,
+     0
+    ]
+   }
+  },
+  {
+   "id": "connection",
+   "section": "both",
+   "kind": "connection",
+   "cells": [
+    1,
+    2
+   ],
+   "openings": [
+    [
+     0,
+     0,
+     "north"
+    ],
+    [
+     0,
+     1,
+     "south"
+    ]
+   ],
+   "spots": [
+    {
+     "cell": [
+      0,
+      0
+     ],
+     "at": [
+      4,
+      2,
+      4
+     ],
+     "wide": true
+    },
+    {
+     "cell": [
+      0,
+      1
+     ],
+     "at": [
+      4,
+      2,
+      14
+     ],
+     "wide": true
+    }
+   ]
+  }
+ ],
+ "grid": {
+  "template": "grid",
+  "cells": 16,
+  "snowFrom": 8
+ },
+ "globe": {
+  "template": "globe",
+  "size": [
+   51,
+   49,
+   49
+  ],
+  "mazeY": -5,
+  "doors": [
+   {
+    "side": "west",
+    "at": [
+     0,
+     7,
+     24
+    ]
+   },
+   {
+    "side": "east",
+    "at": [
+     50,
+     7,
+     24
+    ]
+   }
+  ],
+  "middle": [
+   25,
+   7,
+   24
+  ],
+  "tree": {
+   "template": "tree_after",
+   "at": [
+    19,
+    10,
+    18
+   ],
+   "size": [
+    13,
+    20,
+    13
+   ]
+  }
+ }
+}

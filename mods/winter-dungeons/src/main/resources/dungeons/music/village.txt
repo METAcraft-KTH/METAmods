@@ -1,0 +1,26 @@
+# Village: "Jingle Bells" (James Lord Pierpont, 1857; public domain), arranged for note blocks. G major, bright.
+ticks 4
+voice melody harp 1.0
+B4 . B4 . B4 . . . | B4 . B4 . B4 . . . | B4 . D5 . G4 . . A4 | B4 . . . . . . .
+C5 . C5 . C5 . . C5 | C5 . B4 . B4 . B4 B4 | B4 . A4 . A4 . B4 . | A4 . . . D5 . . .
+B4 . B4 . B4 . . . | B4 . B4 . B4 . . . | B4 . D5 . G4 . . A4 | B4 . . . . . . .
+C5 . C5 . C5 . . C5 | C5 . B4 . B4 . B4 B4 | D5 . D5 . C5 . A4 . | G4 . . . . . . .
+voice bass bass 0.8
+G2 . D3 . G2 . D3 . | G2 . D3 . G2 . D3 . | G2 . D3 . G2 . D3 . | G2 . D3 . G2 . D3 .
+C3 . G2 . C3 . G2 . | G2 . D3 . G2 . D3 . | A2 . E3 . A2 . E3 . | D3 . A2 . D3 . A2 .
+G2 . D3 . G2 . D3 . | G2 . D3 . G2 . D3 . | G2 . D3 . G2 . D3 . | G2 . D3 . G2 . D3 .
+C3 . G2 . C3 . G2 . | G2 . D3 . G2 . D3 . | D3 . A2 . D3 . A2 . | G2 . D3 . G2 . . .
+voice chords guitar 0.35
+. . G3+B3 . . . G3+B3 . | . . G3+B3 . . . G3+B3 . | . . G3+B3 . . . G3+B3 . | . . G3+B3 . . . G3+B3 .
+. . C4+E4 . . . C4+E4 . | . . G3+B3 . . . G3+B3 . | . . A3+C#4 . . . A3+C#4 . | . . D3+F#3 . . . D3+F#3 .
+. . G3+B3 . . . G3+B3 . | . . G3+B3 . . . G3+B3 . | . . G3+B3 . . . G3+B3 . | . . G3+B3 . . . G3+B3 .
+. . C4+E4 . . . C4+E4 . | . . G3+B3 . . . G3+B3 . | . . D3+F#3 . . . D3+F#3 . | . . G3+B3 . . . . .
+voice sparkle chime 0.45
+G5 . . . . . . . | . . . . . . . . | D6 . . . . . . . | . . . . G6 . . .
+C6 . . . . . . . | G5 . . . . . . . | A5 . . . . . . . | D6 . . . . . . .
+G5 . . . . . . . | . . . . . . . . | D6 . . . . . . . | . . . . G6 . . .
+C6 . . . . . . . | G5 . . . . . . . | D6 . . . . . . . | G6 . . . . . . .
+voice sleighbells hat 0.3 loop
+x . x . x . x .
+voice kick basedrum 0.45 loop
+x . . . x . . .

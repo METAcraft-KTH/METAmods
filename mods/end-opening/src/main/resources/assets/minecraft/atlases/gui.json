@@ -1,0 +1,9 @@
+{
+	"sources": [
+		{
+			"type": "minecraft:single",
+			"resource": "minecraft:item/ender_eye",
+			"sprite": "metacraft:hud/locator_bar_dot/end_eye"
+		}
+	]
+}

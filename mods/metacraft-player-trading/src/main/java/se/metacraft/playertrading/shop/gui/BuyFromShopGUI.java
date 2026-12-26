@@ -69,15 +69,26 @@ public class BuyFromShopGUI extends MerchantGui implements ShopBlockEntity.Updat
 
 	@Override
 	public void update() {
-		merchant.getOffers().clear();
+		var offers = merchant.getOffers();
+		int before = offers.size();
+		offers.clear();
 		shop.getShop().ifPresent(shop -> {
 			int slot = 0;
 			for (var trade : shop.offers()) {
-				addTrade(toOffer(trade, slot));
+				// addTrade would send the list after every offer and a client crashes on a list shorter than its selected trade
+				offers.add(toOffer(trade, slot));
 				slot++;
 			}
 		});
 		merchantInventory.updateSellItem();
+		if (!isOpen()) return;
+		if (offers.size() < before) {
+			// Reopen so that we dont crash the client by resizing live
+			close();
+			shop.openBuyGui(player);
+		} else {
+			sendUpdate();
+		}
 	}
 
 	public MerchantOffer toOffer(Shop.SimpleOffer offer, int slot) {

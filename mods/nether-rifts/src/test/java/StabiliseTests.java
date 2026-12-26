@@ -47,6 +47,21 @@ public class StabiliseTests {
 				ctx.succeed();
 			});
 		});
+		// The nether opened through portal-blocker rather than /rifts stabilise: rift mode is still on, but obsidian
+		// lights plain portals again, so crying obsidian must open rifts too.
+		NetherRiftsTests.register("stabilise/crying_opens_when_nether_open", ctx -> {
+			ctx.assertTrue(RiftWorldState.get(ctx.getLevel().getServer()).riftMode(), "rift mode is off");
+			var inside = ShapeTests.frame(ctx, 2, 3, Blocks.CRYING_OBSIDIAN);
+			var player = StageTests.player(ctx);
+			StageTests.use(ctx, player, inside.below(), new ItemStack(Items.FLINT_AND_STEEL));
+			ctx.runAtTickTime(3, () -> {
+				var rift = FormingTests.riftIn(ctx);
+				ctx.assertTrue(rift.crying(), "not marked as a crying-obsidian rift");
+				StageTests.remove(ctx, player);
+				FormingTests.cleanUp(ctx);
+				ctx.succeed();
+			});
+		});
 		NetherRiftsTests.register("stabilise/crying_frame_crumbles", ctx -> {
 			var inside = ShapeTests.frame(ctx, 2, 3, Blocks.CRYING_OBSIDIAN);
 			var player = RaidTests.participant(ctx);

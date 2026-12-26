@@ -257,6 +257,24 @@ public final class OvvarDanseClientTests implements FabricClientGameTest {
 				assertPresent(frackGesture, frackBox, "data (yellow) on the frack's stand-in",
 						(r, g, b) -> r > 150 && g > 130 && b < 60 && r > b + 100, 20);
 				ctx.waitTicks(GESTURE_TICKS + 40 - 60);
+
+				// Vanilla armour with a trim, which Danse draws itself. The trim pattern is grey and is
+				// tinted through the material's palette; sentry is one of the grey-with-alpha PNGs that
+				// Java brightens unless they are read as stored, and redstone's red cannot come from
+				// iron or the default skin, so red on the stand-in means the trim was tinted.
+				server.runCommand("item replace entity Tester armor.chest with minecraft:iron_chestplate[trim={material:\"minecraft:redstone\",pattern:\"minecraft:sentry\"}]");
+				server.runCommand("item replace entity Tester armor.legs with minecraft:iron_leggings[trim={material:\"minecraft:redstone\",pattern:\"minecraft:sentry\"}]");
+				ctx.runOnClient(client -> client.options.setCameraType(CameraType.FIRST_PERSON));
+				ctx.waitTicks(40);
+				conn.waitForClientboundPackets();
+				server.runOnServer(mc -> de.tomalbrc.danse.GestureController.onStart(
+						mc.getPlayerList().getPlayers().getFirst(), GESTURE));
+				ctx.waitTicks(60);
+				conn.waitForClientboundPackets();
+				BufferedImage trimGesture = read(ctx.takeScreenshot(TestScreenshotOptions.of("after_trim").withSize(1920, 1080)));
+				assertPresent(trimGesture, Region.frame(trimGesture), "redstone trim (red) on the stand-in's iron armour",
+						(r, g, b) -> r > 110 && g < 60 && b < 60, 20);
+				ctx.waitTicks(GESTURE_TICKS + 40 - 60);
 			}
 		}
 	}

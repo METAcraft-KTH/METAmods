@@ -42,6 +42,7 @@ dependencies {
 	runtimeOnly(project(path: ":mods:better-pets"))
 	runtimeOnly(project(path: ":mods:metacraft-skins"))
 	runtimeOnly(project(path: ":mods:portable-jukebox"))
+	runtimeOnly(project(path: ":mods:metacraft-faster-happy-ghasts"))
 	runtimeOnly("maven.modrinth:brewery:${project.brewery_version}")
 	compileOnly("maven.modrinth:brewery:${project.brewery_version}")
 	runtimeOnly("Froosty11:polydecorations:${project.polydecorations_version}")

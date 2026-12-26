@@ -58,7 +58,9 @@ public record Shop(
 		IntList sortedList = new IntArrayList(indices);
 		sortedList.sort(IntComparator.comparing(i -> i).reversed()); // Indices change whenever we remove. If we remove from the back (i.e. largest index first) we won't have this issue.
 		for (int index : sortedList) {
-			v = v.minus(index);
+			if (index < v.size()) {
+				v = v.minus(index);
+			}
 		}
 		return v;
 	}

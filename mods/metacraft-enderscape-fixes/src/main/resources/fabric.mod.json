@@ -1,0 +1,33 @@
+{
+	"schemaVersion": 1,
+	"id": "metacraft-enderscape-fixes",
+	"version": "${version}",
+	"name": "METAcraft Enderscape Fixes",
+	"description": "Enderscape Fixes",
+	"authors": [
+		"Acuadragon100"
+	],
+	"contributors": [],
+	"contact": {
+		"sources": "${git_repo}",
+		"homepage": "${website}",
+		"issues": "${issues}"
+	},
+	"license": "Apache-2.0",
+	"icon": "assets/metacraft/icon.png",
+	"environment": "*",
+	"entrypoints": {
+		"main": [
+			"se.metacraft.enderscape_fixes.EnderscapeFixes"
+		]
+	},
+	"mixins": [
+		"metacraft_enderscape_fixes.mixins.json"
+	],
+	"depends": {
+		"fabricloader": ">=${loader_version}",
+		"fabric-api": "*",
+		"minecraft": "~${minecraft_version}",
+		"metacraft-lib": "*"
+	}
+}

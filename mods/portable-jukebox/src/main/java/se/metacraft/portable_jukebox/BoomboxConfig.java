@@ -41,7 +41,7 @@ public record BoomboxConfig(
 		public static final MapCodec<DefaultUpgrades> CODEC = RecordCodecBuilder.mapCodec(
 			instance -> instance.group(
 				CommentCodec.comment(
-					Codec.intRange(0, BoomboxGui.MAX_STORAGE_SIZE).fieldOf("storage"),
+					Codec.intRange(1, BoomboxGui.MAX_STORAGE_SIZE).fieldOf("storage"),
 					Component.translatable("config.portable_jukebox.default_upgrades.storage")
 				).forGetter(DefaultUpgrades::storage),
 				CommentCodec.comment(

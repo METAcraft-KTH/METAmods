@@ -69,7 +69,7 @@ public abstract class EntityMixin implements EntityExtensions {
 		var tracker = EntityTrackerHelper.getEntityTrackers(sw).get(this.getId());
 		if (tracker != null) {
 			for (var player : EntityTrackerHelper.getListeners(tracker)) {
-				this.bossBar.addPlayer(player.getPlayer());
+				this.bossBar.addPlayer(player.getPlayer(), getId());
 			}
 		}
 		onBossBarAdded();
@@ -87,10 +87,20 @@ public abstract class EntityMixin implements EntityExtensions {
 		metacraft_lib$loadBossBar(nbt);
 	}
 
+	@Unique
+	private void runOnMainThread(Runnable action) {
+		var server = this.level.getServer();
+		if (server != null) {
+			server.executeIfPossible(action);
+		} else {
+			action.run();
+		}
+	}
+
 	@Inject(method = "tick", at = @At("RETURN"))
 	public void tick(CallbackInfo ci) {
 		if (this.bossBar != null) {
-			bossBar.updateFromEntity((Entity) (Object) this);
+			runOnMainThread(() -> bossBar.updateFromEntity((Entity) (Object) this));
 		}
 	}
 
@@ -117,7 +127,7 @@ public abstract class EntityMixin implements EntityExtensions {
 	@Inject(method = "setRemoved", at = @At("HEAD"))
 	public void setRemoved(Entity.RemovalReason reason, CallbackInfo ci) {
 		if (bossBar != null) {
-			bossBar.onEntityRemoved((Entity) (Object) this, reason);
+			runOnMainThread(() -> bossBar.onEntityRemoved((Entity) (Object) this, reason));
 		}
 	}
 
@@ -131,14 +141,14 @@ public abstract class EntityMixin implements EntityExtensions {
 	@Inject(method = "startSeenByPlayer", at = @At("HEAD"))
 	public void onStartTracking(ServerPlayer player, CallbackInfo ci) {
 		if (this.bossBar != null) {
-			this.bossBar.addPlayer(player);
+			runOnMainThread(() -> this.bossBar.addPlayer(player, getId()));
 		}
 	}
 
 	@Inject(method = "stopSeenByPlayer", at = @At("HEAD"))
 	public void onStopTracking(ServerPlayer player, CallbackInfo ci) {
 		if (this.bossBar != null) {
-			this.bossBar.removePlayer(player);
+			runOnMainThread(() -> this.bossBar.removePlayer(player, getId()));
 		}
 	}
 
@@ -171,10 +181,10 @@ public abstract class EntityMixin implements EntityExtensions {
 						removals.add(prevPlayer);
 					}
 				}
-				removals.forEach(bossBar::removePlayer);
+				removals.forEach(removal -> bossBar.removePlayer(removal, getId()));
 				for (var newPlayer : players) {
 					if (!bossBar.getPlayers().contains(newPlayer)) {
-						bossBar.addPlayer(newPlayer);
+						bossBar.addPlayer(newPlayer, getId());
 					}
 				}
 			}

@@ -201,11 +201,14 @@ public class ResourcePackConfig implements LoadAware, ReloadAware, ModificationA
 		return protocol + "://" + getServerAddress() + ":" + getPort();
 	}
 
+	public ClientboundResourcePackPushPacket createEnablePacket(UUID uuid, String path, String sha1) {
+		return new ClientboundResourcePackPushPacket(
+			uuid, getBaseUrl() + "/" + path, sha1, required, prompt
+		);
+	}
+
 	public Optional<ClientboundResourcePackPushPacket> createEnablePacket(UUID uuid) {
-		return getResourcePack(uuid).map(entry -> new ClientboundResourcePackPushPacket(
-				uuid, getBaseUrl() + "/" + uuid.toString(),
-				entry.getHash().toString(), required, prompt
-		));
+		return getResourcePack(uuid).map(entry -> createEnablePacket(uuid, uuid.toString(), entry.getHash().toString()));
 	}
 
 	public ResourcePackConfig withPack(UUID uuid, ResourcePack pack) {

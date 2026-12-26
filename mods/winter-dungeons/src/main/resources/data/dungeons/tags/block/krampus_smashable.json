@@ -1,0 +1,23 @@
+{
+  "values": [
+    "#minecraft:leaves",
+    "#minecraft:wooden_fences",
+    "#minecraft:fence_gates",
+    "#minecraft:saplings",
+    "#minecraft:flowers",
+    "#minecraft:candles",
+    "#minecraft:flower_pots",
+    "#minecraft:wool_carpets",
+    "minecraft:snow",
+    "minecraft:pumpkin",
+    "minecraft:carved_pumpkin",
+    "minecraft:jack_o_lantern",
+    "minecraft:melon",
+    "minecraft:hay_block",
+    "minecraft:cobweb",
+    "minecraft:lantern",
+    "minecraft:soul_lantern",
+    "minecraft:scaffolding",
+    "minecraft:cake"
+  ]
+}

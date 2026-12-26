@@ -1,0 +1,18 @@
+# Maze: "We Three Kings" (John Henry Hopkins Jr., 1857; public domain), arranged for note blocks.
+# E minor, 3/4: lost among the gingerbread and the snow, a clock ticking and an echo answering.
+ticks 4
+voice melody iron_xylophone 0.9
+B4 . A4 . G4 . | E4 . F#4 G4 F#4 . | E4 . . . . . | B4 . A4 . G4 . | E4 . F#4 G4 F#4 . | E4 . . . . .
+G4 . G4 . A4 . | B4 . B4 . D5 C5 | B4 . A4 . B4 . | G4 . G4 . F#4 . | E4 . F#4 . G4 . | F#4 . . . E4 .
+E4 . . . . . | D5 . . . B4 . | C5 . . . B4 . | A4 . B4 . G4 . | E4 . . . . .
+echo melody bell 0.2 3 0
+voice bass bass 0.75
+E2 . . B1 . . | E2 . . B1 . . | E2 . . B1 . . | E2 . . B1 . . | E2 . . B1 . . | E2 . . B1 . .
+G1 . . D2 . . | G1 . . D2 . . | E2 . . B1 . . | C2 . . G1 . . | A1 . . E2 . . | B1 . . F#2 . .
+E2 . . B1 . . | G1 . . D2 . . | C2 . . G1 . . | D2 . . A1 . . | E2 . . . . .
+voice glow pling 0.25
+. . . . B3+E4 . | . . . . B3+E4 . | . . . . B3+E4 . | . . . . B3+E4 . | . . . . B3+E4 . | . . . . B3+E4 .
+. . . . B3+D4 . | . . . . B3+D4 . | . . . . B3+E4 . | . . . . C4+E4 . | . . . . C4+E4 . | . . . . B3+D#4 .
+. . . . B3+E4 . | . . . . B3+D4 . | . . . . C4+E4 . | . . . . A3+D4 . | . . . . B3+E4 .
+voice clock hat 0.18 loop
+x . . x . .

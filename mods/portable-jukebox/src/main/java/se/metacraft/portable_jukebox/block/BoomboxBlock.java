@@ -176,6 +176,7 @@ public class BoomboxBlock extends BaseEntityBlock implements PolymerTexturedBloc
 	}
 
 	@Override
+	@SuppressWarnings("removal")
 	protected ItemStack getCloneItemStack(LevelReader world, BlockPos pos, BlockState state, boolean includeData) {
 		if (world.getBlockEntity(pos) instanceof BoomboxBlockEntity boombox && !boombox.getBoombox().isEmpty()) {
 			// A plain pick gives an empty boombox; Ctrl + pick keeps the contents.
