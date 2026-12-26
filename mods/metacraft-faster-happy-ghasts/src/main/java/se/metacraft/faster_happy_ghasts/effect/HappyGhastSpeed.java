@@ -11,7 +11,7 @@ import net.minecraft.world.entity.animal.happyghast.HappyGhast;
 import se.metacraft.faster_happy_ghasts.FasterHappyGhasts;
 
 public final class HappyGhastSpeed {
-	private static final double SPEED_PER_LEVEL = 0.2;
+	private static final double SPEED_PER_LEVEL = 0.55;
 
 	public static final Identifier MODIFIER_ID = FasterHappyGhasts.getID("happy_ghast_speed");
 
