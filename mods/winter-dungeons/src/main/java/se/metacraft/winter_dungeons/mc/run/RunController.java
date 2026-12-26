@@ -44,6 +44,7 @@ import net.minecraft.world.level.Level;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.OptionalLong;
 import java.util.Set;
 
 /**
@@ -155,7 +156,7 @@ public final class RunController {
 		Run run = end.run();
 		Look look = Look.of(run.dungeonName());
 		// Before the Rooms end: the score reads them.
-		Optional<RunScore> score = RunScores.finish(run, end);
+		Optional<RunScore> score = RunScores.finish(server, run, end);
 		// With a loot ceremony the Victory was announced before it.
 		boolean announced = end.cause() == EndCause.VICTORY && LootCeremony.isOn(run.id());
 		for (ServerPlayer player : Participants.online(server, run)) {
@@ -273,6 +274,12 @@ public final class RunController {
 	public static List<ServerPlayer> ops(MinecraftServer server) {
 		return server.getPlayerList().getPlayers().stream()
 				.filter(player -> player.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER)).toList();
+	}
+
+	/** The time left as shown to others; empty once the Run is won, as it doesn't matter any more. */
+	static OptionalLong timeLeft(Run run, MinecraftServer server) {
+		return DungeonsServer.get().runs().isLooting(run.id()) ? OptionalLong.empty()
+				: OptionalLong.of(run.remainingTicks(server.getTickCount()));
 	}
 
 	private static void saveActiveRuns(MinecraftServer server) {

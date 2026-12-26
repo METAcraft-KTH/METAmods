@@ -16,6 +16,7 @@
     "MobAccessor",
     "MobMixin",
     "NaturalSpawnerMixin",
+    "PlayerInfoEntryMixin",
     "ServerExplosionMixin",
     "ServerGamePacketListenerImplMixin",
     "ServerLevelMixin",

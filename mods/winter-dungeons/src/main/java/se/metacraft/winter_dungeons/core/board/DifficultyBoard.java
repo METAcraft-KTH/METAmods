@@ -8,19 +8,34 @@ import se.metacraft.winter_dungeons.core.util.Clock;
 import java.util.Optional;
 
 /**
- * One Dungeon's Difficulty Board (SPEC.md section 3): who may use it and which difficulty the next Run uses.
- * Not saved: Easy (the lowest) after a restart.
+ * One Dungeon's Difficulty Board (SPEC.md section 3): who may use it, which difficulty the next Run uses and whether
+ * others may spectate it. Not saved: Easy (the lowest) and with spectators after a restart.
  */
 public final class DifficultyBoard {
 	/** How long a change is announced in the zone: 3 s. */
 	public static final int ANNOUNCE_TICKS = Clock.ticks(3);
 
 	private Difficulty selected = Difficulty.EASY;
+	private boolean spectatorsAllowed = true;
 	private DifficultyChange lastChange;
 	private long lastChangeTick;
 
 	public Difficulty selected() {
 		return selected;
+	}
+
+	/** Whether others may spectate the next Run, or the active one: a locked Dungeon's board can't be changed. */
+	public boolean spectatorsAllowed() {
+		return spectatorsAllowed;
+	}
+
+	/** A click on the spectating toggle. The countdown goes on. Returns whether it changed: a refused player can't. */
+	public boolean toggleSpectators(Dungeon dungeon, BoardUse use) {
+		if (refusal(dungeon, use).isPresent()) {
+			return false;
+		}
+		spectatorsAllowed = !spectatorsAllowed;
+		return true;
 	}
 
 	/**
@@ -50,8 +65,9 @@ public final class DifficultyBoard {
 		return Optional.of(lastChange);
 	}
 
-	/** After a Run ends the selection goes back to Easy. */
+	/** After a Run ends the selection goes back to Easy, with spectators. */
 	public void runEnded() {
+		spectatorsAllowed = true;
 		selected = Difficulty.EASY;
 		lastChange = null;
 	}

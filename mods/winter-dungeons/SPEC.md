@@ -58,7 +58,7 @@ Source: [Board menu prototype](wayfinder/tickets/08-board-menu-prototype.md) and
   - The selected difficulty has an enchantment glint and `✔ Selected`.
   - Book tooltip: Dungeon name, current difficulty, players in the zone (count, max, names), and `Only armour, weapons and food may be brought in.`
   - Items can't be taken out of the menu.
-- Only players **in the Queue Zone** may open it. From outside: `Stand in the Queue Zone to choose a difficulty`. While locked: `Winter in progress – choose difficulty when it ends`. While closed: `Winter is closed`.
+- Only players **in the Queue Zone** may open it. From outside: `Stand in the Queue Zone to choose a difficulty`. While locked: it lets them spectate the Run (§25). While closed: `Winter is closed`.
 - The default difficulty is **Normal**. After a Run ends, the selection resets to Normal.
 - Changing the difficulty broadcasts `Alex set difficulty to Hard – countdown restarted` to the zone and resets the countdown.
 
@@ -605,7 +605,7 @@ Added 2026-12-11 from the user's design and map. **[user]** unless marked.
 - **Difficulties** are now **Easy / Normal / Hard** (were Normal / Medium / Hard; same numbers, in the same order). Old config keys `normal`/`medium` are read as `easy`/`normal`.
 - **Ornaments** given up by falling (or leaving) inside the maze lie in the **middle of the maze room or piece** the player was in, not at the checkpoint. Elsewhere they go to the checkpoint as before.
 - **Rail Pickaxe:** at Run start every Participant gets an unbreakable wooden pickaxe that breaks only rails (rails themselves no longer break rails, and sneak + right-click no longer picks a rail up: only the pickaxe). Falling keeps it. When Room 1 is cleared, every Run rail and pickaxe goes: from inventories, from the ground and from the village's chests and barrels. The track that was laid stays until the Run ends.
-- **Going in together:** the first time the party goes through the blown ice gate onto the bridge, and from the castle hall into the globe with the Christmas tree, every living, online Participant has to stand at the entrance. Anyone who goes past too early is put back. Those waiting see `Waiting for other players (1/3)` in the action bar. When everyone is there, chat says `Everybody is here - on to the bridge!` and that entrance stays open for the rest of the Run. Coordinates are in `ValleyLayout` (`ICE_GATE_ENTRANCE`, `GLOBE_ENTRANCE`).
+- **Going in together:** the first time the party goes through the blown ice gate onto the bridge, and from the castle hall into the globe with the Christmas tree, every living, online Participant has to stand at the entrance. Until then an invisible barrier wall with red particles closes the doorway [user, 2026-12-21]; anyone who still gets past is put back. Those waiting see `Waiting for other players (1/3)` in the action bar. When everyone is there, chat says `Everybody is here - on to the bridge!` and that entrance stays open for the rest of the Run. Coordinates are in `ValleyLayout` (`ICE_GATE_ENTRANCE`, `GLOBE_ENTRANCE`).
 - **Presents in the Snowy Valley:** 10 in all: 4 in the village, 3 in the castle basin past the bridge (anywhere you can walk to from just past the ice gate, inside `ValleyLayout.CASTLE_AREA`) and 3 in the maze. The 4/3/3 split is a proposal. Other Dungeons still use the per-party `presents` per Room from the config.
 - **Ornaments are bigger** lying on the ground: about 3× the Blockbench size (model `display.ground` scale 1.0, set by `tools/ornaments/convert.py`).
 - **Basements:** empty space inside a village piece that has the piece's own blocks below and above it (the `small_wood` houses' basement) stays empty. The map's snow ground is no longer put there.
@@ -688,3 +688,16 @@ Polymer items (`mc/item/DungeonItems`), from `/give` or the METAcraft creative t
 - **Damage [user, 2026-12-14]:** 1.5 hearts per snowball before armour, every one of a burst too.
 - **Freezing:** whoever its snowballs hit is fully frozen for 2.5 s, more per further hit, then thaws. Leather armour protects; players only where they may hurt each other.
 - The scythe, axe and launcher are Allowed Items; the pickaxe isn't.
+
+## 24. Changes of 2026-12-22 [user]
+
+- **Krampus waits for everybody:** the `arena` Trigger only reaches the ring (22 blocks round the middle, was 30, which reached the porch corridor). While the party gathers, no player fires the Boss's Trigger; only the cut scene does.
+- **Porch walls:** the arena porch's outer row has side walls, so nobody can step off beside the opened maze door.
+- **Statistics board:** `/dungeon <name> statsboard [remove]` puts floating text at the admin's feet, facing them. A left or right click on it switches, for everybody, between the all-time statistics (Victories, lost Runs, Victories per rank) and the Top 10 Victories (Difficulty, score and rank, time, the party's heads), ranked by harder Difficulty, then higher score, then less time. All players together; cancelled Runs don't count. Saved in `data/dungeons/stats.dat`.
+
+## 25. Spectating a Run, tab list [user, 2026-12-22]
+
+- **Toggle [user]:** slot 22 of the Difficulty Board's menu turns spectating on or off for the next Run. On by default, and on again after every Run. It doesn't restart the countdown.
+- **Spectating:** while a Run is active, right-clicking the Difficulty Board puts any player into a living Participant's view, as for the fallen (§4). Left click: next Participant. Sneak: back to where they stood, in their old game mode. The same happens when the Run ends, and on the next login after logging out or a server stop. The camera is always locked, whatever `spectatorMode` says. During a cut scene or the loot ceremony they see what their target sees.
+- Spectators are never Participants: no Triggers, score, loot or cooldown. They do get the music, the sounds and the boss bar.
+- **Tab list [user]:** Participants show as `Sam ❄ 5:10` (time left, red in the last minute; only the snowflake once the Run is won), fallen ones too. Spectators don't.

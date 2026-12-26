@@ -1,0 +1,33 @@
+{
+	"schemaVersion": 1,
+	"id": "metacraft-faster-happy-ghasts",
+	"version": "${version}",
+	"name": "METAcraft Faster Happy Ghasts",
+	"description": "Happy ghasts fly faster while they have the Speed effect.",
+	"authors": [
+		"METAcraft"
+	],
+	"contributors": [],
+	"contact": {
+		"sources": "${git_repo}",
+		"homepage": "${website}",
+		"issues": "${issues}"
+	},
+	"license": "Apache-2.0",
+	"icon": "assets/metacraft/icon.png",
+	"environment": "*",
+	"entrypoints": {
+		"main": [
+			"se.metacraft.faster_happy_ghasts.FasterHappyGhasts"
+		]
+	},
+	"mixins": [
+		"metacraft_faster_happy_ghasts.mixins.json"
+	],
+	"depends": {
+		"fabricloader": ">=${loader_version}",
+		"minecraft": "~${minecraft_version}",
+		"fabric-api": "*",
+		"metacraft-lib": "*"
+	}
+}

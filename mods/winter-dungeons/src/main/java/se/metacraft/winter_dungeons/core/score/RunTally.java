@@ -116,6 +116,13 @@ public final class RunTally {
 		return railsMined;
 	}
 
+	/** Each Participant's name, in the order they were named. */
+	public Map<UUID, String> names() {
+		Map<UUID, String> names = new LinkedHashMap<>();
+		players.forEach((id, counts) -> names.put(id, counts.name));
+		return names;
+	}
+
 	/** What each Participant did, in the order they were named. */
 	public List<RunScore.Player> players() {
 		List<RunScore.Player> list = new ArrayList<>();

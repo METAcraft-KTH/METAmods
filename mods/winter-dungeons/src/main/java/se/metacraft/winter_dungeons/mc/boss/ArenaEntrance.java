@@ -80,6 +80,12 @@ public final class ArenaEntrance {
 		}
 	}
 
+	/** Whether the Run's party hasn't been brought into the arena yet: until then only the cut scene brings the Boss. */
+	public static boolean holdsBoss(Run run) {
+		ArenaEntrance entrance = ACTIVE.get(run.id());
+		return entrance != null && entrance.tick < 0;
+	}
+
 	/** Whether the player is watching the cut scene: they don't fire Triggers meanwhile. */
 	public static boolean isWatching(ServerPlayer player) {
 		return ACTIVE.values().stream().anyMatch(e -> e.tick >= 0 && !e.done && e.watching.contains(player.getUUID()));

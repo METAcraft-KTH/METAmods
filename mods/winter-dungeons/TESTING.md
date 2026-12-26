@@ -889,7 +889,7 @@ Boards can appear in front of the 9 polished-cinnabar squares (list in `ValleyLa
 - **AD2 ☐ Ornaments in the maze:** pick up an ornament, walk into a maze room, `/kill` yourself. The ornament lies in the middle of that room. Do the same in a corridor: it lies in the middle of that piece.
 - **AD3 ☐ Rail Pickaxe:** at Run start everybody has a `Rail Pickaxe`. It breaks rails (and gives the rail back), nothing else, and never wears out. Holding rails no longer breaks rails. Fall and respawn: you still have the pickaxe.
 - **AD4 ☐ Clean-up after the village:** keep some spare rails, also put some in a chest, and drop one. Blow up the ice gate. All Run rails and pickaxes are gone from inventories, the chest and the ground. The laid track stays.
-- **AD5 ☐ Going in together (2 players):** after the gate blows, Sam walks through alone. Sam is put back on the platform and sees `Waiting for other players (1/2)`. Alex joins Sam on the platform: chat says `Everybody is here - on to the bridge!` and both can go through. Then do the same at the end of the castle hall before the globe ("the Christmas tree room"). The second time through, nothing stops you.
+- **AD5 ☐ Going in together (2 players):** after the gate blows, Sam walks up to the gate alone. Red particles show a wall Sam can't walk through, and Sam sees `Waiting for other players (1/2)`. Alex joins Sam on the platform: chat says `Everybody is here - on to the bridge!` and both can go through. Then do the same at the end of the castle hall before the globe ("the Christmas tree room"). The second time through, nothing stops you.
 - **AD6 ☐ 10 presents:** on a Snowy Valley Run, the presents count adds up to 10 in all: 4 in the village, 3 in the castle basin past the bridge and 3 in the maze. Watch the log or ops' chat for a `has only x of y presents` warning.
 - **AD7 ☐ No sneak pickup:** sneak + right-click on a laid rail does nothing. The Rail Pickaxe still breaks it and gives it back.
 - **AD8 ☐ Bigger ornaments:** ornaments lying in the maze are clearly bigger than before (about a block high).
@@ -931,3 +931,11 @@ Quick way: start a Run, get into the arena, then `/kill @e[type=dungeons:krampus
 - **AH4 ☐ Axe:** right-click, then mine one log: the tree falls. A wall of logs doesn't.
 - **AH5 ☐ Launcher:** single shots play the shoot animation; sneak + right-click, then 4 in a row; empty, it reloads for 8 s; the bar shows the snowballs.
 - **AH6 ☐ Freezing:** a hit player gets frost on the screen, is slow and takes freezing damage.
+
+## AI. Spectating a Run, tab list (SPEC §25)
+- **AI1 ☐ Toggle:** the board's menu has an Ender Eye `Spectating: on` under the wools. Clicking it turns it off for everybody in the zone, with a chat line; the countdown goes on. After a Run it is on again.
+- **AI2 ☐ Spectate:** Alex plays; Sam right-clicks the board: Sam sees through Alex's eyes, with Alex's hearts and the time left in the action bar. Sneaking brings Sam back to the board in the old game mode.
+- **AI3 ☐ Off:** with spectating off, Sam only gets `Winter in progress – this party plays without spectators`.
+- **AI4 ☐ Scenes:** Sam keeps watching through the teleport at the arena, the cut scene and the loot ceremony, and is back at the board when the Run ends.
+- **AI5 ☐ Log out:** Sam logs out while spectating and in again: at the board, not in the Dungeon. The same after a server restart.
+- **AI6 ☐ Tab list:** everybody sees `Alex ❄ 42:10` counting down; it is gone within a second after the Run. Custom names and team colours stay.

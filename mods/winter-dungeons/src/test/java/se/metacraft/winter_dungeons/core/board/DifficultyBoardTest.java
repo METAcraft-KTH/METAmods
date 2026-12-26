@@ -130,6 +130,18 @@ class DifficultyBoardTest {
 	}
 
 	@Test
+	void spectatingIsOnUntilThePartyTurnsItOffForOneRun() {
+		assertTrue(board.spectatorsAllowed());
+
+		assertTrue(board.toggleSpectators(winter, alexInZone));
+		assertFalse(board.toggleSpectators(winter, new BoardUse("Sam", true, false)));
+		assertFalse(board.spectatorsAllowed());
+
+		board.runEnded();
+		assertTrue(board.spectatorsAllowed());
+	}
+
+	@Test
 	void whileClosedItIsRefused() {
 		winter.close();
 

@@ -76,7 +76,7 @@ public final class DungeonMusic {
 			if (rooms == null || state.runs().isLooting(run.id())) {
 				continue; // the loot ceremony has sounds of its own
 			}
-			for (ServerPlayer player : Participants.online(server, run)) {
+			for (ServerPlayer player : Participants.audience(server, run)) {
 				listening.add(player.getUUID());
 				Part part = partOf(state, run, rooms, player);
 				Playing before = PLAYING.get(player.getUUID());
