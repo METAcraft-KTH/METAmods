@@ -6,6 +6,7 @@ import se.metacraft.winter_dungeons.mc.DungeonsServer;
 import se.metacraft.winter_dungeons.mc.mob.HitStandIn;
 import se.metacraft.winter_dungeons.mc.mob.SearchTurns;
 import se.metacraft.winter_dungeons.mc.model.ModelHolder;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -15,6 +16,8 @@ import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.monster.Monster;
+import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.HashMap;
@@ -40,8 +43,13 @@ public abstract class RiggedMob extends Monster implements AnimatedEntity {
 	/** After finding no way all there: such a search looks at the most places, and soon after finds nothing better. */
 	private static final int SEARCH_NO_WAY = 20;
 	private static final int SPREAD = 5;
+	private static final long WARM_UP_NANOS = 400_000_000;
 	/** Of the places a search looks at, enough for a few blocks: often there is only a wall to back into. */
 	private static final float BACKING_SEARCH = 0.1f;
+
+	/** Whether the way was clear to somebody who stood there. */
+	private record Sight(Vec3 at, boolean clear) {
+	}
 
 	private final String modelName;
 	private final float size;
@@ -59,6 +67,10 @@ public abstract class RiggedMob extends Monster implements AnimatedEntity {
 	private int searchWalkingAt;
 	/** The server tick of its turn to look ({@link SearchTurns}); in the past if it has none. */
 	private int turnAt = -1;
+	/** Whom it sees from where it is this tick, by entity id. */
+	private final Map<Integer, Sight> seen = new HashMap<>();
+	private int seenTick = -1;
+	private Vec3 seenFrom;
 	private int hurtTicks;
 	private int hurtPause;
 	private int deathTicks;
@@ -91,6 +103,33 @@ public abstract class RiggedMob extends Monster implements AnimatedEntity {
 		discard();
 	}
 
+	/**
+	 * Looks for ways about the world's spawn for a moment, instead of being added to the world: the first searches after a
+	 * start take many times as long as later ones, which would be felt in a fight.
+	 */
+	public void warmUpSearches(ServerLevel level) {
+		BlockPos spawn = level.getRespawnData().pos();
+		ChunkPos middle = ChunkPos.containing(spawn);
+		for (int x = -1; x <= 1; x++) {
+			for (int z = -1; z <= 1; z++) {
+				level.getChunk(middle.x() + x, middle.z() + z);
+			}
+		}
+		setPos(Vec3.atBottomCenterOf(ground(level, spawn)));
+		setOnGround(true);
+		long end = System.nanoTime() + WARM_UP_NANOS;
+		for (int i = 0; System.nanoTime() < end; i++) {
+			double angle = i * 2.4; // all around
+			getNavigation().createPath(ground(level, spawn.offset((int) (14 * Math.cos(angle)), 0,
+					(int) (14 * Math.sin(angle)))), 0);
+		}
+		discard();
+	}
+
+	private static BlockPos ground(ServerLevel level, BlockPos at) {
+		return level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, at);
+	}
+
 	@Override
 	public ModelHolder<RiggedMob> getHolder() {
 		return model;
@@ -116,6 +155,15 @@ public abstract class RiggedMob extends Monster implements AnimatedEntity {
 	/** How fast its actions are played. */
 	protected float actionSpeed() {
 		return 1;
+	}
+
+	/** Whether nothing can come of a whole tick now, so that only its model goes on. */
+	protected boolean isResting() {
+		return false;
+	}
+
+	protected boolean isSpawning() {
+		return spawning;
 	}
 
 	/** Plays this while walking about. */
@@ -250,6 +298,22 @@ public abstract class RiggedMob extends Monster implements AnimatedEntity {
 		return Math.hypot(other.getX() - getX(), other.getZ() - getZ());
 	}
 
+	/** Asked several times a tick about the same player, so each answer is kept while neither has moved. */
+	@Override
+	public boolean hasLineOfSight(Entity target) {
+		if (seenTick != tickCount || seenFrom != position()) {
+			seenTick = tickCount;
+			seenFrom = position();
+			seen.clear();
+		}
+		Sight known = seen.get(target.getId());
+		if (known == null || known.at() != target.position()) {
+			known = new Sight(target.position(), super.hasLineOfSight(target));
+			seen.put(target.getId(), known);
+		}
+		return known.clear();
+	}
+
 	protected boolean inCone(ServerPlayer player, double reach, double halfAngle) {
 		double dy = player.getY() - getY();
 		return dy > -2.5 && dy < 3 && KrampusShapes.inCone(player.getX() - getX(), player.getZ() - getZ(), facing,
@@ -274,7 +338,11 @@ public abstract class RiggedMob extends Monster implements AnimatedEntity {
 
 	@Override
 	public void tick() {
-		super.tick();
+		if (isResting()) {
+			maybeAmbientSound();
+		} else {
+			super.tick();
+		}
 		if (!(level() instanceof ServerLevel level) || isRemoved() || model == null) {
 			return;
 		}
@@ -291,6 +359,14 @@ public abstract class RiggedMob extends Monster implements AnimatedEntity {
 		hurtPause = Math.max(0, hurtPause - 1);
 		model.face(facing);
 		model.show(hurtTicks > 0, false, false);
+	}
+
+	/** As often as vanilla's tick would. */
+	private void maybeAmbientSound() {
+		if (getRandom().nextInt(1000) < ambientSoundTime++) {
+			ambientSoundTime = -getAmbientSoundInterval();
+			playAmbientSound();
+		}
 	}
 
 	private void turn() {

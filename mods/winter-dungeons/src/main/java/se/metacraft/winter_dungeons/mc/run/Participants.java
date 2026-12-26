@@ -8,6 +8,7 @@ import se.metacraft.winter_dungeons.mc.util.Look;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
@@ -51,7 +52,15 @@ public final class Participants {
 
 	/** Living Participants (online, not fallen), in Run order. */
 	public static List<ServerPlayer> living(MinecraftServer server, Run run) {
-		return players(server, party(server, run).living());
+		// Asked many times a tick.
+		List<ServerPlayer> living = new ArrayList<>();
+		for (UUID id : run.participants()) {
+			ServerPlayer player = server.getPlayerList().getPlayer(id);
+			if (player != null && status(server, run, id).living()) {
+				living.add(player);
+			}
+		}
+		return living;
 	}
 
 	/** {@code [Dungeons] <text>} to every online Participant. Chat, as the Run's timer overwrites action bar texts. */
