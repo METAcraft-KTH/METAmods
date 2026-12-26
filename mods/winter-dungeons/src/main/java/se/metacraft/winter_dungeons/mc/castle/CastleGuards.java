@@ -99,6 +99,7 @@ public final class CastleGuards {
 	public static void warmUp(MinecraftServer server) {
 		new CastleGingerbread(server.overworld(), null, 0).warmUp();
 		new CastleGolem(server.overworld(), null).warmUp();
+		new CastleGolem(server.overworld(), null).warmUpSearches(server.overworld());
 	}
 
 	/** At Run start: only Runs in the Snowy Valley have the castle. */

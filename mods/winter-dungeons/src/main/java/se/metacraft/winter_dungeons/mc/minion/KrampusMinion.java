@@ -30,6 +30,11 @@ public abstract class KrampusMinion extends RiggedMob {
 	/** ... or after not seeing anybody for this long. */
 	private static final int LOST_TICKS = 240;
 
+	/** A resting minion ticks fully once in this many ticks. */
+	private static final int RESTING_TICKS = 10;
+	/** And looks for foes once in this many. */
+	private static final int LOOKING_TICKS = 2;
+
 	final MinionHost host;
 	public final MinionKind kind;
 	final boolean strong;
@@ -99,6 +104,22 @@ public abstract class KrampusMinion extends RiggedMob {
 	@Override
 	protected boolean isAbandoned(ServerLevel level) {
 		return host.isGone();
+	}
+
+	/**
+	 * Standing about with nobody to fight, as most of a maze's do: vanilla's physics would find it where it is. It looks for
+	 * foes every other tick all the same, and whatever hits or pushes it wakes it at once; now and then it ticks anyway, e.g. if
+	 * the floor went.
+	 */
+	@Override
+	protected boolean isResting() {
+		int turn = tickCount + getId();
+		return turn % RESTING_TICKS != 0 && prey == null && action() == null && !isSpawning()
+				&& !isDeadOrDying() && !isRemoved() && onGround() && getDeltaMovement().horizontalDistanceSqr() < 1e-6
+				&& getDeltaMovement().y <= 0
+				&& hurtTime == 0 && damageCooldownTime == 0 && !isOnFire() && !isInWater() && getActiveEffects().isEmpty()
+				&& !host.isGone() && host.home().isEmpty()
+				&& (turn % LOOKING_TICKS != 0 || host.foesOf(this, (ServerLevel) level()).isEmpty());
 	}
 
 	@Override
