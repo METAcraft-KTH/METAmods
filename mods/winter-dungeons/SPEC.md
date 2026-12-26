@@ -69,7 +69,7 @@ Source: [Board menu prototype](wayfinder/tickets/08-board-menu-prototype.md) and
 Source: [Core behaviour](wayfinder/tickets/01-core-behaviour.md), [Game mode](wayfinder/tickets/09-participant-game-mode.md), [Dead Participant's items](wayfinder/tickets/11-death-items.md), [Server restart](wayfinder/tickets/07-server-restart.md), [Data model](wayfinder/tickets/10-data-model.md).
 
 ### Start
-1. A Run gets a unique **Run ID**. Its time limit = base time for one player, minus 10 min per further Participant but never below 30 min (nor below a shorter base time), × difficulty time multiplier (§5). With a 60 min base: 60 / 50 / 40 / 30 min for 1 / 2 / 3 / 4+ players. **[user, 2026-12-12]**
+1. A Run gets a unique **Run ID**. Its time limit = base time × (2/3 + 1/3 ÷ Participants) × difficulty time multiplier (§5). With a 60 min base (40 + 20 ÷ players): 60:00 / 50:00 / 46:40 / 45:00 / 44:00 for 1 / 2 / 3 / 4 / 5+ players; more than 5 count as 5. **[user, 2026-12-26]**
 2. For each Participant, save the **current game mode** and the **Exit Point coordinates** on the player. Then teleport them to the Start Point and switch them to **Adventure**.
 3. Title `Winter` / `Hard · 15:00`.
 4. The `start` Trigger fires (§7).
@@ -156,6 +156,7 @@ Source: [Item restriction](wayfinder/tickets/04-item-restriction.md).
   - **Weapons:** swords, axes, spears, maces, tridents, bows, crossbows, and all arrows (normal, tipped, spectral).
   - **Food:** everything edible, including golden and enchanted golden apples, **except chorus fruit**.
   - **Potions [user, 2026-12-16]:** drinkable, splash and lingering potions whose every effect is Speed, Strength, Invisibility, Instant Health or Regeneration, in any strength or length. Not in the tag: potions are checked by their effects (`core/queue/AllowedPotions`). Water and other potions without effects aren't allowed.
+  - **Boomboxes [user, 2026-12-26]:** from the `portable-jukebox` mod, if it is installed. They hold only music discs; loose discs stay restricted.
 - Everything else is restricted (e.g. elytra, firework rockets, other potions, totems, milk buckets, ender pearls, carved pumpkins, mob heads, shulker boxes, bundles).
 - Checked across the main inventory, hotbar, armour slots and offhand of every counted player in the Queue Zone. Empty slots are fine.
 - Messages: carrier sees `Remove restricted items: Ender Pearl, Elytra`, others see `Waiting: Alex has restricted items`.
@@ -619,7 +620,7 @@ When a Run ends (Victory, Time's up or Defeated; not Cancelled) every online Par
 
 - **Time, 0–75:** 75 with half the time limit or more left, less in proportion below (25% left = 37.5). Only a Victory has time left; otherwise 0.
 - **Mobs, 0–50:** 50 × killed / Run mobs. The Run's mobs are the maze's whole plan (counted at Run start, also those nobody came near), the castle's 2 arbalists and Frost Golem (from Run start), and spawn points' mobs once they spawn. The Boss and what he summons don't count. Any death of a counted mob counts as killed. [proposed]
-- **Deaths, 0–100:** every fall takes 20% of what is left: 100, 80, 64...
+- **Deaths, 0–100:** 100 × 0.8^(deaths ÷ Participants), so one death each leaves 80 for any party size. Solo: 100, 80, 64... **[user, 2026-12-26]**
 - **Puzzles, 0–75:** the average of rails and jigsaws (each 0–75), or the one the Dungeon has (75 if neither).
   - Rails: 75 − 3 per rail broken with the Rail Pickaxe, at least 0; 0 if Room 1 wasn't done. [proposed: 0 when not done]
   - Jigsaws: the average of the Run's puzzles. A puzzle's fewest swaps are worked out exactly from how it lay at the start (`core/jigsaw/JigsawSolver`, off the server thread). Allowed = fewest + 15%, rounded up. Each move over that takes off (extra / allowed) of the puzzle's share, so twice the allowed moves is 0. An unsolved puzzle is 0, and jigsaws that never appeared are 0. All players' swaps count together. [proposed: the share formula]

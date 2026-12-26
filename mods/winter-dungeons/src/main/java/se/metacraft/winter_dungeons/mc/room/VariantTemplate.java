@@ -35,6 +35,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.UUID;
 
 /**
  * A build saved as a vanilla structure template (all blocks, air too, with block entities and decoration entities),
@@ -67,10 +68,70 @@ public final class VariantTemplate implements AreaBuild.Content {
 
 	/** Takes the box's blocks and decoration from the world (all loaded) and writes them to the file. */
 	public static void save(ServerLevel level, BlockBox box, Path file) throws IOException {
-		StructureTemplate template = new StructureTemplate();
+		Taking taking = new Taking(box);
+		while (!taking.step(level, new WorkBudget())) {
+			// all of it now
+		}
+		taking.write(file);
+	}
+
+	/** Takes a box from the world like {@link #save}, a few layers per tick; its file can then be written on any thread. */
+	public static final class Taking {
+		private final BlockBox box;
+		private final StructureTemplate template = new StructureTemplate();
+		private int layer;
+
+		public Taking(BlockBox box) {
+			this.box = box;
+		}
+
+		/** Does as much as the budget allows, at least a layer; call once per tick (all loaded) until it returns true: finished. */
+		public boolean step(ServerLevel level, WorkBudget budget) {
+			BoxSize size = box.size();
+			do {
+				takeLayer(level, size);
+				layer++;
+			} while (layer < size.y() && !budget.isSpent());
+			if (layer < size.y()) {
+				return false;
+			}
+			((StructureTemplateAccessor) template).dungeons$setSize(new Vec3i(size.x(), size.y(), size.z()));
+			takeEntities(level, box, template);
+			return true;
+		}
+
+		private void takeLayer(ServerLevel level, BoxSize size) {
+			StructureTemplate taken = layer == 0 ? template : new StructureTemplate();
+			taken.fillFromWorld(level, new BlockPos(box.minX(), box.minY() + layer, box.minZ()),
+					new Vec3i(size.x(), 1, size.z()), false, List.of());
+			if (layer > 0) {
+				List<StructureTemplate.StructureBlockInfo> all = blocks(template);
+				for (StructureTemplate.StructureBlockInfo info : blocks(taken)) {
+					all.add(new StructureTemplate.StructureBlockInfo(info.pos().above(layer), info.state(), info.nbt()));
+				}
+			}
+		}
+
+		private static List<StructureTemplate.StructureBlockInfo> blocks(StructureTemplate template) {
+			return ((StructureTemplateAccessor) template).dungeons$palettes().getFirst().blocks();
+		}
+
+		/** Once finished. */
+		public void write(Path file) throws IOException {
+			Files.createDirectories(file.getParent());
+			// Its own, in case the same file is being written already.
+			Path temp = file.resolveSibling(file.getFileName() + "." + UUID.randomUUID() + ".tmp");
+			try {
+				NbtIo.writeCompressed(NbtUtils.addCurrentDataVersion(template.save(new CompoundTag())), temp);
+				Files.move(temp, file, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
+			} finally {
+				Files.deleteIfExists(temp);
+			}
+		}
+	}
+
+	private static void takeEntities(ServerLevel level, BlockBox box, StructureTemplate template) {
 		BlockPos origin = new BlockPos(box.minX(), box.minY(), box.minZ());
-		BoxSize size = box.size();
-		template.fillFromWorld(level, origin, new Vec3i(size.x(), size.y(), size.z()), false, List.of());
 		AABB area = AABB.encapsulatingFullBlocks(origin, new BlockPos(box.maxX(), box.maxY(), box.maxZ()));
 		for (Entity entity : level.getEntities((Entity) null, area,
 				e -> AreaBuild.isIn(box, e) && AreaBuild.isDecoration(e))) {
@@ -81,10 +142,6 @@ public final class VariantTemplate implements AreaBuild.Content {
 						at, BlockPos.containing(at), output.buildResult()));
 			}
 		}
-		Files.createDirectories(file.getParent());
-		Path temp = file.resolveSibling(file.getFileName() + ".tmp");
-		NbtIo.writeCompressed(NbtUtils.addCurrentDataVersion(template.save(new CompoundTag())), temp);
-		Files.move(temp, file, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
 	}
 
 	/** Reads a saved template; may be called off the server thread. */

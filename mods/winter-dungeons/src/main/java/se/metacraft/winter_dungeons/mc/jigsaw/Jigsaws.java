@@ -72,12 +72,9 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.ExecutionException;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ThreadLocalRandom;
-import java.util.concurrent.TimeUnit;
-import java.util.concurrent.TimeoutException;
 import java.util.function.Consumer;
 
 /**
@@ -162,8 +159,6 @@ public final class Jigsaws {
 		thread.setPriority(Thread.MIN_PRIORITY);
 		return thread;
 	});
-	/** At Run end, how long to wait in all for solving that isn't done yet before taking the lower bounds. */
-	private static final long SOLVE_WAIT_MILLIS = 2000;
 
 	private Jigsaws(Run run, JigsawRun rules, Style style) {
 		this.run = run;
@@ -176,7 +171,10 @@ public final class Jigsaws {
 		}
 	}
 
-	/** The Run's jigsaws for its rank: how few swaps each needed, how many it took, and whether it is solved. */
+	/**
+	 * The Run's jigsaws for its rank: how few swaps each needed, how many it took, and whether it is solved. Solving that
+	 * isn't done yet isn't waited for, as that would stop the server: the lower bound counts instead.
+	 */
 	public static Optional<List<RunScore.Puzzle>> puzzles(UUID runId) {
 		Jigsaws jigsaws = ACTIVE.get(runId);
 		if (jigsaws == null) {
@@ -184,14 +182,11 @@ public final class Jigsaws {
 		}
 		List<RunScore.Puzzle> puzzles = new ArrayList<>();
 		List<JigsawRun.Board> boards = jigsaws.rules.boards();
-		long until = System.currentTimeMillis() + SOLVE_WAIT_MILLIS;
 		for (int board = 0; board < boards.size(); board++) {
-			int fewest;
-			try {
-				long wait = Math.max(0, until - System.currentTimeMillis());
-				fewest = jigsaws.fewest.get(board).get(wait, TimeUnit.MILLISECONDS);
-			} catch (InterruptedException | ExecutionException | TimeoutException e) {
-				fewest = jigsaws.rules.start(board).distance();
+			CompletableFuture<Integer> solving = jigsaws.fewest.get(board);
+			boolean known = solving.isDone() && !solving.isCompletedExceptionally();
+			int fewest = known ? solving.join() : jigsaws.rules.start(board).distance();
+			if (!known) {
 				DungeonsMod.LOGGER.warn("Run {}: jigsaw {} wasn't solved in time for the rank; taking its lower bound {}",
 						runId, board, fewest);
 			}

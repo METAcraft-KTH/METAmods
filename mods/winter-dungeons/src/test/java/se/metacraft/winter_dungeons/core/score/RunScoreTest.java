@@ -65,6 +65,14 @@ class RunScoreTest {
 	}
 
 	@Test
+	void oneDeathEachCostsTheSameForAnyPartySize() {
+		RunScore.Player fellOnce = new RunScore.Player("Alex", 0, 1, 0, 0, 0, 0);
+		RunScore score = RunScore.of(new RunScore.Play(Difficulty.NORMAL, EndCause.VICTORY, 0, HOUR, 0, 0, 4, 0, 10, 0,
+				Optional.empty(), Optional.empty(), 0, List.of(fellOnce, fellOnce, fellOnce, fellOnce)));
+		assertEquals(80, points(score, "Deaths"), 1e-9);
+	}
+
+	@Test
 	void mobsCountTheShareKilled() {
 		assertEquals(30, points(RunScore.of(play(Difficulty.NORMAL, EndCause.VICTORY, 0, 12, 20, 0, 0,
 				Optional.empty(), Optional.empty())), "Mobs"), 1e-9);

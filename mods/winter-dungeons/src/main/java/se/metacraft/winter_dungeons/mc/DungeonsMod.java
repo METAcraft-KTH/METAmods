@@ -75,6 +75,7 @@ public final class DungeonsMod implements ModInitializer {
 			RunJournalData journal = RunJournalData.get(server);
 			journal.takeOverSmashedBlocks(server);
 			journal.restoreAll(server);
+			CastleGuards.warmUp(server);
 		});
 		ServerLifecycleEvents.END_DATA_PACK_RELOAD.register((server, resources, success) -> AllowedItemsTag.logSize());
 		ServerLifecycleEvents.SERVER_STARTING.register(ResourcePack::start);

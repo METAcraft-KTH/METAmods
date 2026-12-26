@@ -29,6 +29,7 @@ import se.metacraft.winter_dungeons.core.village.VillagePlan;
 import se.metacraft.winter_dungeons.mc.DungeonsMod;
 import se.metacraft.winter_dungeons.mc.DungeonsServer;
 import se.metacraft.winter_dungeons.mc.room.AreaBuild;
+import se.metacraft.winter_dungeons.mc.room.AreaSnapshot;
 import se.metacraft.winter_dungeons.mc.room.RoomController;
 import se.metacraft.winter_dungeons.mc.room.RoomGround;
 import se.metacraft.winter_dungeons.mc.run.Participants;
@@ -55,6 +56,7 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.level.TicketType;
+import net.minecraft.util.Util;
 import net.minecraft.world.Container;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -63,6 +65,7 @@ import net.minecraft.world.item.AdventureModePredicate;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.BarrelBlock;
@@ -86,6 +89,7 @@ import java.util.Optional;
 import java.util.Random;
 import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
 
 /**
  * Room 1 in one Run (SPEC.md sections 16 and 18; rules in {@link RailsRun}): the chests hidden in the village, the rails
@@ -133,6 +137,21 @@ public final class Rails {
 	/** Every chest or barrel with rails; {@code placedChests} are those the mod put there. */
 	private final Set<BlockPos> chests = new HashSet<>();
 	private final Set<BlockPos> placedChests = new HashSet<>();
+
+	/**
+	 * What takes long to find out about the area, so off the server thread.
+	 *
+	 * @param ways   see {@link #ways}
+	 * @param spots  what can be walked to
+	 * @param hidden see {@link #chestPlaces}
+	 */
+	private record Survey(int[][] ways, ReachableSpots spots, List<Cell> hidden) {
+	}
+
+	/** {@code null} until the Slot's chunks were loaded. */
+	private CompletableFuture<Survey> survey;
+	/** Where presents can lie; {@code null} until the chests are there. */
+	private CompletableFuture<ReachableSpots> presentSpots;
 
 	private Rails(Run run, PlacedVariant variant) {
 		this.run = run;
@@ -211,7 +230,13 @@ public final class Rails {
 			if (!AreaBuild.isLoaded(level, variant.slot())) {
 				return;
 			}
-			setUp(level);
+			if (survey == null) {
+				survey = survey(level);
+			}
+			if (!survey.isDone()) {
+				return;
+			}
+			setUp(level, survey.join());
 		}
 		keepPowered(level);
 		RailsRun.Step step = rules.tick(track(level));
@@ -236,22 +261,35 @@ public final class Rails {
 
 	// ---- setting up ----
 
-	private void setUp(ServerLevel level) {
+	private CompletableFuture<Survey> survey(ServerLevel level) {
+		DungeonsServer state = DungeonsServer.get();
+		RunRooms rooms = state.runRooms().get(run.id());
+		List<VillagePlan.Placed> village = rooms == null ? List.of() : rooms.village();
+		int count = state.config().rooms().party(run.participants().size()).chests() / 2 + 1;
+		double spacing = state.config().rooms().rails().chestSpacing();
+		AreaSnapshot blocks = new AreaSnapshot(level, variant.slot());
+		return CompletableFuture.supplyAsync(() -> {
+			List<Cell> stops = stops(variant.markers());
+			ReachableSpots spots = spots(blocks, variant.slot(), variant.markers());
+			return new Survey(ways(blocks, variant.slot(), stops), spots, chestPlaces(spots,
+					new RoomGround(blocks, variant.slot()), stops, village, count, spacing, blocks));
+		}, Util.backgroundExecutor());
+	}
+
+	private void setUp(ServerLevel level, Survey survey) {
 		DungeonsServer state = DungeonsServer.get();
 		RailsConfig config = state.config().rooms().rails();
 		RoomParty party = state.config().rooms().party(run.participants().size());
 		VariantMarkers markers = variant.markers();
 		List<Cell> stops = stops(markers);
 
-		int[][] ways = ways(level, variant.slot(), stops);
-		RailsPlan.Routes routes = RailsPlan.routes(ways, config.fuel(run.difficulty()), config.rails());
+		RailsPlan.Routes routes = RailsPlan.routes(survey.ways(), config.fuel(run.difficulty()), config.rails());
 		if (!routes.reachesGate()) {
 			// Without a way the Room can only be cleared by an admin.
 			RunController.warnOps(level.getServer(), run.dungeonName() + ": Rails Variant " + variant.name()
 					+ " has no way over the track bed from the cart start to the gate end (any more) - the Room can't be"
 					+ " finished");
 		}
-		ReachableSpots spots = spots(level, variant.slot(), markers);
 
 		for (Cell stop : stops) {
 			BlockPos at = RoomGround.pos(stop);
@@ -272,10 +310,8 @@ public final class Rails {
 		// The village's own chests and barrels, and hidden chests of the mod's: some of them, far apart, get the rails;
 		// the others stay empty (user, 2026-12-11).
 		List<BlockPos> containers = villageContainers(level);
-		List<Cell> hidden = chestPlaces(spots, new RoomGround(level, variant.slot()), stops,
-				party.chests() / 2 + 1, config.chestSpacing(), level);
 		List<BlockPos> candidates = new ArrayList<>(containers);
-		hidden.forEach(cell -> candidates.add(RoomGround.pos(cell)));
+		survey.hidden().forEach(cell -> candidates.add(RoomGround.pos(cell)));
 		// Those in houses first, in a random order; the ones out in the village only when there aren't enough.
 		RunRooms rooms = DungeonsServer.get().runRooms().get(run.id());
 		List<VillagePlan.Placed> village = rooms == null ? List.of() : rooms.village();
@@ -294,7 +330,7 @@ public final class Rails {
 			if (containers.contains(place)) {
 				fill(level, place, shares.get(i));
 			} else {
-				putChest(level, spots, RoomGround.cell(place), shares.get(i));
+				putChest(level, survey.spots(), RoomGround.cell(place), shares.get(i));
 			}
 		}
 		if (places.isEmpty()) {
@@ -308,10 +344,8 @@ public final class Rails {
 	 * Where the chests go: hidden in the village (user, 2026-12-11), preferably inside its houses, never where they
 	 * would close a way, and not by the cart's stops.
 	 */
-	private List<Cell> chestPlaces(ReachableSpots spots, RoomGround ground, List<Cell> stops, int count, double spacing,
-			ServerLevel level) {
-		RunRooms rooms = DungeonsServer.get().runRooms().get(run.id());
-		List<VillagePlan.Placed> village = rooms == null ? List.of() : rooms.village();
+	private List<Cell> chestPlaces(ReachableSpots spots, RoomGround ground, List<Cell> stops,
+			List<VillagePlan.Placed> village, int count, double spacing, BlockGetter level) {
 		HiddenSpots.Places places = new HiddenSpots.Places() {
 			@Override
 			public Object cellOf(Cell spot) {
@@ -403,12 +437,19 @@ public final class Rails {
 		container.setChanged();
 	}
 
-	/** Where presents can lie, once the chests are there (none come if an admin has cleared the Room before). */
+	/**
+	 * Where presents can lie, once the chests are there (none come if an admin has cleared the Room before) and the
+	 * search, off the server thread, is done. Call every tick until then.
+	 */
 	public Optional<ReachableSpots> presentSpots(MinecraftServer server, RunRooms rooms) {
 		ServerLevel level = level(server);
-		boolean ready = level != null && (rules != null || rooms.isCleared(Room.RAILS))
-				&& AreaBuild.isLoaded(level, variant.slot());
-		return ready ? Optional.of(spots(level, variant.slot(), variant.markers())) : Optional.empty();
+		if (presentSpots == null && level != null && (rules != null || rooms.isCleared(Room.RAILS))
+				&& AreaBuild.isLoaded(level, variant.slot())) {
+			AreaSnapshot blocks = new AreaSnapshot(level, variant.slot());
+			presentSpots = CompletableFuture.supplyAsync(() -> spots(blocks, variant.slot(), variant.markers()),
+					Util.backgroundExecutor());
+		}
+		return Optional.ofNullable(presentSpots).filter(CompletableFuture::isDone).map(CompletableFuture::join);
 	}
 
 	private void putChest(ServerLevel level, ReachableSpots spots, Cell at, int rails) {
@@ -460,7 +501,7 @@ public final class Rails {
 	}
 
 	/** The shortest way over the track bed from each stop to each other, {@code -1} where there is none. */
-	private static int[][] ways(ServerLevel level, BlockBox box, List<Cell> stops) {
+	private static int[][] ways(BlockGetter level, BlockBox box, List<Cell> stops) {
 		int[][] ways = new int[stops.size()][stops.size()];
 		for (int i = 0; i < stops.size(); i++) {
 			java.util.Map<Cell, Integer> found = TrackBed.ways(cell -> canLie(level, box, cell), stops.get(i), stops);
@@ -471,14 +512,14 @@ public final class Rails {
 		return ways;
 	}
 
-	private static ReachableSpots spots(ServerLevel level, BlockBox box, VariantMarkers markers) {
+	private static ReachableSpots spots(BlockGetter level, BlockBox box, VariantMarkers markers) {
 		Point entrance = RailsMarkers.entrance(markers);
 		return ReachableSpots.search(new RoomGround(level, box),
 				RoomGround.cell(BlockPos.containing(entrance.x(), entrance.y(), entrance.z())));
 	}
 
 	/** Whether a rail lies there or can be laid: nothing in the way (snow is), on anything solid in the area. */
-	private static boolean canLie(ServerLevel level, BlockBox box, Cell cell) {
+	private static boolean canLie(BlockGetter level, BlockBox box, Cell cell) {
 		if (!box.contains(box.dimension(), cell.x(), cell.y(), cell.z())
 				|| !box.contains(box.dimension(), cell.x(), cell.y() - 1, cell.z())) {
 			return false;

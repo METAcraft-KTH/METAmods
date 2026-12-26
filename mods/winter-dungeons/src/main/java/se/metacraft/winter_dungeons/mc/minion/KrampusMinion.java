@@ -145,14 +145,9 @@ public abstract class KrampusMinion extends RiggedMob {
 
 	private void move(double distance) {
 		if (distance > far() || !hasLineOfSight(prey)) {
-			if (tickCount % 8 == 0 || getNavigation().isDone()) {
-				getNavigation().moveTo(prey, moveSpeed());
-			}
+			walkTo(prey, moveSpeed());
 		} else if (distance < near()) {
-			if (tickCount % 8 == 0 || getNavigation().isDone()) {
-				Vec3 away = position().subtract(prey.position()).multiply(1, 0, 1).normalize().scale(5);
-				getNavigation().moveTo(getX() + away.x, getY(), getZ() + away.z, moveSpeed());
-			}
+			backAwayFrom(prey, 5, moveSpeed());
 		} else {
 			hold();
 		}

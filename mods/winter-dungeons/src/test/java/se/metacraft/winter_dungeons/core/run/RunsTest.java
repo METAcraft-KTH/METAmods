@@ -78,24 +78,13 @@ class RunsTest {
 	}
 
 	@Test
-	void eachPlayerAfterTheFirstTakesTenMinutesOffDownToThirty() throws DungeonException {
+	void aThirdOfTheBaseTimeIsDividedByThePartySize() throws DungeonException {
 		winter.setBaseTimeMinutes(60);
-		int[] expected = {60, 50, 40, 30, 30, 30};
+		String[] expected = {"60:00", "50:00", "46:40", "45:00", "44:00", "44:00"};
 		for (int players = 1; players <= expected.length; players++) {
-			assertEquals(expected[players - 1] * MINUTE, Runs.timeLimitTicks(winter, Difficulty.EASY, config, players),
-					players + " players");
+			assertEquals(expected[players - 1],
+					Clock.format(Runs.timeLimitTicks(winter, Difficulty.EASY, config, players)), players + " players");
 		}
-		java.util.List<UUID> three = List.of(alex, new UUID(5, 5), new UUID(6, 6));
-		assertEquals(40 * MINUTE, new Runs(UUID::randomUUID).start(winter, Difficulty.EASY, three, config, 0, 0)
-				.timeLimitTicks());
-	}
-
-	@Test
-	void aBaseTimeBelowThirtyIsNeverCutByThePartySize() throws DungeonException {
-		winter.setBaseTimeMinutes(20);
-		assertEquals(20 * MINUTE, Runs.timeLimitTicks(winter, Difficulty.EASY, config, 4));
-		winter.setBaseTimeMinutes(35);
-		assertEquals(30 * MINUTE, Runs.timeLimitTicks(winter, Difficulty.EASY, config, 2));
 	}
 
 	@Test

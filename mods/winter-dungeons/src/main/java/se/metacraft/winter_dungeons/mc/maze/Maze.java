@@ -30,6 +30,7 @@ import se.metacraft.winter_dungeons.mc.minion.KrampusMinions;
 import se.metacraft.winter_dungeons.mc.minion.MinionHost;
 import se.metacraft.winter_dungeons.mc.presents.Presents;
 import se.metacraft.winter_dungeons.mc.room.AreaBuild;
+import se.metacraft.winter_dungeons.mc.room.AreaSnapshot;
 import se.metacraft.winter_dungeons.mc.room.RoomController;
 import se.metacraft.winter_dungeons.mc.room.RoomGround;
 import se.metacraft.winter_dungeons.mc.room.VariantTemplate;
@@ -94,6 +95,8 @@ public final class Maze implements MinionHost {
 	private static final int MOB_TICKS = 5;
 	/** A whole party teleported into the middle mustn't cost a long tick. */
 	private static final int MOST_AT_ONCE = 6;
+	/** Looking for whoever could see a mob appear takes many rays: at most this many places each time, in turn. */
+	private static final int MOST_LOOKED_AT = 8;
 	/** One click on the tree mustn't count several times. */
 	private static final int USE_TICKS = 10;
 	/** From how far somebody might see a mob appear. */
@@ -124,8 +127,8 @@ public final class Maze implements MinionHost {
 	private boolean ornamentsLie;
 	private boolean treeSwapped;
 	private boolean over;
-	private ReachableSpots spots;
-	private RoomGround ground;
+	/** Where presents go; {@code null} until the grid was loaded, then worked out off the server thread. */
+	private CompletableFuture<List<Cell>> presentSpots;
 
 	private Maze(MinecraftServer server, Run run, PreparedMaze maze) {
 		DungeonsServer state = DungeonsServer.get();
@@ -225,32 +228,25 @@ public final class Maze implements MinionHost {
 	// ---- for presents ----
 
 	/**
-	 * Everywhere in the grid one can walk to from the globe's hall, ornaments' places included; empty until the grid is
-	 * loaded (it is kept loaded meanwhile).
+	 * Where presents lie: hidden, to be found rather than stumbled upon (user, 2026-12-05), where one can walk to from the
+	 * globe's hall. Empty until the grid is loaded (it is kept loaded meanwhile) and the search, off the server thread, is
+	 * done; call every tick until then.
 	 */
-	public Optional<ReachableSpots> presentSpots(MinecraftServer server) {
+	public Optional<List<Cell>> hiddenPresentSpots(MinecraftServer server, int count, double spacing, Random random) {
 		ServerLevel level = level(server);
-		if (spots == null && level != null) {
+		if (presentSpots == null && level != null) {
 			keepLoaded(level, box());
 			if (AreaBuild.isLoaded(level, box())) {
-				ground = new RoomGround(level, box());
-				spots = ReachableSpots.search(ground,
-						maze.layout().spot(maze.layout().starter().cell(maze.layout().geometry().design().gridCells())));
+				RoomGround ground = new RoomGround(new AreaSnapshot(level, box()), box());
+				presentSpots = CompletableFuture.supplyAsync(() -> {
+					ReachableSpots spots = ReachableSpots.search(ground, maze.layout().spot(maze.layout().starter()
+							.cell(maze.layout().geometry().design().gridCells())));
+					return HiddenSpots.choose(spots, ground, MazePlaces.presentPlaces(maze.layout()), count, spacing,
+							this::isFreeForPresents, random);
+				}, Util.backgroundExecutor());
 			}
 		}
-		return Optional.ofNullable(spots);
-	}
-
-	/**
-	 * Where presents lie: hidden, to be found rather than stumbled upon (user, 2026-12-05). Empty until
-	 * {@link #presentSpots} has the spots.
-	 */
-	public List<Cell> hiddenPresentSpots(int count, double spacing, Random random) {
-		if (spots == null) {
-			return List.of();
-		}
-		return HiddenSpots.choose(spots, ground, MazePlaces.presentPlaces(maze.layout()), count, spacing,
-				this::isFreeForPresents, random);
+		return Optional.ofNullable(presentSpots).filter(CompletableFuture::isDone).map(CompletableFuture::join);
 	}
 
 	/** Whether a present may lie there: not on an ornament, nor in the exit's door. */
@@ -475,8 +471,9 @@ public final class Maze implements MinionHost {
 		List<ServerPlayer> watching = level.players().stream().filter(player -> !player.isSpectator()).toList();
 		List<Point> anybody = watching.stream().map(RunController::positionOf).toList();
 		int appeared = 0;
+		int lookedAt = 0;
 		for (MazePlaces.Mob mob : List.copyOf(waiting)) {
-			if (appeared == MOST_AT_ONCE) {
+			if (appeared == MOST_AT_ONCE || lookedAt == MOST_LOOKED_AT) {
 				return;
 			}
 			Optional<MinionKind> minion = MinionKind.ofId(mob.type().id());
@@ -486,10 +483,12 @@ public final class Maze implements MinionHost {
 			}
 			AABB body = minion.isPresent() ? body(minion.get(), mob.at())
 					: type.get().getSpawnAABB(mob.at().x(), mob.at().y(), mob.at().z());
+			lookedAt++;
+			waiting.remove(mob);
 			if (!level.noCollision(body) || watching.stream().anyMatch(player -> canSee(player, body))) {
+				waiting.add(mob); // the others come first next time
 				continue;
 			}
-			waiting.remove(mob);
 			appeared++;
 			Point at = new Point(mob.at().dimension(), mob.at().x(), mob.at().y(), mob.at().z(),
 					level.getRandom().nextFloat() * 360, 0f);

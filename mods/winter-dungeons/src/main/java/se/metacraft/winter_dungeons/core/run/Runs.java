@@ -55,22 +55,22 @@ public final class Runs {
 		return run;
 	}
 
-	/** Taken off the base time for each Participant after the first (user, 2026-12-12). */
-	public static final int MINUTES_PER_EXTRA_PLAYER = 10;
-	/** The party-size cut never takes the time below this (nor below the base time, if that is shorter). */
-	public static final int LEAST_MINUTES = 30;
+	/** The share of the base time every party gets, however big; the rest is divided by the party size. */
+	private static final double SHARED_TIME = 2.0 / 3;
+	/** Bigger parties get the same time as this many players. */
+	private static final int MOST_PLAYERS_TIMED = 5;
 
 	/**
-	 * The base time is for one player; each further one takes {@link #MINUTES_PER_EXTRA_PLAYER} off, down to
-	 * {@link #LEAST_MINUTES} (60 min base: 60, 50, 40, 30, 30...). Then x the difficulty's time multiplier, rounded to
-	 * whole seconds.
+	 * The base time is for one player; {@link #SHARED_TIME} of it is fixed and the rest is divided by the party size
+	 * (user, 2026-12-26), so with a 60 min base: 40 + 20 / players, i.e. 60:00, 50:00, 46:40, 45:00, and 44:00 from
+	 * {@link #MOST_PLAYERS_TIMED} players on.
+	 * Then x the difficulty's time multiplier, rounded to whole seconds.
 	 *
 	 * @param players the party size; below 1 counts as 1
 	 */
 	public static int timeLimitTicks(Dungeon dungeon, Difficulty difficulty, DungeonsConfig config, int players) {
-		int base = dungeon.baseTimeMinutes();
-		int minutes = Math.max(Math.min(base, LEAST_MINUTES), base - MINUTES_PER_EXTRA_PLAYER * (Math.max(1, players) - 1));
-		long seconds = Math.round(minutes * 60 * config.difficulty(difficulty).timeLimit());
+		double share = SHARED_TIME + (1 - SHARED_TIME) / Math.clamp(players, 1, MOST_PLAYERS_TIMED);
+		long seconds = Math.round(dungeon.baseTimeMinutes() * 60 * share * config.difficulty(difficulty).timeLimit());
 		return Clock.ticks((int) seconds);
 	}
 

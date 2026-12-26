@@ -2,7 +2,9 @@ package se.metacraft.winter_dungeons.mc.boss;
 
 import de.tomalbrc.bil.api.AnimatedEntity;
 import se.metacraft.winter_dungeons.core.boss.KrampusShapes;
+import se.metacraft.winter_dungeons.mc.DungeonsServer;
 import se.metacraft.winter_dungeons.mc.mob.HitStandIn;
+import se.metacraft.winter_dungeons.mc.mob.SearchTurns;
 import se.metacraft.winter_dungeons.mc.model.ModelHolder;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
@@ -32,6 +34,15 @@ public abstract class RiggedMob extends Monster implements AnimatedEntity {
 	/** The death animation plays this much faster than modelled (user, 2026-12-05: it was too slow). */
 	private static final float DEATH_SPEED = 2f;
 
+	/** Ticks between two searches for a way, each up to {@link #SPREAD} more so that a pack doesn't search all at once. */
+	private static final int SEARCH_WALKING = 6;
+	private static final int SEARCH_STANDING = 3;
+	/** After finding no way all there: such a search looks at the most places, and soon after finds nothing better. */
+	private static final int SEARCH_NO_WAY = 20;
+	private static final int SPREAD = 5;
+	/** Of the places a search looks at, enough for a few blocks: often there is only a wall to back into. */
+	private static final float BACKING_SEARCH = 0.1f;
+
 	private final String modelName;
 	private final float size;
 	private final Map<String, Integer> readyAt = new HashMap<>();
@@ -43,6 +54,11 @@ public abstract class RiggedMob extends Monster implements AnimatedEntity {
 	private int actionTicks;
 	private int actionCount;
 	private int pause = 10;
+	/** When it may next look for a way: standing, and while it is still walking. */
+	private int searchAt;
+	private int searchWalkingAt;
+	/** The server tick of its turn to look ({@link SearchTurns}); in the past if it has none. */
+	private int turnAt = -1;
 	private int hurtTicks;
 	private int hurtPause;
 	private int deathTicks;
@@ -64,6 +80,15 @@ public abstract class RiggedMob extends Monster implements AnimatedEntity {
 		facing = getYRot();
 		// Every other tick: there can be many of them.
 		model = ModelHolder.show(this, modelName, "spawn", facing, size, 2, null);
+	}
+
+	/**
+	 * Loads what the first of its kind needs, so that it doesn't stop the server when it appears. Instead of adding it to
+	 * the world.
+	 */
+	public void warmUp() {
+		ModelHolder.show(this, modelName, "spawn", 0, size, 2, null);
+		discard();
 	}
 
 	@Override
@@ -158,6 +183,48 @@ public abstract class RiggedMob extends Monster implements AnimatedEntity {
 	protected void hold() {
 		getNavigation().stop();
 		setDeltaMovement(0, getDeltaMovement().y, 0);
+	}
+
+	/** Walks to somebody; call every tick. The way there is only looked for now and then, as that is expensive. */
+	protected void walkTo(Entity to, double speed) {
+		if (maySearch()) {
+			searched(getNavigation().moveTo(to, speed));
+		}
+	}
+
+	/** Like {@link #walkTo(Entity, double)}, to a place. */
+	protected void walkTo(Vec3 to, double speed) {
+		if (maySearch()) {
+			searched(getNavigation().moveTo(to.x, to.y, to.z, speed));
+		}
+	}
+
+	/** Walks a few blocks straight away from somebody, if it can. */
+	protected void backAwayFrom(Entity from, double blocks, double speed) {
+		if (maySearch()) {
+			Vec3 to = position().add(position().subtract(from.position()).multiply(1, 0, 1).normalize().scale(blocks));
+			getNavigation().setMaxVisitedNodesMultiplier(BACKING_SEARCH);
+			searched(getNavigation().moveTo(to.x, to.y, to.z, speed));
+			getNavigation().resetMaxVisitedNodesMultiplier();
+		}
+	}
+
+	private boolean maySearch() {
+		if (tickCount < (getNavigation().isDone() ? searchAt : searchWalkingAt)) {
+			return false;
+		}
+		int now = level().getServer().getTickCount();
+		if (turnAt < now) {
+			turnAt = DungeonsServer.get().searchTurns().take(now);
+		}
+		return turnAt == now;
+	}
+
+	private void searched(boolean found) {
+		boolean allTheWay = found && getNavigation().getPath() != null && getNavigation().getPath().canReach();
+		int spread = getRandom().nextInt(SPREAD);
+		searchAt = tickCount + spread + (allTheWay ? SEARCH_STANDING : SEARCH_NO_WAY);
+		searchWalkingAt = tickCount + spread + (allTheWay ? SEARCH_WALKING : SEARCH_NO_WAY);
 	}
 
 	/** Moves straight ahead this tick. */

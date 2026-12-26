@@ -95,6 +95,12 @@ public final class CastleGuards {
 		this.scaling = MobScaling.of(DungeonsServer.get().config(), run.difficulty(), run.participants().size());
 	}
 
+	/** At server start: the first guards would otherwise stop the server when they appear, in the middle of a Run. */
+	public static void warmUp(MinecraftServer server) {
+		new CastleGingerbread(server.overworld(), null, 0).warmUp();
+		new CastleGolem(server.overworld(), null).warmUp();
+	}
+
 	/** At Run start: only Runs in the Snowy Valley have the castle. */
 	public static void start(Run run) {
 		if (run.start() != null && ValleyLayout.DIMENSION.equals(run.start().dimension())) {

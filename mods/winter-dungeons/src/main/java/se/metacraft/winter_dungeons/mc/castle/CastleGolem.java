@@ -85,9 +85,7 @@ final class CastleGolem extends RiggedMob {
 		}
 		boolean preyNearPost = prey.position().distanceTo(home) < LEASH;
 		if (distance > 2.2 && preyNearPost) {
-			if (tickCount % 8 == 0 || getNavigation().isDone()) {
-				getNavigation().moveTo(prey, 1);
-			}
+			walkTo(prey, 1);
 		} else if (!preyNearPost) {
 			goHome();
 		} else {
@@ -97,9 +95,7 @@ final class CastleGolem extends RiggedMob {
 
 	private void goHome() {
 		if (position().distanceTo(home) > 1.5) {
-			if (tickCount % 10 == 0 || getNavigation().isDone()) {
-				getNavigation().moveTo(home.x, home.y, home.z, 1);
-			}
+			walkTo(home, 1);
 		} else {
 			hold();
 		}

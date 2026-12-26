@@ -879,7 +879,7 @@ Boards can appear in front of the 9 polished-cinnabar squares (list in `ValleyLa
 
 ## AC. Arbalists, weather, time limit (2026-12-12)
 
-1. Set the Christmas base time to 60 (done in the dev world's file; elsewhere `/dungeon Christmas settime 60`). Difficulty Board with 1 player in the Queue Zone: `60:00` on every difficulty. With 2: `50:00`, 3: `40:00`, 4 or more: `30:00`. The Run's timer starts at what the board showed.
+1. Set the Christmas base time to 60 (done in the dev world's file; elsewhere `/dungeon Christmas settime 60`). Difficulty Board with 1 player in the Queue Zone: `60:00` on every difficulty. With 2: `50:00`, 3: `46:40`, 4: `45:00`, 5 or more: `44:00`. The Run's timer starts at what the board showed.
 2. In the Snowy Valley no snow or rain falls, whatever the overworld's weather is. Going back to the overworld shows its real weather again.
 3. Arbalists: see AA step 3 (no volley; only the charged shot pushes).
 4. Maze mobs come in packs (user, 2026-12-12): each of the maze's spread-out places (16 for the Christmas Dungeon, scaled with the party as before) gets 1 to 3 mobs standing together, each a random type of the maze's list. Rooms keep their 3 each. Log: `maze with N ornament(s) and M mob(s) (16 packs of 1-3 + 3 per room wanted)`, where M is about 16 x 2 + rooms x 3.
@@ -900,7 +900,7 @@ Boards can appear in front of the 9 polished-cinnabar squares (list in `ValleyLa
 - **AE2 ☐ Short line and details:** win a Run. Chat shows only `Winter · Rank X · N points [Details]`. Click `[Details]`: the breakdown appears with bars, Time, Mobs, Deaths, Puzzles (Rails and Jigsaws under it), Subtotal × difficulty, Presents and Total. The numbers add up. `/dungeonrank` shows it again; before any Run it says you have no rank yet.
 - **AE3 ☐ Hovers:** hover each line. Jigsaws shows each puzzle (moves / allowed → %) and each player's swaps. Mobs shows kills per player, Deaths deaths per player, Rails rails mined per player, Presents presents found per player. With 2 players both names appear.
 - **AE8 ☐ Caroler sounds:** stand near a Cursed Caroler in the maze for a while: no zombie groans, only chimes; hitting it gives a bit sound, killing it a bell.
-- **AE4 ☐ Counting:** mine 2 rails with the pickaxe → Rails 69/75. Fall once → Deaths 80/100. Kill the 3 castle guards and check the Mobs count went up by 3 (log line `rank ... x of y mobs`).
+- **AE4 ☐ Counting:** mine 2 rails with the pickaxe → Rails 69/75. Fall once → Deaths 80/100 solo, 89.4/100 with 2 players. Kill the 3 castle guards and check the Mobs count went up by 3 (log line `rank ... x of y mobs`).
 - **AE5 ☐ Time's up / Defeated:** the breakdown still comes, with Time 0 (`not cleared`). `/dungeon <name> stop`: no breakdown.
 - **AE6 ☐ No lag at the puzzles:** when the Frost Golem dies and the puzzles appear, the server doesn't stutter (the solving runs on its own thread).
 - **AE7 ☐ Arbalists:** without armour a single bolt does 5 hearts on Easy, 6.25 on Normal, 7.5 on Hard. The charged shot does 8 / 10 / 12 hearts, so on Hard it kills from full health.
