@@ -939,3 +939,7 @@ Quick way: start a Run, get into the arena, then `/kill @e[type=dungeons:krampus
 - **AI4 ☐ Scenes:** Sam keeps watching through the teleport at the arena, the cut scene and the loot ceremony, and is back at the board when the Run ends.
 - **AI5 ☐ Log out:** Sam logs out while spectating and in again: at the board, not in the Dungeon. The same after a server restart.
 - **AI6 ☐ Tab list:** everybody sees `Alex ❄ 42:10` counting down; it is gone within a second after the Run. Custom names and team colours stay.
+
+## AJ. Visited rooms, puzzle results
+- **AJ1 ☐ Visited rooms:** in the maze, walk into a room, clear it and leave. Come back several times: no new mobs appear in it.
+- **AJ2 ☐ Puzzle result:** solve a castle puzzle: `Puzzle solved!`, a bar, `N/75 points` and `N moves / N allowed` appear over the middle of the picture, readable from the front, and stay. The numbers match `[Details]` at the end.

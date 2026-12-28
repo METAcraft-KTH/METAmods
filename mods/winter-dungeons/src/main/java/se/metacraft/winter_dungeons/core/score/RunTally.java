@@ -43,6 +43,11 @@ public final class RunTally {
 		mobsExpected += Math.max(0, count);
 	}
 
+	/** Expected mobs that can't appear any more. */
+	public void dropMobs(int count) {
+		mobsExpected = Math.max(0, mobsExpected - count);
+	}
+
 	/** A counted mob died; {@code killer} is the Participant who killed it, or {@code null}. */
 	public void mobKilled(UUID killer) {
 		mobsKilled++;

@@ -105,6 +105,11 @@ public record RunScore(List<Line> lines, double subtotal, Difficulty difficulty,
 			}
 			return allowed == 0 ? 0 : Math.max(0, 1 - (double) extra / allowed);
 		}
+
+		/** Out of {@link #PUZZLES_MAX}; the Run's jigsaws are worth the average of these. */
+		public double points() {
+			return PUZZLES_MAX * share();
+		}
 	}
 
 	/** What one Participant did in the Run. */
@@ -191,7 +196,7 @@ public record RunScore(List<Line> lines, double subtotal, Difficulty difficulty,
 			details.add("This Run had no mobs to kill");
 		} else {
 			details.add(killed + " of " + expected + " mobs killed (" + Math.round(100.0 * killed / expected) + "%)");
-			details.add("Mobs that never came out count too; the Boss and his summons don't");
+			details.add("Mobs nobody came near count too; the Boss and his summons don't");
 		}
 		List<String> players = new ArrayList<>(perPlayer(play, "Kills", Player::kills, false));
 		int byPlayers = play.players().stream().mapToInt(Player::kills).sum();

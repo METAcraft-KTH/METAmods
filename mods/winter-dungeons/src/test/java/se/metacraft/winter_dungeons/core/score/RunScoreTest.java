@@ -127,7 +127,7 @@ class RunScoreTest {
 				Optional.empty(), Optional.empty(), 0, List.of(new RunScore.Player("Alex", 3, 1, 0, 0, 2, 0),
 						new RunScore.Player("Sam", 1, 0, 0, 0, 0, 0))));
 		List<String> mobs = score.lines().stream().filter(l -> l.label().equals("Mobs")).findFirst().orElseThrow().details();
-		assertEquals(List.of("5 of 6 mobs killed (83%)", "Mobs that never came out count too; the Boss and his summons don't",
+		assertEquals(List.of("5 of 6 mobs killed (83%)", "Mobs nobody came near count too; the Boss and his summons don't",
 				"", "Kills:", "  Alex: 3", "  Sam: 1", "  Other causes: 1"), mobs);
 		List<String> deaths = score.lines().stream().filter(l -> l.label().equals("Deaths")).findFirst().orElseThrow()
 				.details();
