@@ -132,3 +132,6 @@ external universal-graves https://cdn.modrinth.com/data/yn9u3ypm/versions/r9hY06
 
 # Patbox's recipe viewer (/polydex); the booklet's Recipes page points to it
 external polydex https://cdn.modrinth.com/data/m5NB7FJE/versions/hUejnkI9/polydex-1.11.0%2B26.3-rc-1.jar sha256:73065baf2493f24b44893b0c34ea658c0cb0100f11fc12e75629c44e179592cf
+
+# Bow Infinity Fix (infinity works without an arrow in the inventory)
+external bowinfinityfix https://cdn.modrinth.com/data/BFENfScW/versions/fG37MNgK/BowInfinityFix-26.3-fabric-3.4.0.jar sha256:f74c64146ec00b515754bc22e63afbdb129e624f6dc49f0b4c56ec25c3f75885
