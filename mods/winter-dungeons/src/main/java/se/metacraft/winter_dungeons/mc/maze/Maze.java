@@ -11,6 +11,7 @@ import se.metacraft.winter_dungeons.core.geometry.ReachableSpots;
 import se.metacraft.winter_dungeons.core.maze.MazeConfig;
 import se.metacraft.winter_dungeons.core.maze.MazeDifficulty;
 import se.metacraft.winter_dungeons.core.maze.MazeGeometry;
+import se.metacraft.winter_dungeons.core.maze.MazeLayout;
 import se.metacraft.winter_dungeons.core.maze.MazePlaces;
 import se.metacraft.winter_dungeons.core.maze.MazeRun;
 import se.metacraft.winter_dungeons.core.maze.MazeSettings;
@@ -80,11 +81,13 @@ import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Random;
+import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionException;
@@ -125,6 +128,8 @@ public final class Maze implements MinionHost {
 	private final Map<MazePlaces.Mob, Integer> lookAgainAt = new HashMap<>();
 	/** Those that are there, with where they appeared: they aren't saved, so ones whose chunk unloads have to come back. */
 	private final Map<KrampusMinion, MazePlaces.Mob> minions = new LinkedHashMap<>();
+	/** The rooms and other pieces a living Participant has been in: no mob appears there any more (user, 2026-12-28). */
+	private final Set<MazeLayout.Placed> visited = new HashSet<>();
 	private final KrampusProps props = new KrampusProps();
 	private final CompletableFuture<VariantTemplate> treeAfter;
 	private final Throttle<UUID> used = new Throttle<>(USE_TICKS);
@@ -228,6 +233,7 @@ public final class Maze implements MinionHost {
 			if (now % MOB_TICKS == 0) {
 				bringBackLost();
 			}
+			noteVisited(server);
 			if (!waiting.isEmpty()) {
 				letMobsAppear(server, level);
 			}
@@ -474,6 +480,22 @@ public final class Maze implements MinionHost {
 			}
 			return new MazePlaces.MobSize(type.getWidth() * size, type.getHeight() * size);
 		});
+	}
+
+	/** Mobs that haven't appeared by the time somebody comes into their piece never do, nor count for the rank. */
+	private void noteVisited(MinecraftServer server) {
+		for (ServerPlayer player : Participants.living(server, run)) {
+			Point at = RunController.positionOf(player);
+			if (maze.layout().geometry().grid().contains(at)) {
+				maze.layout().cellAt((int) Math.floor(at.x()), (int) Math.floor(at.z())).map(maze.layout()::pieceAt)
+						.ifPresent(visited::add);
+			}
+		}
+		int before = waiting.size();
+		waiting.removeIf(mob -> visited.contains(maze.layout().pieceAt(mob.cell())));
+		if (waiting.size() < before) {
+			RunScores.dropMobs(run.id(), before - waiting.size());
+		}
 	}
 
 	private void letMobsAppear(MinecraftServer server, ServerLevel level) {
