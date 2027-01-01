@@ -1,5 +1,6 @@
 package se.metacraft.trample_rules;
 
+import eu.pb4.polymer.rsm.api.RegistrySyncUtils;
 import net.fabricmc.fabric.api.gamerule.v1.GameRuleBuilder;
 import net.minecraft.commands.arguments.BooleanArgument;
 import com.mojang.serialization.Codec;
@@ -34,10 +35,12 @@ public class TrampleRules implements ModInitializer {
 	}
 
 	private static GameRule<@NotNull Boolean> registerBoolean(String id, GameRuleCategory category) {
-		return Registry.register(
+		var rule = Registry.register(
 				BuiltInRegistries.GAME_RULE, Identifier.fromNamespaceAndPath(NAMESPACE, id),
 				GameRuleBuilder.forBoolean(true).category(category).build()
 		);
+		RegistrySyncUtils.setServerEntry(BuiltInRegistries.GAME_RULE, rule);
+		return rule;
 	}
 
 }
