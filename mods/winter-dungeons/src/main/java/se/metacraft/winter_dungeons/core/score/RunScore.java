@@ -17,7 +17,8 @@ import java.util.function.ToIntFunction;
  * <ul>
  * <li>Time, 0-75: 75 with half the time limit or more left, less in proportion below; only a Victory has time left.</li>
  * <li>Mobs, 0-50: the share of the Run's mobs that were killed.</li>
- * <li>Deaths, 0-100: every fall takes 20% of what is left (100, 80, 64...).</li>
+ * <li>Deaths, 0-100: 0.8 to the power of deaths per player, so one death each leaves 80 for any party size (user,
+ * 2026-12-26). Solo: 100, 80, 64...</li>
  * <li>Puzzles, 0-75: the average of the rails and the jigsaws (each 0-75), or the one the Dungeon has. Rails: 75, -3
  * for every rail mined, 0 if the Room wasn't done. Jigsaws: the average of the puzzles; each loses the share its
  * moves went over the fewest that solve it plus 15% (rounded up), and an unsolved one is 0.</li>
@@ -42,7 +43,7 @@ public record RunScore(List<Line> lines, double subtotal, Difficulty difficulty,
 	public static final double PUZZLES_MAX = 75;
 	/** With this share of the time limit left the time is worth its most. */
 	public static final double FULL_TIME_SHARE = 0.5;
-	/** What is left after a death. */
+	/** What is left after one death per player. */
 	public static final double DEATH_KEEPS = 0.8;
 	public static final double RAIL_MINED = 3;
 	/** The jigsaw moves allowed over the fewest, rounded up. */
@@ -103,6 +104,11 @@ public record RunScore(List<Line> lines, double subtotal, Difficulty difficulty,
 				return 1;
 			}
 			return allowed == 0 ? 0 : Math.max(0, 1 - (double) extra / allowed);
+		}
+
+		/** Out of {@link #PUZZLES_MAX}; the Run's jigsaws are worth the average of these. */
+		public double points() {
+			return PUZZLES_MAX * share();
 		}
 	}
 
@@ -190,7 +196,7 @@ public record RunScore(List<Line> lines, double subtotal, Difficulty difficulty,
 			details.add("This Run had no mobs to kill");
 		} else {
 			details.add(killed + " of " + expected + " mobs killed (" + Math.round(100.0 * killed / expected) + "%)");
-			details.add("Mobs that never came out count too; the Boss and his summons don't");
+			details.add("Mobs nobody came near count too; the Boss and his summons don't");
 		}
 		List<String> players = new ArrayList<>(perPlayer(play, "Kills", Player::kills, false));
 		int byPlayers = play.players().stream().mapToInt(Player::kills).sum();
@@ -205,7 +211,9 @@ public record RunScore(List<Line> lines, double subtotal, Difficulty difficulty,
 
 	private static double deaths(Play play, List<Line> lines) {
 		int deaths = Math.max(0, play.deaths());
-		double points = DEATHS_MAX * Math.pow(DEATH_KEEPS, deaths);
+		int party = Math.max(1, play.players().size());
+		double keeps = Math.pow(DEATH_KEEPS, 1.0 / party);
+		double points = DEATHS_MAX * Math.pow(keeps, deaths);
 		List<String> details = new ArrayList<>();
 		if (deaths == 0) {
 			details.add("Nobody fell");
@@ -213,10 +221,11 @@ public record RunScore(List<Line> lines, double subtotal, Difficulty difficulty,
 			StringBuilder steps = new StringBuilder(format(DEATHS_MAX));
 			double left = DEATHS_MAX;
 			for (int i = 0; i < Math.min(deaths, 6); i++) {
-				left *= DEATH_KEEPS;
+				left *= keeps;
 				steps.append(" → ").append(format(left));
 			}
-			details.add(deaths + (deaths == 1 ? " death" : " deaths") + ", each takes 20% of what is left");
+			details.add(deaths + (deaths == 1 ? " death" : " deaths") + ", each takes " + format(100 * (1 - keeps))
+					+ "% of what is left" + (party == 1 ? "" : " (party of " + party + ")"));
 			details.add(steps + (deaths > 6 ? " → ..." : ""));
 		}
 		details.addAll(perPlayer(play, "Deaths", Player::deaths, true));

@@ -79,6 +79,11 @@ public final class RunScores {
 		tally(runId).ifPresent(tally -> tally.expectMobs(count));
 	}
 
+	/** Expected mobs that can't appear any more. */
+	public static void dropMobs(UUID runId, int count) {
+		tally(runId).ifPresent(tally -> tally.dropMobs(count));
+	}
+
 	/** Marks a mob, before it is spawned, as one whose death counts. */
 	public static <T extends Mob> T counted(T mob) {
 		mob.addTag(COUNTED);
@@ -241,6 +246,16 @@ public final class RunScores {
 			text.append(dim("  ·  " + line.detail()));
 		}
 		return hover(text, look, line.details());
+	}
+
+	/** How well one jigsaw was solved, in lines like the breakdown's: shown over the jigsaw itself. */
+	public static List<Component> puzzle(Look look, String noun, RunScore.Puzzle puzzle) {
+		return List.of(
+				look.label(noun + " solved!").withStyle(ChatFormatting.BOLD),
+				bar(puzzle.share(), BAR),
+				Component.empty().append(Component.literal(RunScore.format(puzzle.points())).withStyle(ChatFormatting.WHITE,
+						ChatFormatting.BOLD)).append(dim("/" + RunScore.format(RunScore.PUZZLES_MAX) + " points")),
+				dim(puzzle.taken() + (puzzle.taken() == 1 ? " move / " : " moves / ") + puzzle.allowed() + " allowed"));
 	}
 
 	/** {@code pieces} pieces, filled by the share: green from 80%, yellow from 50%, red below. */

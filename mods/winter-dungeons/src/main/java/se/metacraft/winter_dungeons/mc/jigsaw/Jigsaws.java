@@ -22,6 +22,7 @@ import se.metacraft.winter_dungeons.mc.castle.CastleGuards;
 import se.metacraft.winter_dungeons.mc.mixin.DisplayAccessor;
 import se.metacraft.winter_dungeons.mc.mixin.InteractionAccessor;
 import se.metacraft.winter_dungeons.mc.mixin.ItemDisplayAccessor;
+import se.metacraft.winter_dungeons.mc.mixin.TextDisplayAccessor;
 import se.metacraft.winter_dungeons.mc.room.RoomController;
 import se.metacraft.winter_dungeons.mc.run.Participants;
 import se.metacraft.winter_dungeons.mc.run.RunController;
@@ -37,6 +38,8 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.ComponentUtils;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
@@ -72,12 +75,9 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.ExecutionException;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ThreadLocalRandom;
-import java.util.concurrent.TimeUnit;
-import java.util.concurrent.TimeoutException;
 import java.util.function.Consumer;
 
 /**
@@ -108,6 +108,10 @@ public final class Jigsaws {
 	/** How much nearer each jigsaw-shaped piece is than the one before: a tab over another piece doesn't flicker. */
 	private static final float STAGGER = 0.002f;
 	private static final float VIEW_RANGE = 2f;
+	/** How far the result floats in front of the tiles, clear of the staggered pieces. */
+	private static final double RESULT_OUT = 0.15;
+	/** The height of a text display's line, in blocks. */
+	private static final float LINE_HEIGHT = 0.25f;
 	private static final int NORMAL_TINT = 0xFFFFFF;
 	private static final int LOCKED_TINT = 0x50505C;
 	/** The outline of each Participant's selected tile. */
@@ -137,6 +141,8 @@ public final class Jigsaws {
 		private final Display.ItemDisplay[] tiles;
 		/** By column. */
 		private final Interaction[] columns;
+		/** How well it was solved; {@code null} before. */
+		private Display.TextDisplay result;
 
 		private View(int size) {
 			tiles = new Display.ItemDisplay[size * size];
@@ -162,8 +168,6 @@ public final class Jigsaws {
 		thread.setPriority(Thread.MIN_PRIORITY);
 		return thread;
 	});
-	/** At Run end, how long to wait in all for solving that isn't done yet before taking the lower bounds. */
-	private static final long SOLVE_WAIT_MILLIS = 2000;
 
 	private Jigsaws(Run run, JigsawRun rules, Style style) {
 		this.run = run;
@@ -176,7 +180,10 @@ public final class Jigsaws {
 		}
 	}
 
-	/** The Run's jigsaws for its rank: how few swaps each needed, how many it took, and whether it is solved. */
+	/**
+	 * The Run's jigsaws for its rank: how few swaps each needed, how many it took, and whether it is solved. Solving that
+	 * isn't done yet isn't waited for, as that would stop the server: the lower bound counts instead.
+	 */
 	public static Optional<List<RunScore.Puzzle>> puzzles(UUID runId) {
 		Jigsaws jigsaws = ACTIVE.get(runId);
 		if (jigsaws == null) {
@@ -184,20 +191,21 @@ public final class Jigsaws {
 		}
 		List<RunScore.Puzzle> puzzles = new ArrayList<>();
 		List<JigsawRun.Board> boards = jigsaws.rules.boards();
-		long until = System.currentTimeMillis() + SOLVE_WAIT_MILLIS;
 		for (int board = 0; board < boards.size(); board++) {
-			int fewest;
-			try {
-				long wait = Math.max(0, until - System.currentTimeMillis());
-				fewest = jigsaws.fewest.get(board).get(wait, TimeUnit.MILLISECONDS);
-			} catch (InterruptedException | ExecutionException | TimeoutException e) {
-				fewest = jigsaws.rules.start(board).distance();
-				DungeonsMod.LOGGER.warn("Run {}: jigsaw {} wasn't solved in time for the rank; taking its lower bound {}",
-						runId, board, fewest);
-			}
-			puzzles.add(new RunScore.Puzzle(fewest, jigsaws.rules.swaps(board), boards.get(board).isSolved()));
+			puzzles.add(jigsaws.puzzle(board));
 		}
 		return Optional.of(puzzles);
+	}
+
+	private RunScore.Puzzle puzzle(int board) {
+		CompletableFuture<Integer> solving = fewest.get(board);
+		boolean known = solving.isDone() && !solving.isCompletedExceptionally();
+		int least = known ? solving.join() : rules.start(board).distance();
+		if (!known) {
+			DungeonsMod.LOGGER.warn("Run {}: the fewest swaps for jigsaw {} aren't known; taking its lower bound {}",
+					run.id(), board, least);
+		}
+		return new RunScore.Puzzle(least, rules.swaps(board), rules.boards().get(board).isSolved());
 	}
 
 	/** Register after {@code Spectating.init()}. Reads the list of pictures. */
@@ -341,6 +349,10 @@ public final class Jigsaws {
 					view.tiles[tile] = spawnTile(level, board, tile, at);
 				}
 			}
+			// Not before the fewest swaps are known, so it says the same as the Run's rank.
+			if (setup.isSolved() && isGone(view.result) && fewest.get(board).isDone()) {
+				view.result = spawnResult(level, board);
+			}
 		}
 	}
 
@@ -361,6 +373,24 @@ public final class Jigsaws {
 				new Vector3f(style.scale(), style.scale(), 1), new Quaternionf()));
 		((ItemDisplayAccessor) display).dungeons$setItemStack(item(board, tile));
 		display.snapTo(at.x(), at.y(), at.z(), at.yaw(), at.pitch());
+		RunEntities.add(level, display, run.id());
+		return display;
+	}
+
+	/** Over the middle of the solved board, turned like its tiles (user, 2026-12-28). */
+	private Display.TextDisplay spawnResult(ServerLevel level, int board) {
+		JigsawPlace place = rules.boards().get(board).place();
+		Point at = middle(board);
+		List<Component> lines = RunScores.puzzle(Look.of(run.dungeonName()), style.noun(), puzzle(board));
+		Display.TextDisplay display = new Display.TextDisplay(EntityTypes.TEXT_DISPLAY, level);
+		((TextDisplayAccessor) display).dungeons$setText(ComponentUtils.formatList(lines, Component.literal("\n")));
+		DisplayAccessor look = (DisplayAccessor) display;
+		look.dungeons$setViewRange(VIEW_RANGE);
+		look.dungeons$setBrightnessOverride(Brightness.FULL_BRIGHT);
+		// Text stands on its position: half its height down puts its middle there.
+		look.dungeons$setTransformation(new Transformation(new Vector3f(0, -lines.size() * LINE_HEIGHT / 2, (float) RESULT_OUT),
+				new Quaternionf(), new Vector3f(1, 1, 1), new Quaternionf()));
+		display.snapTo(at.x(), at.y(), at.z(), place.facing().yaw(), place.pitch());
 		RunEntities.add(level, display, run.id());
 		return display;
 	}
@@ -453,6 +483,9 @@ public final class Jigsaws {
 					column.discard();
 				}
 			}
+			if (views.get(board).result != null) {
+				views.get(board).result.discard();
+			}
 		}
 	}
 
@@ -542,6 +575,7 @@ public final class Jigsaws {
 		sound(server, board, SoundMoment.JIGSAW_SOLVED);
 		DungeonsMod.LOGGER.info("Run {} of {}: jigsaw {} solved", run.id(), run.dungeonName(),
 				rules.boards().get(board).picture());
+		keep(server); // shows how well it was solved
 		if (rules.isFinished()) {
 			style.finished().accept(server);
 			return;

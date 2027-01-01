@@ -2,8 +2,11 @@ package se.metacraft.winter_dungeons.mc.boss;
 
 import de.tomalbrc.bil.api.AnimatedEntity;
 import se.metacraft.winter_dungeons.core.boss.KrampusShapes;
+import se.metacraft.winter_dungeons.mc.DungeonsServer;
 import se.metacraft.winter_dungeons.mc.mob.HitStandIn;
+import se.metacraft.winter_dungeons.mc.mob.SearchTurns;
 import se.metacraft.winter_dungeons.mc.model.ModelHolder;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -13,6 +16,8 @@ import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.monster.Monster;
+import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.HashMap;
@@ -32,6 +37,20 @@ public abstract class RiggedMob extends Monster implements AnimatedEntity {
 	/** The death animation plays this much faster than modelled (user, 2026-12-05: it was too slow). */
 	private static final float DEATH_SPEED = 2f;
 
+	/** Ticks between two searches for a way, each up to {@link #SPREAD} more so that a pack doesn't search all at once. */
+	private static final int SEARCH_WALKING = 6;
+	private static final int SEARCH_STANDING = 3;
+	/** After finding no way all there: such a search looks at the most places, and soon after finds nothing better. */
+	private static final int SEARCH_NO_WAY = 20;
+	private static final int SPREAD = 5;
+	private static final long WARM_UP_NANOS = 400_000_000;
+	/** Of the places a search looks at, enough for a few blocks: often there is only a wall to back into. */
+	private static final float BACKING_SEARCH = 0.1f;
+
+	/** Whether the way was clear to somebody who stood there. */
+	private record Sight(Vec3 at, boolean clear) {
+	}
+
 	private final String modelName;
 	private final float size;
 	private final Map<String, Integer> readyAt = new HashMap<>();
@@ -43,6 +62,15 @@ public abstract class RiggedMob extends Monster implements AnimatedEntity {
 	private int actionTicks;
 	private int actionCount;
 	private int pause = 10;
+	/** When it may next look for a way: standing, and while it is still walking. */
+	private int searchAt;
+	private int searchWalkingAt;
+	/** The server tick of its turn to look ({@link SearchTurns}); in the past if it has none. */
+	private int turnAt = -1;
+	/** Whom it sees from where it is this tick, by entity id. */
+	private final Map<Integer, Sight> seen = new HashMap<>();
+	private int seenTick = -1;
+	private Vec3 seenFrom;
 	private int hurtTicks;
 	private int hurtPause;
 	private int deathTicks;
@@ -64,6 +92,42 @@ public abstract class RiggedMob extends Monster implements AnimatedEntity {
 		facing = getYRot();
 		// Every other tick: there can be many of them.
 		model = ModelHolder.show(this, modelName, "spawn", facing, size, 2, null);
+	}
+
+	/**
+	 * Loads what the first of its kind needs, so that it doesn't stop the server when it appears. Instead of adding it to
+	 * the world.
+	 */
+	public void warmUp() {
+		ModelHolder.show(this, modelName, "spawn", 0, size, 2, null);
+		discard();
+	}
+
+	/**
+	 * Looks for ways about the world's spawn for a moment, instead of being added to the world: the first searches after a
+	 * start take many times as long as later ones, which would be felt in a fight.
+	 */
+	public void warmUpSearches(ServerLevel level) {
+		BlockPos spawn = level.getRespawnData().pos();
+		ChunkPos middle = ChunkPos.containing(spawn);
+		for (int x = -1; x <= 1; x++) {
+			for (int z = -1; z <= 1; z++) {
+				level.getChunk(middle.x() + x, middle.z() + z);
+			}
+		}
+		setPos(Vec3.atBottomCenterOf(ground(level, spawn)));
+		setOnGround(true);
+		long end = System.nanoTime() + WARM_UP_NANOS;
+		for (int i = 0; System.nanoTime() < end; i++) {
+			double angle = i * 2.4; // all around
+			getNavigation().createPath(ground(level, spawn.offset((int) (14 * Math.cos(angle)), 0,
+					(int) (14 * Math.sin(angle)))), 0);
+		}
+		discard();
+	}
+
+	private static BlockPos ground(ServerLevel level, BlockPos at) {
+		return level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, at);
 	}
 
 	@Override
@@ -91,6 +155,15 @@ public abstract class RiggedMob extends Monster implements AnimatedEntity {
 	/** How fast its actions are played. */
 	protected float actionSpeed() {
 		return 1;
+	}
+
+	/** Whether nothing can come of a whole tick now, so that only its model goes on. */
+	protected boolean isResting() {
+		return false;
+	}
+
+	protected boolean isSpawning() {
+		return spawning;
 	}
 
 	/** Plays this while walking about. */
@@ -160,6 +233,48 @@ public abstract class RiggedMob extends Monster implements AnimatedEntity {
 		setDeltaMovement(0, getDeltaMovement().y, 0);
 	}
 
+	/** Walks to somebody; call every tick. The way there is only looked for now and then, as that is expensive. */
+	protected void walkTo(Entity to, double speed) {
+		if (maySearch()) {
+			searched(getNavigation().moveTo(to, speed));
+		}
+	}
+
+	/** Like {@link #walkTo(Entity, double)}, to a place. */
+	protected void walkTo(Vec3 to, double speed) {
+		if (maySearch()) {
+			searched(getNavigation().moveTo(to.x, to.y, to.z, speed));
+		}
+	}
+
+	/** Walks a few blocks straight away from somebody, if it can. */
+	protected void backAwayFrom(Entity from, double blocks, double speed) {
+		if (maySearch()) {
+			Vec3 to = position().add(position().subtract(from.position()).multiply(1, 0, 1).normalize().scale(blocks));
+			getNavigation().setMaxVisitedNodesMultiplier(BACKING_SEARCH);
+			searched(getNavigation().moveTo(to.x, to.y, to.z, speed));
+			getNavigation().resetMaxVisitedNodesMultiplier();
+		}
+	}
+
+	private boolean maySearch() {
+		if (tickCount < (getNavigation().isDone() ? searchAt : searchWalkingAt)) {
+			return false;
+		}
+		int now = level().getServer().getTickCount();
+		if (turnAt < now) {
+			turnAt = DungeonsServer.get().searchTurns().take(now);
+		}
+		return turnAt == now;
+	}
+
+	private void searched(boolean found) {
+		boolean allTheWay = found && getNavigation().getPath() != null && getNavigation().getPath().canReach();
+		int spread = getRandom().nextInt(SPREAD);
+		searchAt = tickCount + spread + (allTheWay ? SEARCH_STANDING : SEARCH_NO_WAY);
+		searchWalkingAt = tickCount + spread + (allTheWay ? SEARCH_WALKING : SEARCH_NO_WAY);
+	}
+
 	/** Moves straight ahead this tick. */
 	protected void rush(double speed) {
 		getNavigation().stop();
@@ -181,6 +296,22 @@ public abstract class RiggedMob extends Monster implements AnimatedEntity {
 
 	protected double flatDistance(Entity other) {
 		return Math.hypot(other.getX() - getX(), other.getZ() - getZ());
+	}
+
+	/** Asked several times a tick about the same player, so each answer is kept while neither has moved. */
+	@Override
+	public boolean hasLineOfSight(Entity target) {
+		if (seenTick != tickCount || seenFrom != position()) {
+			seenTick = tickCount;
+			seenFrom = position();
+			seen.clear();
+		}
+		Sight known = seen.get(target.getId());
+		if (known == null || known.at() != target.position()) {
+			known = new Sight(target.position(), super.hasLineOfSight(target));
+			seen.put(target.getId(), known);
+		}
+		return known.clear();
 	}
 
 	protected boolean inCone(ServerPlayer player, double reach, double halfAngle) {
@@ -207,7 +338,11 @@ public abstract class RiggedMob extends Monster implements AnimatedEntity {
 
 	@Override
 	public void tick() {
-		super.tick();
+		if (isResting()) {
+			maybeAmbientSound();
+		} else {
+			super.tick();
+		}
 		if (!(level() instanceof ServerLevel level) || isRemoved() || model == null) {
 			return;
 		}
@@ -224,6 +359,14 @@ public abstract class RiggedMob extends Monster implements AnimatedEntity {
 		hurtPause = Math.max(0, hurtPause - 1);
 		model.face(facing);
 		model.show(hurtTicks > 0, false, false);
+	}
+
+	/** As often as vanilla's tick would. */
+	private void maybeAmbientSound() {
+		if (getRandom().nextInt(1000) < ambientSoundTime++) {
+			ambientSoundTime = -getAmbientSoundInterval();
+			playAmbientSound();
+		}
 	}
 
 	private void turn() {

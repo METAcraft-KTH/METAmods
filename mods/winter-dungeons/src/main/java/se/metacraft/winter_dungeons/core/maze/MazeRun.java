@@ -47,8 +47,20 @@ public final class MazeRun {
 	 * @param anybody where all players are who could see it
 	 */
 	public boolean mayAppear(Point place, Collection<Point> living, Collection<Point> anybody) {
-		return living.stream().anyMatch(at -> distance(at, place) <= config.mobRange())
-				&& anybody.stream().noneMatch(at -> distance(at, place) < config.mobHidden());
+		// Asked for every mob still to come, every tick.
+		boolean near = false;
+		for (Point at : living) {
+			near |= distance(at, place) <= config.mobRange();
+		}
+		if (!near) {
+			return false;
+		}
+		for (Point at : anybody) {
+			if (distance(at, place) < config.mobHidden()) {
+				return false;
+			}
+		}
+		return true;
 	}
 
 	private static double distance(Point a, Point b) {

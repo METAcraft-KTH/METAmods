@@ -11,6 +11,7 @@ import se.metacraft.winter_dungeons.core.geometry.ReachableSpots;
 import se.metacraft.winter_dungeons.core.maze.MazeConfig;
 import se.metacraft.winter_dungeons.core.maze.MazeDifficulty;
 import se.metacraft.winter_dungeons.core.maze.MazeGeometry;
+import se.metacraft.winter_dungeons.core.maze.MazeLayout;
 import se.metacraft.winter_dungeons.core.maze.MazePlaces;
 import se.metacraft.winter_dungeons.core.maze.MazeRun;
 import se.metacraft.winter_dungeons.core.maze.MazeSettings;
@@ -30,6 +31,7 @@ import se.metacraft.winter_dungeons.mc.minion.KrampusMinions;
 import se.metacraft.winter_dungeons.mc.minion.MinionHost;
 import se.metacraft.winter_dungeons.mc.presents.Presents;
 import se.metacraft.winter_dungeons.mc.room.AreaBuild;
+import se.metacraft.winter_dungeons.mc.room.AreaSnapshot;
 import se.metacraft.winter_dungeons.mc.room.RoomController;
 import se.metacraft.winter_dungeons.mc.room.RoomGround;
 import se.metacraft.winter_dungeons.mc.room.VariantTemplate;
@@ -78,11 +80,14 @@ import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Random;
+import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionException;
@@ -93,7 +98,11 @@ public final class Maze implements MinionHost {
 	private static final int KEEP_TICKS = 20;
 	private static final int MOB_TICKS = 5;
 	/** A whole party teleported into the middle mustn't cost a long tick. */
-	private static final int MOST_AT_ONCE = 6;
+	private static final int MOST_AT_ONCE = 2;
+	/** Looking for whoever could see a mob appear takes many rays: at most this many places each tick, in turn. */
+	private static final int MOST_LOOKED_AT = 2;
+	/** Ticks until a place somebody could see is looked at again. */
+	private static final int LOOK_AGAIN_TICKS = 5;
 	/** One click on the tree mustn't count several times. */
 	private static final int USE_TICKS = 10;
 	/** From how far somebody might see a mob appear. */
@@ -115,17 +124,24 @@ public final class Maze implements MinionHost {
 	/** Each of the maze's spread-out mob places gets a pack of 1 to this many (user, 2026-12-12). */
 	private static final int MOST_PACK = 3;
 	private final List<MazePlaces.Mob> waiting;
+	/** When those that couldn't appear may be looked at again. */
+	private final Map<MazePlaces.Mob, Integer> lookAgainAt = new HashMap<>();
 	/** Those that are there, with where they appeared: they aren't saved, so ones whose chunk unloads have to come back. */
 	private final Map<KrampusMinion, MazePlaces.Mob> minions = new LinkedHashMap<>();
+	/** The rooms and other pieces a living Participant has been in: no mob appears there any more (user, 2026-12-28). */
+	private final Set<MazeLayout.Placed> visited = new HashSet<>();
 	private final KrampusProps props = new KrampusProps();
 	private final CompletableFuture<VariantTemplate> treeAfter;
 	private final Throttle<UUID> used = new Throttle<>(USE_TICKS);
 	private final Random random = new Random();
+	/** Whom the minions can fight, as of that tick: they all ask every tick. */
+	private List<ServerPlayer> fighters = List.of();
+	private int fightersAt = -1;
 	private boolean ornamentsLie;
 	private boolean treeSwapped;
 	private boolean over;
-	private ReachableSpots spots;
-	private RoomGround ground;
+	/** Where presents go; {@code null} until the grid was loaded, then worked out off the server thread. */
+	private CompletableFuture<List<Cell>> presentSpots;
 
 	private Maze(MinecraftServer server, Run run, PreparedMaze maze) {
 		DungeonsServer state = DungeonsServer.get();
@@ -213,8 +229,11 @@ public final class Maze implements MinionHost {
 			if (!treeSwapped && treeAfter.isDone() && AreaBuild.isLoaded(level, tree())) {
 				swapTree(level);
 			}
-		} else if (now % MOB_TICKS == 0) {
-			bringBackLost();
+		} else {
+			if (now % MOB_TICKS == 0) {
+				bringBackLost();
+			}
+			noteVisited(server);
 			if (!waiting.isEmpty()) {
 				letMobsAppear(server, level);
 			}
@@ -225,32 +244,25 @@ public final class Maze implements MinionHost {
 	// ---- for presents ----
 
 	/**
-	 * Everywhere in the grid one can walk to from the globe's hall, ornaments' places included; empty until the grid is
-	 * loaded (it is kept loaded meanwhile).
+	 * Where presents lie: hidden, to be found rather than stumbled upon (user, 2026-12-05), where one can walk to from the
+	 * globe's hall. Empty until the grid is loaded (it is kept loaded meanwhile) and the search, off the server thread, is
+	 * done; call every tick until then.
 	 */
-	public Optional<ReachableSpots> presentSpots(MinecraftServer server) {
+	public Optional<List<Cell>> hiddenPresentSpots(MinecraftServer server, int count, double spacing, Random random) {
 		ServerLevel level = level(server);
-		if (spots == null && level != null) {
+		if (presentSpots == null && level != null) {
 			keepLoaded(level, box());
 			if (AreaBuild.isLoaded(level, box())) {
-				ground = new RoomGround(level, box());
-				spots = ReachableSpots.search(ground,
-						maze.layout().spot(maze.layout().starter().cell(maze.layout().geometry().design().gridCells())));
+				RoomGround ground = new RoomGround(new AreaSnapshot(level, box()), box());
+				presentSpots = CompletableFuture.supplyAsync(() -> {
+					ReachableSpots spots = ReachableSpots.search(ground, maze.layout().spot(maze.layout().starter()
+							.cell(maze.layout().geometry().design().gridCells())));
+					return HiddenSpots.choose(spots, ground, MazePlaces.presentPlaces(maze.layout()), count, spacing,
+							this::isFreeForPresents, random);
+				}, Util.backgroundExecutor());
 			}
 		}
-		return Optional.ofNullable(spots);
-	}
-
-	/**
-	 * Where presents lie: hidden, to be found rather than stumbled upon (user, 2026-12-05). Empty until
-	 * {@link #presentSpots} has the spots.
-	 */
-	public List<Cell> hiddenPresentSpots(int count, double spacing, Random random) {
-		if (spots == null) {
-			return List.of();
-		}
-		return HiddenSpots.choose(spots, ground, MazePlaces.presentPlaces(maze.layout()), count, spacing,
-				this::isFreeForPresents, random);
+		return Optional.ofNullable(presentSpots).filter(CompletableFuture::isDone).map(CompletableFuture::join);
 	}
 
 	/** Whether a present may lie there: not on an ornament, nor in the exit's door. */
@@ -470,26 +482,51 @@ public final class Maze implements MinionHost {
 		});
 	}
 
+	/** Mobs that haven't appeared by the time somebody comes into their piece never do, nor count for the rank. */
+	private void noteVisited(MinecraftServer server) {
+		for (ServerPlayer player : Participants.living(server, run)) {
+			Point at = RunController.positionOf(player);
+			if (maze.layout().geometry().grid().contains(at)) {
+				maze.layout().cellAt((int) Math.floor(at.x()), (int) Math.floor(at.z())).map(maze.layout()::pieceAt)
+						.ifPresent(visited::add);
+			}
+		}
+		int before = waiting.size();
+		waiting.removeIf(mob -> visited.contains(maze.layout().pieceAt(mob.cell())));
+		if (waiting.size() < before) {
+			RunScores.dropMobs(run.id(), before - waiting.size());
+		}
+	}
+
 	private void letMobsAppear(MinecraftServer server, ServerLevel level) {
 		List<Point> living = Participants.living(server, run).stream().map(RunController::positionOf).toList();
 		List<ServerPlayer> watching = level.players().stream().filter(player -> !player.isSpectator()).toList();
 		List<Point> anybody = watching.stream().map(RunController::positionOf).toList();
+		int now = server.getTickCount();
 		int appeared = 0;
+		int lookedAt = 0;
 		for (MazePlaces.Mob mob : List.copyOf(waiting)) {
-			if (appeared == MOST_AT_ONCE) {
+			if (appeared == MOST_AT_ONCE || lookedAt == MOST_LOOKED_AT) {
 				return;
 			}
+			if (lookAgainAt.getOrDefault(mob, 0) > now || !rules.mayAppear(mob.at(), living, anybody)) {
+				continue;
+			}
 			Optional<MinionKind> minion = MinionKind.ofId(mob.type().id());
-			Optional<EntityType<?>> type = RunMobs.mobType(server, mob.type().id());
-			if (minion.isEmpty() && type.isEmpty() || !rules.mayAppear(mob.at(), living, anybody)) {
+			Optional<EntityType<?>> type = minion.isPresent() ? Optional.empty() : RunMobs.mobType(server, mob.type().id());
+			if (minion.isEmpty() && type.isEmpty()) {
 				continue;
 			}
 			AABB body = minion.isPresent() ? body(minion.get(), mob.at())
 					: type.get().getSpawnAABB(mob.at().x(), mob.at().y(), mob.at().z());
+			lookedAt++;
+			waiting.remove(mob);
 			if (!level.noCollision(body) || watching.stream().anyMatch(player -> canSee(player, body))) {
+				waiting.add(mob); // the others come first next time
+				lookAgainAt.put(mob, now + LOOK_AGAIN_TICKS);
 				continue;
 			}
-			waiting.remove(mob);
+			lookAgainAt.remove(mob);
 			appeared++;
 			Point at = new Point(mob.at().dimension(), mob.at().x(), mob.at().y(), mob.at().z(),
 					level.getRandom().nextFloat() * 360, 0f);
@@ -527,14 +564,29 @@ public final class Maze implements MinionHost {
 	/** Those it sees, and for a while whom it last saw. */
 	@Override
 	public List<ServerPlayer> foesOf(KrampusMinion minion, ServerLevel level) {
-		return fighters(level).stream().filter(player -> minion.distanceTo(player) <= MINION_SIGHT
-				&& (minion.hasLineOfSight(player) || player == minion.prey && minion.ticksWithoutSight() < MINION_MEMORY)).toList();
+		List<ServerPlayer> foes = new ArrayList<>();
+		for (ServerPlayer player : fighters(level)) {
+			if (canFight(player, level) && minion.distanceToSqr(player) <= MINION_SIGHT * MINION_SIGHT
+					&& (minion.hasLineOfSight(player) || player == minion.prey && minion.ticksWithoutSight() < MINION_MEMORY)) {
+				foes.add(player);
+			}
+		}
+		return foes;
 	}
 
 	private List<ServerPlayer> fighters(ServerLevel level) {
-		return Participants.living(level.getServer(), run).stream()
-				.filter(player -> player.level() == level && player.isAlive())
-				.filter(player -> player.gameMode() == GameType.SURVIVAL || player.gameMode() == GameType.ADVENTURE).toList();
+		int now = level.getServer().getTickCount();
+		if (fightersAt != now) {
+			fightersAt = now;
+			fighters = Participants.living(level.getServer(), run).stream().filter(player -> canFight(player, level)).toList();
+		}
+		return fighters;
+	}
+
+	/** Also asked again later in the tick: they may have fallen since. */
+	private static boolean canFight(ServerPlayer player, ServerLevel level) {
+		return player.level() == level && player.isAlive()
+				&& (player.gameMode() == GameType.SURVIVAL || player.gameMode() == GameType.ADVENTURE);
 	}
 
 	@Override

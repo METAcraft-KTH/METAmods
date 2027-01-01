@@ -142,6 +142,9 @@ public final class VillagePreparer implements RoomPreparation.Preparer {
 		/** An old area's ground put back before the new one is taken, so no old village becomes "ground". */
 		private AreaBuild restoring;
 		private Path restoringFile;
+		/** The ground being taken from the world, and then being written to its file. */
+		private VariantTemplate.Taking taking;
+		private CompletableFuture<Void> writing;
 		private int ticks;
 		private final StepTimer timer = new StepTimer();
 
@@ -161,10 +164,15 @@ public final class VillagePreparer implements RoomPreparation.Preparer {
 		public boolean step(MinecraftServer server, ServerLevel level, WorkBudget budget)
 				throws RoomPreparation.PreparationException {
 			if (ready == null) {
-				if (!Files.exists(groundFile) && restoreOldArea(server, level, budget)) {
-					return false;
-				}
-				if (!Files.exists(groundFile)) {
+				if (writing != null) {
+					if (!writing.isDone()) {
+						return false;
+					}
+					groundWritten();
+				} else if (!Files.exists(groundFile)) {
+					if (taking == null && restoreOldArea(server, level, budget)) {
+						return false;
+					}
 					if (ticks++ % TICKET_TICKS == 0) {
 						AreaBuild.chunksOf(area()).forEach(at ->
 								level.getChunkSource().addTicketWithRadius(TicketType.ENDER_PEARL, at, 1));
@@ -172,7 +180,8 @@ public final class VillagePreparer implements RoomPreparation.Preparer {
 					if (!AreaBuild.isLoaded(level, area())) {
 						return false;
 					}
-					takeGround(level);
+					takeGround(level, budget);
+					return false;
 				}
 				DataFixer fixer = server.getFixerUpper();
 				ready = CompletableFuture.supplyAsync(() -> plan(fixer), Util.backgroundExecutor());
@@ -265,13 +274,29 @@ public final class VillagePreparer implements RoomPreparation.Preparer {
 			return Optional.of(new BlockBox(area().dimension(), v[0], v[1], v[2], v[3], v[4], v[5]));
 		}
 
-		/** The area as it is now becomes the ground every village is built on. */
-		private void takeGround(ServerLevel level) throws RoomPreparation.PreparationException {
+		/** The area as it is now becomes the ground every village is built on: a little per tick, then written elsewhere. */
+		private void takeGround(ServerLevel level, WorkBudget budget) {
+			if (taking == null) {
+				taking = new VariantTemplate.Taking(area());
+			}
+			if (taking.step(level, budget)) {
+				VariantTemplate.Taking taken = taking;
+				writing = CompletableFuture.runAsync(() -> {
+					try {
+						taken.write(groundFile);
+					} catch (IOException e) {
+						throw new UncheckedIOException(e);
+					}
+				}, Util.ioPool());
+			}
+		}
+
+		private void groundWritten() throws RoomPreparation.PreparationException {
 			try {
-				VariantTemplate.save(level, area(), groundFile);
+				writing.join();
 				DungeonsMod.LOGGER.info("{}: the Rails area's ground was saved to {}", dungeon, groundFile);
-			} catch (IOException e) {
-				DungeonsMod.LOGGER.error("Can't save the ground of {}'s Rails area", dungeon, e);
+			} catch (CompletionException e) {
+				DungeonsMod.LOGGER.error("Can't save the ground of {}'s Rails area", dungeon, e.getCause());
 				throw new RoomPreparation.PreparationException("its ground can't be saved (see the log)");
 			}
 		}

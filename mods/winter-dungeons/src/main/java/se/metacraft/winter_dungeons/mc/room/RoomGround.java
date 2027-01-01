@@ -8,8 +8,8 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.TagKey;
+import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.block.BaseFireBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.CactusBlock;
@@ -29,17 +29,17 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import java.util.HashMap;
 import java.util.Map;
 
-/** A Room's blocks, as somebody walking meets them; outside the box there is nothing. All of it must be loaded. */
+/** A Room's blocks, as somebody walking meets them; outside the box there is nothing. All of it must be loaded, or an {@link AreaSnapshot}. */
 public final class RoomGround implements Ground {
 	static final TagKey<Block> TRACK_BED = TagKey.create(Registries.BLOCK,
 			Identifier.fromNamespaceAndPath(DungeonsMod.NAMESPACE, "track_bed"));
 	private static final double LOW = 0.5;
 
-	private final ServerLevel level;
+	private final BlockGetter level;
 	private final BlockBox box;
 	private final Map<Cell, Kind> kinds = new HashMap<>();
 
-	public RoomGround(ServerLevel level, BlockBox box) {
+	public RoomGround(BlockGetter level, BlockBox box) {
 		this.level = level;
 		this.box = box;
 	}

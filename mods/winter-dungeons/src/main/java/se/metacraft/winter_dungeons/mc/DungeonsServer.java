@@ -22,6 +22,7 @@ import se.metacraft.winter_dungeons.mc.bridge.Bridge;
 import se.metacraft.winter_dungeons.mc.config.ConfigFile;
 import se.metacraft.winter_dungeons.mc.dungeon.DungeonStore;
 import se.metacraft.winter_dungeons.mc.maze.Maze;
+import se.metacraft.winter_dungeons.mc.mob.SearchTurns;
 import se.metacraft.winter_dungeons.mc.presents.Presents;
 import se.metacraft.winter_dungeons.mc.rails.Rails;
 import se.metacraft.winter_dungeons.mc.room.RoomPreparation;
@@ -80,6 +81,7 @@ public final class DungeonsServer {
 	private final Map<UUID, Selection> selections = new HashMap<>();
 	private final Map<String, UUID> boardSigns = new HashMap<>();
 	private final Set<UUID> tabTimers = new HashSet<>();
+	private final SearchTurns searchTurns = new SearchTurns();
 
 	private DungeonsServer(MinecraftServer server) {
 		this.store = new DungeonStore(server.getWorldPath(LevelResource.ROOT).resolve("dungeons"));
@@ -226,6 +228,11 @@ public final class DungeonsServer {
 	/** Whose names had a Run's time in the tab list at the last refresh (not saved). */
 	public Set<UUID> tabTimers() {
 		return tabTimers;
+	}
+
+	/** Which mobs may look for a way when (not saved). */
+	public SearchTurns searchTurns() {
+		return searchTurns;
 	}
 
 	/** When each fallen Participant fell, for the 30-second respawn (not saved). */

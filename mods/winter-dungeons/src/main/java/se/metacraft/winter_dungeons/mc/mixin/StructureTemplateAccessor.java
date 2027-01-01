@@ -1,6 +1,7 @@
 package se.metacraft.winter_dungeons.mc.mixin;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Vec3i;
 import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.Mirror;
@@ -21,6 +22,9 @@ public interface StructureTemplateAccessor {
 
 	@Accessor("entityInfoList")
 	List<StructureTemplate.StructureEntityInfo> dungeons$entities();
+
+	@Accessor("size")
+	void dungeons$setSize(Vec3i size);
 
 	@Invoker("placeEntities")
 	void dungeons$placeEntities(ServerLevelAccessor level, BlockPos origin, Mirror mirror, Rotation rotation,

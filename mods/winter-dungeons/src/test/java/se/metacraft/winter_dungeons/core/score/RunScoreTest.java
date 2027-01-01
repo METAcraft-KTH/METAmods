@@ -65,6 +65,14 @@ class RunScoreTest {
 	}
 
 	@Test
+	void oneDeathEachCostsTheSameForAnyPartySize() {
+		RunScore.Player fellOnce = new RunScore.Player("Alex", 0, 1, 0, 0, 0, 0);
+		RunScore score = RunScore.of(new RunScore.Play(Difficulty.NORMAL, EndCause.VICTORY, 0, HOUR, 0, 0, 4, 0, 10, 0,
+				Optional.empty(), Optional.empty(), 0, List.of(fellOnce, fellOnce, fellOnce, fellOnce)));
+		assertEquals(80, points(score, "Deaths"), 1e-9);
+	}
+
+	@Test
 	void mobsCountTheShareKilled() {
 		assertEquals(30, points(RunScore.of(play(Difficulty.NORMAL, EndCause.VICTORY, 0, 12, 20, 0, 0,
 				Optional.empty(), Optional.empty())), "Mobs"), 1e-9);
@@ -119,7 +127,7 @@ class RunScoreTest {
 				Optional.empty(), Optional.empty(), 0, List.of(new RunScore.Player("Alex", 3, 1, 0, 0, 2, 0),
 						new RunScore.Player("Sam", 1, 0, 0, 0, 0, 0))));
 		List<String> mobs = score.lines().stream().filter(l -> l.label().equals("Mobs")).findFirst().orElseThrow().details();
-		assertEquals(List.of("5 of 6 mobs killed (83%)", "Mobs that never came out count too; the Boss and his summons don't",
+		assertEquals(List.of("5 of 6 mobs killed (83%)", "Mobs nobody came near count too; the Boss and his summons don't",
 				"", "Kills:", "  Alex: 3", "  Sam: 1", "  Other causes: 1"), mobs);
 		List<String> deaths = score.lines().stream().filter(l -> l.label().equals("Deaths")).findFirst().orElseThrow()
 				.details();

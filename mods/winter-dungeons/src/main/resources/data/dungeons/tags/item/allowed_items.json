@@ -54,6 +54,10 @@
     "minecraft:sweet_berries",
     "minecraft:glow_berries",
     "minecraft:honey_bottle",
-    "minecraft:suspicious_stew"
+    "minecraft:suspicious_stew",
+    {
+      "id": "portable_jukebox:portable_jukebox",
+      "required": false
+    }
   ]
 }

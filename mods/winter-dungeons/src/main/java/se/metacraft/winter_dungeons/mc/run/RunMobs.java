@@ -32,7 +32,9 @@ import net.minecraft.world.item.ItemStack;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.TreeSet;
@@ -55,6 +57,8 @@ public final class RunMobs {
 	/** Special multiplier 0: no random armour, enchantments, loot pickup or leader-zombie bonuses. */
 	private static final DifficultyInstance CLEAN = new DifficultyInstance(Difficulty.PEACEFUL, 0, 0, 0f);
 
+	/** Whether each type looked at so far creates a {@link Mob}. */
+	private static final Map<EntityType<?>, Boolean> IS_MOB = new HashMap<>();
 	private static Set<String> mobTypeIds;
 
 	private RunMobs() {
@@ -214,24 +218,33 @@ public final class RunMobs {
 		mob.removeTag(runTag);
 	}
 
-	/** Entity type ids that create a {@link Mob} (spawn point types), sorted. Worked out once per game. */
+	/** Whether the type creates a {@link Mob}: only creating one tells. */
+	private static synchronized boolean isMob(MinecraftServer server, EntityType<?> type) {
+		return IS_MOB.computeIfAbsent(type, t -> {
+			Entity entity;
+			try {
+				// Ignore checks, so the answer doesn't depend on the world difficulty.
+				entity = t.create(server.overworld(), new EntitySpawnRequest(EntitySpawnReason.COMMAND, true));
+			} catch (RuntimeException e) {
+				return false;
+			}
+			if (entity != null) {
+				entity.discard();
+			}
+			return entity instanceof Mob;
+		});
+	}
+
+	/**
+	 * Entity type ids that create a {@link Mob} (spawn point types), sorted. Worked out once per game, which takes half a
+	 * second: only for command suggestions, never during a Run.
+	 */
 	public static synchronized Set<String> mobTypeIds(MinecraftServer server) {
 		if (mobTypeIds == null) {
 			Set<String> ids = new TreeSet<>();
-			ServerLevel level = server.overworld();
 			for (EntityType<?> type : BuiltInRegistries.ENTITY_TYPE) {
-				Entity entity;
-				try {
-					// Ignore checks, so the answer doesn't depend on the world difficulty.
-					entity = type.create(level, new EntitySpawnRequest(EntitySpawnReason.COMMAND, true));
-				} catch (RuntimeException e) {
-					continue;
-				}
-				if (entity instanceof Mob) {
+				if (isMob(server, type)) {
 					ids.add(BuiltInRegistries.ENTITY_TYPE.getKey(type).toString());
-				}
-				if (entity != null) {
-					entity.discard();
 				}
 			}
 			mobTypeIds = Collections.unmodifiableSet(ids);
@@ -242,10 +255,8 @@ public final class RunMobs {
 	/** The mob type for a spawn point's type id, if it is one. */
 	public static Optional<EntityType<?>> mobType(MinecraftServer server, String typeId) {
 		Identifier id = Identifier.tryParse(typeId);
-		if (id == null || !mobTypeIds(server).contains(id.toString())) {
-			return Optional.empty();
-		}
-		return BuiltInRegistries.ENTITY_TYPE.getOptional(id);
+		return Optional.ofNullable(id).<EntityType<?>>flatMap(BuiltInRegistries.ENTITY_TYPE::getOptional)
+				.filter(type -> isMob(server, type));
 	}
 
 	private static Identifier id(String path) {

@@ -21,6 +21,7 @@ import se.metacraft.winter_dungeons.mc.DungeonsServer;
 import se.metacraft.winter_dungeons.mc.mixin.DisplayAccessor;
 import se.metacraft.winter_dungeons.mc.mixin.ItemDisplayAccessor;
 import se.metacraft.winter_dungeons.mc.room.AreaBuild;
+import se.metacraft.winter_dungeons.mc.room.AreaSnapshot;
 import se.metacraft.winter_dungeons.mc.room.RoomGround;
 import se.metacraft.winter_dungeons.mc.run.Participants;
 import se.metacraft.winter_dungeons.mc.run.RunController;
@@ -33,6 +34,7 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.level.TicketType;
+import net.minecraft.util.Util;
 import net.minecraft.world.entity.Display;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityTypes;
@@ -51,6 +53,7 @@ import java.util.Optional;
 import java.util.Random;
 import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
 import java.util.function.Predicate;
 
 /**
@@ -76,6 +79,8 @@ public final class Presents {
 	private final Random random = new Random();
 	/** The displays of each present that is shown. */
 	private final Map<Integer, List<Display>> shown = new HashMap<>();
+	/** The castle's spots; {@code null} until its chunks were loaded, then searched off the server thread. */
+	private CompletableFuture<ReachableSpots> castleSpots;
 
 	private Presents(Run run, RoomsConfig config, Map<Room, Integer> counts) {
 		this.run = run;
@@ -200,9 +205,9 @@ public final class Presents {
 		Set<Room> waiting = rules.waiting();
 		if (waiting.contains(Room.MAZE)) {
 			// Hidden in the maze, to be found rather than stumbled upon.
-			Optional.ofNullable(DungeonsServer.get().mazes().get(run.id())).ifPresent(maze -> maze.presentSpots(server)
-					.ifPresent(spots -> placeAt(server, Room.MAZE, maze.hiddenPresentSpots(rules.count(Room.MAZE),
-							config.presentSpacing(), random), maze.tree().dimension())));
+			Optional.ofNullable(DungeonsServer.get().mazes().get(run.id())).ifPresent(maze ->
+					maze.hiddenPresentSpots(server, rules.count(Room.MAZE), config.presentSpacing(), random)
+							.ifPresent(spots -> placeAt(server, Room.MAZE, spots, maze.tree().dimension())));
 		}
 		if (waiting.contains(Room.BRIDGE) && !rooms.has(Room.BRIDGE) && isValley(run)) {
 			placeInCastle(server);
@@ -225,6 +230,12 @@ public final class Presents {
 		if (level == null) {
 			return;
 		}
+		if (castleSpots != null) {
+			if (castleSpots.isDone()) {
+				placeOn(server, Room.BRIDGE, castleSpots.join(), at -> true, area.dimension());
+			}
+			return;
+		}
 		if (server.getTickCount() % KEEP_TICKS == 0) {
 			AreaBuild.chunksOf(area).forEach(at -> level.getChunkSource().addTicketWithRadius(TicketType.ENDER_PEARL, at, 1));
 		}
@@ -232,8 +243,9 @@ public final class Presents {
 			return;
 		}
 		BlockLocation entry = ValleyLayout.CASTLE_ENTRY;
-		ReachableSpots spots = ReachableSpots.search(new RoomGround(level, area), new Cell(entry.x(), entry.y(), entry.z()));
-		placeOn(server, Room.BRIDGE, spots, at -> true, area.dimension());
+		RoomGround ground = new RoomGround(new AreaSnapshot(level, area), area);
+		castleSpots = CompletableFuture.supplyAsync(() -> ReachableSpots.search(ground,
+				new Cell(entry.x(), entry.y(), entry.z())), Util.backgroundExecutor());
 	}
 
 	private void placeAt(MinecraftServer server, Room room, List<Cell> spots, String dimension) {
