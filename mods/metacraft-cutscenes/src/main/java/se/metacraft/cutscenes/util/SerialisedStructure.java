@@ -25,7 +25,6 @@ public record SerialisedStructure(CompoundTag data) {
 	}
 
 	public StructureTemplate parse(HolderLookup.Provider lookup) {
-		StructureTemplate template = StructureTemplateHelper.createEmpty();
 		//StructureTemplate#readNbt only accepts an int list, but codecs sometimes like to replace it with an int array.
 		var size = data.get(StructureTemplate.SIZE_TAG);
 		if (size instanceof IntArrayTag array) {
@@ -51,7 +50,6 @@ public record SerialisedStructure(CompoundTag data) {
 				}
 			}
 		});
-		template.load(lookup.lookupOrThrow(Registries.BLOCK), data);
-		return template;
+		return StructureTemplate.load(lookup.lookupOrThrow(Registries.BLOCK), data);
 	}
 }
