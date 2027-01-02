@@ -9,14 +9,14 @@ import java.util.*;
 import net.minecraft.nbt.CompoundTag;
 
 public record CutsceneWorldData(
-		CutsceneEntityManager.SaveState entities, SerialisedStructure blocks,
+		CutsceneEntityManager.SaveState entities, CutsceneLevel.StructureWithOffset blocks,
 		CompoundTag saveProperties, CompoundTag persistentStateStorage
 ) {
 
 	public static final Codec<CutsceneWorldData> CODEC = RecordCodecBuilder.create(
 			instance -> instance.group(
 					CutsceneEntityManager.SaveState.CODEC.forGetter(d -> d.entities),
-					SerialisedStructure.CODEC.fieldOf("blocks").forGetter(d -> d.blocks),
+				CutsceneLevel.StructureWithOffset.CODEC.fieldOf("blocks").forGetter(d -> d.blocks),
 					CompoundTag.CODEC.optionalFieldOf("save_properties", new CompoundTag()).forGetter(d -> d.saveProperties),
 					CompoundTag.CODEC.optionalFieldOf("persistent_state_storage", new CompoundTag()).forGetter(d -> d.persistentStateStorage)
 			).apply(instance, CutsceneWorldData::new)

@@ -1,6 +1,8 @@
 package se.metacraft.cutscenes.cutscene.world;
 
+import com.mojang.serialization.Codec;
 import com.mojang.serialization.Dynamic;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.shorts.ShortOpenHashSet;
@@ -392,10 +394,10 @@ public class CutsceneLevel extends ServerLevel implements net.minecraft.world.le
 			}
 		}
 
-		var blocks = data.blocks().parse(world.registryAccess());
+		var blocks = data.blocks().structure().parse(world.registryAccess());
 
 		blocks.placeInWorld(
-				this, BlockPos.ZERO, BlockPos.ZERO, new StructurePlaceSettings(),
+				this, data.blocks().offset(), BlockPos.ZERO, new StructurePlaceSettings(),
 				this.getRandom(), Block.UPDATE_ALL
 		);
 
@@ -419,7 +421,14 @@ public class CutsceneLevel extends ServerLevel implements net.minecraft.world.le
 		return ((WorldData) this.getLevelData()).createTag(null);
 	}
 
-	private SerialisedStructure saveAsStructure() {
+	private static void shiftList(BlockPos offset, List<StructureTemplate.StructureBlockInfo> list) {
+		for (int i = 0; i < list.size(); i++) {
+			var current = list.get(i);
+			list.set(i, new StructureTemplate.StructureBlockInfo(current.pos().offset(offset), current.state(), current.nbt()));
+		}
+	}
+
+	private StructureWithOffset saveAsStructure() {
 		StructureTemplate template = StructureTemplateHelper.createEmpty();
 		List<StructureTemplate.StructureBlockInfo> fullBlocks = new ArrayList<>();
 		List<StructureTemplate.StructureBlockInfo> blockWithNBT = new ArrayList<>();
@@ -471,12 +480,18 @@ public class CutsceneLevel extends ServerLevel implements net.minecraft.world.le
 				template,
 				new Vec3i(box.getXSpan(), box.getYSpan(), box.getZSpan())
 		);
+
+		BlockPos offset = new BlockPos(-min.getX(), -min.getY(), -min.getZ());
+		shiftList(offset, fullBlocks);
+		shiftList(offset, blockWithNBT);
+		shiftList(offset, otherBlocks);
+
 		List<StructureTemplate.StructureBlockInfo> blocks = StructureTemplateHelper.combineSorted(fullBlocks, blockWithNBT, otherBlocks);
 		StructureTemplateHelper.getBlockInfoLists(template).add(
 				StructureTemplateHelper.createPalettedBlockInfoList(blocks)
 		);
 
-		return new SerialisedStructure(template);
+		return new StructureWithOffset(new SerialisedStructure(template), min);
 	}
 
 	public void clear() {
@@ -638,5 +653,18 @@ public class CutsceneLevel extends ServerLevel implements net.minecraft.world.le
 	@Override
 	public ServerLevel getLevel() {
 		return this;
+	}
+
+	public record StructureWithOffset(SerialisedStructure structure, BlockPos offset) {
+		public static final Codec<StructureWithOffset> CODEC = Codec.withAlternative(
+			RecordCodecBuilder.create(
+				instance -> instance.group(
+					SerialisedStructure.CODEC.fieldOf("structure").forGetter(StructureWithOffset::structure),
+					BlockPos.CODEC.fieldOf("offset").forGetter(StructureWithOffset::offset)
+				).apply(instance, StructureWithOffset::new)
+			),
+			SerialisedStructure.CODEC,
+			s -> new StructureWithOffset(s, BlockPos.ZERO)
+		);
 	}
 }
